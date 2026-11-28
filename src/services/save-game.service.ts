@@ -1,4 +1,8 @@
 import { Injectable } from '@angular/core';
+import {
+  ISLAND_UPGRADES, IslandUpgrade, JOJA_PARROT_COST_PER_WALNUT, TOTAL_GOLDEN_WALNUTS,
+  WALNUT_SOURCES, WalnutSource,
+} from './golden-walnut-data';
 
 export interface VisualEntity {
   spriteType: string;
@@ -42,6 +46,30 @@ export interface ItemHit {
   tileY?: number;
 }
 
+export interface WalnutStatus extends WalnutSource {
+  found: number;
+  missing: number;
+}
+
+export interface IslandUpgradeStatus extends IslandUpgrade {
+  unlocked: boolean;
+}
+
+export interface GoldenWalnutReport {
+  visitedIsland: boolean;
+  /** Walnuts in the player's pocket (unspent). */
+  inHand: number;
+  /** Walnuts found so far, as reported by the game. */
+  found: number;
+  total: number;
+  remaining: number;
+  sources: WalnutStatus[];
+  upgrades: IslandUpgradeStatus[];
+  jojaParrotUsed: boolean;
+  jojaParrotCost: number;
+  money: number;
+}
+
 interface SearchContext {
   locationName: string;
   container: ItemHit['container'];
@@ -72,7 +100,7 @@ export class SaveGameService {
     return this.cachedSave;
   }
 
-  private toArray<T>(value: T | T[] | undefined | null): T[] {
+  toArray<T>(value: T | T[] | undefined | null): T[] {
     if (value == null) return [];
     return Array.isArray(value) ? value : [value];
   }
@@ -300,5 +328,46 @@ export class SaveGameService {
 
     const total = hits.reduce((sum, hit) => sum + hit.quantity, 0);
     return { total, hits };
+  }
+
+  getGoldenWalnutReport(): GoldenWalnutReport | null {
+    const save = this.getSave();
+    if (!save) return null;
+
+    const collected = new Set(this.toArray<any>(save.collectedNutTracker?.string).map(String));
+    const limited = new Map<string, number>(
+      this.toArray<any>(save.limitedNutDrops?.item)
+        .map(entry => [String(entry?.key?.string), Number(entry?.value?.int ?? 0)] as [string, number]),
+    );
+    const coconutCracked = save.goldenCoconutCracked === 'true';
+    const jojaParrotUsed = save.activatedGoldenParrot === 'true';
+
+    const sources: WalnutStatus[] = WALNUT_SOURCES.map(source => {
+      let found = 0;
+      if (jojaParrotUsed) found = source.count;
+      else if (source.check === 'tracker') found = collected.has(source.id) ? source.count : 0;
+      else if (source.check === 'limited') found = Math.min(limited.get(source.id) ?? 0, source.count);
+      else if (source.check === 'coconut') found = coconutCracked ? source.count : 0;
+      return { ...source, found, missing: source.count - found };
+    });
+
+    const mail = new Set(this.toArray<any>(save.player?.mailReceived?.string).map(String));
+    const upgrades = ISLAND_UPGRADES.map(upgrade => ({ ...upgrade, unlocked: mail.has('Island_' + upgrade.id) }));
+
+    const found = Math.min(Number(save.goldenWalnutsFound ?? 0), TOTAL_GOLDEN_WALNUTS);
+    const remaining = TOTAL_GOLDEN_WALNUTS - found;
+
+    return {
+      visitedIsland: mail.has('Visited_Island') || found > 0,
+      inHand: Number(save.goldenWalnuts ?? 0),
+      found,
+      total: TOTAL_GOLDEN_WALNUTS,
+      remaining,
+      sources,
+      upgrades,
+      jojaParrotUsed,
+      jojaParrotCost: jojaParrotUsed ? 0 : remaining * JOJA_PARROT_COST_PER_WALNUT,
+      money: Number(save.player?.money ?? 0),
+    };
   }
 }

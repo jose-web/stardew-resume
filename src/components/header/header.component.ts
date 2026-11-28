@@ -28,6 +28,13 @@ export class HeaderComponent {
 
   public season = ['Spring', 'Summer', 'Fall', 'Winter']
 
+  public navLinks = [
+    { path: '/game-info', label: 'NAV.GAME_INFO' },
+    { path: '/social', label: 'NAV.SOCIAL' },
+    { path: '/items', label: 'NAV.ITEMS' },
+    { path: '/ginger-island', label: 'NAV.GINGER_ISLAND' },
+  ]
+
   constructor(
     private router: Router,
     public translate: TranslateService,

@@ -1,7 +1,11 @@
-<nav class="flex gap-1 p-1.5 bg-lightbrown border-brown border-b-2 text-xs uppercase">
-    <a routerLink="/game-info" routerLinkActive="bg-brown text-orange" class="px-2 py-0.5 rounded-full bg-orange text-brown hover:opacity-80 transition-colors">{{'NAV.GAME_INFO' | translate}}</a>
-    <a routerLink="/social" routerLinkActive="bg-brown text-orange" class="px-2 py-0.5 rounded-full bg-orange text-brown hover:opacity-80 transition-colors">{{'NAV.SOCIAL' | translate}}</a>
-    <a routerLink="/items" routerLinkActive="bg-brown text-orange" class="px-2 py-0.5 rounded-full bg-orange text-brown hover:opacity-80 transition-colors">{{'NAV.ITEMS' | translate}}</a>
+<nav class="flex flex-wrap gap-1 p-1.5 bg-lightbrown border-brown border-b-2 text-xs uppercase">
+    <!-- Active and inactive colours are mutually exclusive on purpose: mixing bg-orange/text-brown with
+         routerLinkActive's bg-brown/text-orange lets Tailwind's CSS order decide, leaving brown text on brown. -->
+    @for (link of navLinks; track link.path) {
+    <a [routerLink]="link.path" routerLinkActive #rla="routerLinkActive"
+        class="px-2 py-0.5 rounded-full transition-colors"
+        [ngClass]="rla.isActive ? 'bg-brown text-orange font-bold' : 'bg-orange text-brown hover:opacity-80'">{{link.label | translate}}</a>
+    }
 </nav>
 
 <div class="flex flex-wrap items-center gap-3 p-2 bg-orange border-brown border-b-4 shadow-sm text-sm sm:text-base">

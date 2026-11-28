@@ -16,17 +16,19 @@ import { FarmMapComponent } from '../pages/farm-map/farm-map.component';
 import { ItemSearchComponent } from '../pages/item-search/item-search.component';
 import { PopupStackComponent } from '../components/popup-stack/popup-stack.component';
 import { PanZoomDirective } from '../directives/pan-zoom.directive';
+import { GingerIslandComponent } from '../pages/ginger-island/ginger-island.component';
 
 const routes: Routes = [
   {
     path: '', component: MainPageComponent,
     children: [
-      { path: '', component: GameInfoComponent },
+      { path: '', redirectTo: 'game-info', pathMatch: 'full' },
       { path: 'game-info', component: GameInfoComponent },
       { path: 'social', component: SocialComponent },
       { path: 'map/:location', component: FarmMapComponent },
       { path: 'farm-map', redirectTo: 'map/Farm' },
       { path: 'items', component: ItemSearchComponent },
+      { path: 'ginger-island', component: GingerIslandComponent },
     ]
   },
 
@@ -48,6 +50,7 @@ const routes: Routes = [
     SocialComponent,
     FarmMapComponent,
     ItemSearchComponent,
+    GingerIslandComponent,
     PopupStackComponent,
     PanZoomDirective,
   ]
