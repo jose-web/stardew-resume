@@ -8,7 +8,7 @@ export function asset(path: string): string {
   return `${BASE}/${path.replace(/^\//, '')}`;
 }
 
-export type PageId = 'game-info' | 'social' | 'items' | 'ginger-island' | 'skull-cavern' | 'perfection' | 'map';
+export type PageId = 'game-info' | 'farmer' | 'social' | 'items' | 'ginger-island' | 'skull-cavern' | 'perfection' | 'map';
 
 /** URL de una página en un idioma; `query` se añade tal cual (sin '?'). */
 export function pageUrl(lang: Lang, page: PageId, query?: Record<string, string | number | undefined>): string {

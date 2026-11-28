@@ -3,6 +3,7 @@
 Explore your Stardew Valley farm from the web. Load a save file and browse it:
 
 - **Home:** active quests, friendships and a link to your farm map.
+- **Farmer:** your stats, equipment, pet, skills and professions, backpack, power books, cooking and crafting progress, and what you're still missing: dishes (checking whether you already have the ingredients stored), fish, secret notes and museum pieces.
 - **Social:** every villager's hearts and the gifts each one loves or hates.
 - **Items:** search for any item across your inventory, chests and fridge, and see where it is.
 - **Ginger Island:** golden walnuts found and missing, how to get each one, and how much the Golden Joja Parrot would cost.

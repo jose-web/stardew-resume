@@ -3,6 +3,7 @@
 A static Astro site that parses a Stardew Valley save file. The user uploads the save XML, or a default sample is loaded. The site lets you browse the save:
 
 - Quests and social/friendship data.
+- The farmer profile: skills, backpack, pet, power books and what is still missing.
 - Item search.
 - Ginger Island golden walnuts, Skull Cavern and Perfection progress.
 - A tile-based visual map of any location, with chests, buildings and terrain.
@@ -38,8 +39,10 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
 - `src/components/*.svelte`: shared Svelte components used inside islands: `FarmMap`, `PopupStack`, `Hearts`.
 - `src/lib/*`: plain TypeScript.
   - `save-game.ts`: loads and parses the save and queries it.
-  - `progress.ts`: Perfection and Skull Cavern reports.
-  - Data tables: `golden-walnut-data.ts`, `perfection-data.ts`, `item-names-es.ts`.
+  - `progress.ts`: Perfection and Skull Cavern reports. It also exports the readers (`readStat`, `readCountMap`, ...) shared with `farmer.ts`.
+  - `farmer.ts`: the farmer page report.
+  - Data tables: `golden-walnut-data.ts`, `perfection-data.ts`, `item-names-es.ts`, `farmer-data.ts`.
+  - `farmer-data.ts` is **generated**: don't edit it by hand. Run `node scripts/make-farmer-data.mjs <unpacked stardew-valley-data package>`. It writes the recipes, fish, power books and museum lists, and copies the book and pet sprites to `public/assets/{book,pet}/`.
   - `paths.ts`: `asset()` and `pageUrl()`.
   - `popups.svelte.ts`: the popup stack state.
   - `pan-zoom.ts`: a Svelte action.

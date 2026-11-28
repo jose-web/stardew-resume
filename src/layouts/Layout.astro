@@ -18,6 +18,7 @@ const t = translator(lang);
 
 const navLinks: { page: PageId; label: string }[] = [
   { page: 'game-info', label: 'NAV.GAME_INFO' },
+  { page: 'farmer', label: 'NAV.FARMER' },
   { page: 'social', label: 'NAV.SOCIAL' },
   { page: 'items', label: 'NAV.ITEMS' },
   { page: 'ginger-island', label: 'NAV.GINGER_ISLAND' },
@@ -26,7 +27,7 @@ const navLinks: { page: PageId; label: string }[] = [
 ];
 
 // Orden de las páginas para saber si una transición va hacia delante o hacia atrás.
-const pageOrder: PageId[] = ['game-info', 'map', 'social', 'items', 'ginger-island', 'skull-cavern', 'perfection'];
+const pageOrder: PageId[] = ['game-info', 'map', 'farmer', 'social', 'items', 'ginger-island', 'skull-cavern', 'perfection'];
 
 // Textos que el script en línea de la cabecera necesita para pintar el cartel.
 const headerText = {

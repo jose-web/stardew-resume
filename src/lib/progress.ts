@@ -241,23 +241,23 @@ export function getSkullCavern(): SkullCavernReport | null {
 
 // --- utilidades sobre el XML convertido a JSON ---
 
-function readItems(container: any): any[] {
+export function readItems(container: any): any[] {
   return toArray<any>(container?.item).filter(item => typeof item === 'object');
 }
 
-function readKey(item: any): string {
+export function readKey(item: any): string {
   return String(item?.key?.string ?? item?.key?.int ?? '').replace(/^\(O\)/, '');
 }
 
-function readIdSet(container: any): Set<string> {
+export function readIdSet(container: any): Set<string> {
   return new Set(readItems(container).map(item => readKey(item)));
 }
 
-function readCountMap(container: any): Map<string, number> {
+export function readCountMap(container: any): Map<string, number> {
   return new Map(readItems(container).map(item => [readKey(item), Number(item?.value?.int ?? 0)]));
 }
 
-function readMail(player: any): Set<string> {
+export function readMail(player: any): Set<string> {
   return new Set(toArray<any>(player?.mailReceived?.string).map(String));
 }
 
@@ -271,7 +271,7 @@ function readFriendshipPoints(player: any): Map<string, number> {
 }
 
 /** Lee un contador de stats: en 1.6 viven en stats.Values; en partidas antiguas, directamente en stats. */
-function readStat(player: any, key: string): number {
+export function readStat(player: any, key: string): number {
   const entry = readItems(player?.stats?.Values).find(item => item?.key?.string === key);
   const value = entry?.value?.unsignedInt ?? entry?.value?.int ?? player?.stats?.[key];
   const number = Number(value);
