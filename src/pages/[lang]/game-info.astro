@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import OpenFarmMap from '../../islands/OpenFarmMap.svelte';
+import Quests from '../../islands/Quests.svelte';
+import SocialSummary from '../../islands/SocialSummary.svelte';
+import { pickMessages, translator } from '../../i18n/messages';
+import { langStaticPaths, type Lang } from '../../i18n/translate';
+import { asset } from '../../lib/paths';
+
+export const getStaticPaths = langStaticPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = translator(lang);
+const REPO = 'https://github.com/jose-web/stardew-resume';
+---
+
+<Layout lang={lang} page="game-info" titleKey="NAV.GAME_INFO">
+  <section class="corkboard" aria-labelledby="quests-title">
+    <h1 id="quests-title" class="board-title">{t('GAME_INFO.QUESTS_TITLE')}</h1>
+    <Quests client:only="svelte" lang={lang} messages={pickMessages(lang, 'GAME_INFO.REWARD_MONEY', 'GAME_INFO.NO_QUESTS')} />
+  </section>
+
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] gap-8 items-start">
+
+    <section class="panel p-[22px] flex flex-col gap-4" aria-labelledby="social-title">
+      <SocialSummary client:only="svelte" lang={lang}
+        messages={pickMessages(lang, 'GAME_INFO.SOCIAL_TITLE', 'GAME_INFO.VIEW_ALL', 'GAME_INFO.MAX_FRIENDS', 'GAME_INFO.NO_FRIENDS', 'SOCIAL.HEARTS_LABEL')}>
+        <h2 slot="fallback" class="panel-title text-[22px]">{t('GAME_INFO.SOCIAL_TITLE')}</h2>
+      </SocialSummary>
+    </section>
+
+    <div class="flex flex-col gap-8">
+      <section class="panel p-[22px] flex gap-[18px] items-center" aria-labelledby="map-title">
+        <img loading="lazy" class="pixelated w-[108px] h-[108px] shrink-0" src={asset('assets/building/Farmhouse.png')} alt="">
+        <div class="flex flex-col gap-2.5">
+          <h2 id="map-title" class="panel-title text-[22px]">{t('GAME_INFO.MAP_TITLE')}</h2>
+          <p class="m-0">{t('GAME_INFO.MAP_DESC')}</p>
+          <OpenFarmMap client:only="svelte" lang={lang} messages={pickMessages(lang, 'GAME_INFO.OPEN_FARM_MAP', 'FARM_MAP', 'CHEST')} />
+        </div>
+      </section>
+
+      <section class="note rotate-1 px-[26px] pt-[30px] flex flex-col gap-3" aria-labelledby="help-title">
+        <span class="pin pin-green"></span>
+        <span class="inline-flex items-center gap-2 font-label text-xs text-rust">
+          <img loading="lazy" class="pixelated w-[15px] h-8" src={asset('assets/item/Stone_Junimo.png')} alt="">
+          {t('CONTRIBUTE.KICKER')}
+        </span>
+        <h2 id="help-title" class="m-0 text-[28px] font-bold">{t('CONTRIBUTE.TITLE')}</h2>
+        <p class="m-0">{t('CONTRIBUTE.TEXT')}</p>
+        <p class="m-0 font-bold">{t('CONTRIBUTE.REWARD')}</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 mt-2.5 -mx-[26px] border-t-2 border-dashed border-[#B08A5A] font-label text-[13px] text-center">
+          <a href={REPO} target="_blank" rel="noopener noreferrer" id="star-link" data-label={t('CONTRIBUTE.STARS_LABEL')}
+            class="min-h-16 px-1 py-2 flex flex-col items-center justify-center gap-1 no-underline border-r-2 border-dashed border-[#B08A5A]">
+            <span>{t('CONTRIBUTE.STAR')}</span>
+            <span id="star-count" hidden class="inline-flex items-center gap-1 bg-ink text-orange px-2 py-px">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#FFC979" aria-hidden="true">
+                <path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"></path>
+              </svg>
+              <span></span>
+            </span>
+          </a>
+          <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer"
+            class="min-h-16 px-1 flex items-center justify-center no-underline sm:border-r-2 border-dashed border-[#B08A5A]">{t('CONTRIBUTE.ISSUE')}</a>
+          <a href={`${REPO}/pulls`} target="_blank" rel="noopener noreferrer"
+            class="min-h-16 px-1 flex items-center justify-center no-underline border-r-2 border-t-2 sm:border-t-0 border-dashed border-[#B08A5A]">{t('CONTRIBUTE.PR')}</a>
+          <a href={`${REPO}/fork`} target="_blank" rel="noopener noreferrer"
+            class="min-h-16 px-1 flex items-center justify-center no-underline border-t-2 sm:border-t-0 border-dashed border-[#B08A5A]">{t('CONTRIBUTE.FORK')}</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  // Estrellas del repo: si la API de GitHub no responde, la insignia se queda oculta.
+  const link = document.getElementById('star-link')!;
+  const badge = document.getElementById('star-count')!;
+  fetch('https://api.github.com/repos/jose-web/stardew-resume')
+    .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
+    .then((repo: { stargazers_count: number }) => {
+      const n = String(repo.stargazers_count);
+      badge.querySelector('span')!.textContent = n;
+      badge.hidden = false;
+      link.setAttribute('aria-label', (link.dataset.label ?? '').replace(/\{\{\s*n\s*\}\}/, n));
+    })
+    .catch(() => {});
+</script>

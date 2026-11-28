@@ -1,0 +1,125 @@
+---
+import '../styles/global.css';
+import FarmSign from '../islands/FarmSign.svelte';
+import LoadSave from '../islands/LoadSave.svelte';
+import SaveStats from '../islands/SaveStats.svelte';
+import { pickMessages, translator } from '../i18n/messages';
+import { LANGS, type Lang } from '../i18n/translate';
+import { asset, pageUrl, type PageId } from '../lib/paths';
+
+interface Props {
+  lang: Lang;
+  /** Página actual: marca la pestaña activa y el enlace al otro idioma. */
+  page: PageId;
+  /** Clave i18n del título de la pestaña del navegador. */
+  titleKey?: string;
+}
+
+const { lang, page, titleKey } = Astro.props;
+const t = translator(lang);
+
+const navLinks: { page: PageId; label: string }[] = [
+  { page: 'game-info', label: 'NAV.GAME_INFO' },
+  { page: 'social', label: 'NAV.SOCIAL' },
+  { page: 'items', label: 'NAV.ITEMS' },
+  { page: 'ginger-island', label: 'NAV.GINGER_ISLAND' },
+  { page: 'skull-cavern', label: 'NAV.SKULL_CAVERN' },
+  { page: 'perfection', label: 'NAV.PERFECTION' },
+];
+
+const fileReaderMessages = pickMessages(lang, 'FILE_READER');
+const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew valley stats';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8">
+    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href={asset('favicon.ico')}>
+    {LANGS.filter(l => l !== lang).map(l => <link rel="alternate" hreflang={l} href={pageUrl(l, page)}>)}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  </head>
+
+  <body class="bg-wood">
+    <div class="min-h-svh flex flex-col">
+      <header>
+        <div class="bg-ink text-[#FFD894] flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5">
+          <div class="flex flex-wrap items-center gap-x-[22px] gap-y-1">
+            <SaveStats client:only="svelte" lang={lang} messages={pickMessages(lang, 'HEADER.WALNUTS')} />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3.5">
+            <LoadSave client:only="svelte" mode="bar" lang={lang} messages={fileReaderMessages} />
+
+            <div role="group" aria-label={t('HEADER.LANGUAGE')} class="flex gap-1">
+              {LANGS.map(l => (
+                <a href={pageUrl(l, page)} hreflang={l} data-lang-switch={l} aria-current={l === lang ? 'true' : undefined}
+                  class={l === lang
+                    ? 'inline-flex items-center justify-center min-w-11 min-h-10 border-2 border-orange font-label no-underline bg-orange text-ink hover:text-ink'
+                    : 'inline-flex items-center justify-center min-w-11 min-h-10 border-2 border-orange font-label no-underline bg-transparent text-[#FFD894] hover:text-[#FFD894] hover:bg-orange/20'}>
+                  {t('HEADER.LANG_' + l.toUpperCase())}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full max-w-[1180px] mx-auto px-4 sm:px-6 flex flex-col items-center">
+          <!-- El cartel cuelga de la barra de arriba -->
+          <div class="flex gap-[140px] sm:gap-[220px]" aria-hidden="true">
+            <span class="chain"></span>
+            <span class="chain"></span>
+          </div>
+          <div class="bg-sign border-[6px] border-bark rounded-md px-6 sm:px-10 py-[18px] text-center max-w-full"
+            style="box-shadow: inset 0 -8px 0 rgba(0,0,0,.18), 0 10px 0 rgba(0,0,0,.3)">
+            <FarmSign client:only="svelte" lang={lang} messages={pickMessages(lang, 'HEADER', 'SEASON')}>
+              <Fragment slot="fallback">
+                <p class="m-0 font-label font-bold text-[32px] sm:text-[44px] leading-tight text-parch tracking-[2px]">&nbsp;</p>
+                <p class="mt-1 mb-0 text-parch text-lg">&nbsp;</p>
+              </Fragment>
+            </FarmSign>
+          </div>
+
+          <nav aria-label={t('NAV.LABEL')} class="flex flex-wrap justify-center gap-3 mt-9 mb-6">
+            {navLinks.map(link => (
+              <a href={pageUrl(lang, link.page)} class={link.page === page ? 'wood-btn is-active' : 'wood-btn'}
+                aria-current={link.page === page ? 'page' : undefined}>
+                {t(link.label)}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <LoadSave client:only="svelte" mode="dropzone" lang={lang} messages={fileReaderMessages} />
+
+      <main class="w-full max-w-[1180px] mx-auto px-4 sm:px-6 pb-10 flex flex-col gap-9">
+        <slot />
+      </main>
+
+      <footer class="mt-auto">
+        <div class="bg-ink text-[#FFD894] px-6 py-[18px] flex flex-wrap justify-center gap-x-6 gap-y-2 text-base">
+          <span>{t('FOOTER.MADE_BY')}</span>
+          <a href="https://github.com/jose-web/stardew-resume" target="_blank" rel="noopener noreferrer" class="text-orange hover:text-orange">{t('FOOTER.CODE')}</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      import { LANG_STORAGE_KEY } from '../i18n/translate';
+
+      // Cambiar de idioma lleva a la misma página en el otro idioma (conservando ?location=…)
+      // y recuerda la elección para la próxima visita a la raíz.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]')) {
+        link.addEventListener('click', () => {
+          localStorage.setItem(LANG_STORAGE_KEY, link.dataset.langSwitch!);
+          link.href = link.href.split('?')[0] + location.search;
+        });
+      }
+    </script>
+  </body>
+</html>

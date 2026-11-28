@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import GingerIsland from '../../islands/GingerIsland.svelte';
+import { pickMessages, translator } from '../../i18n/messages';
+import { langStaticPaths, type Lang } from '../../i18n/translate';
+
+export const getStaticPaths = langStaticPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = translator(lang);
+---
+
+<Layout lang={lang} page="ginger-island" titleKey="NAV.GINGER_ISLAND">
+  <section class="corkboard" aria-labelledby="island-title">
+    <h1 id="island-title" class="board-title">{t('GINGER_ISLAND.TITLE')}</h1>
+    <GingerIsland client:only="svelte" lang={lang} messages={pickMessages(lang, 'GINGER_ISLAND', 'WALNUTS')} />
+  </section>
+</Layout>

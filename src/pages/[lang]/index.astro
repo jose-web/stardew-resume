@@ -1,0 +1,8 @@
+---
+import { langStaticPaths, type Lang } from '../../i18n/translate';
+import { pageUrl } from '../../lib/paths';
+
+export const getStaticPaths = langStaticPaths;
+
+return Astro.redirect(pageUrl(Astro.params.lang as Lang, 'game-info'));
+---

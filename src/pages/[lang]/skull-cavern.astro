@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SkullCavern from '../../islands/SkullCavern.svelte';
+import { pickMessages, translator } from '../../i18n/messages';
+import { langStaticPaths, type Lang } from '../../i18n/translate';
+
+export const getStaticPaths = langStaticPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = translator(lang);
+---
+
+<Layout lang={lang} page="skull-cavern" titleKey="NAV.SKULL_CAVERN">
+  <section aria-labelledby="cavern-title"
+    class="bg-cave border-[14px] border-cave-frame rounded-md px-4 sm:px-7 pt-8 pb-10 flex flex-col gap-8 text-cave-text"
+    style="box-shadow: inset 0 0 0 3px #120806, 0 12px 0 rgba(0,0,0,.35)">
+
+    <div class="flex flex-col items-center gap-2 text-center">
+      <h1 id="cavern-title" class="m-0 inline-flex items-center gap-3.5 bg-cave-sand text-cave font-label text-[26px] px-[22px] py-2.5 border-4 border-cave-black"
+        style="box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), 0 6px 0 rgba(0,0,0,.4)">
+        <svg width="26" height="26" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M3 1h6v1h1v1h1v4h-1v1H9v2H8v1H4v-1H3V8H2V7H1V3h1V2h1z" fill="#2A1410"></path>
+          <path d="M3 4h2v2H3zM7 4h2v2H7zM5 8h1v1H5zM6 8h1v1H6z" fill="#E8C27A"></path>
+        </svg>
+        {t('SKULL_CAVERN.TITLE')}
+      </h1>
+      <p class="m-0 text-cave-muted text-base">{t('SKULL_CAVERN.SUBTITLE')}</p>
+    </div>
+
+    <SkullCavern client:only="svelte" lang={lang} messages={pickMessages(lang, 'SKULL_CAVERN', 'SOCIAL.HEARTS_LABEL')} />
+  </section>
+</Layout>

@@ -1,0 +1,14 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import MapPage from '../../islands/MapPage.svelte';
+import { pickMessages } from '../../i18n/messages';
+import { langStaticPaths, type Lang } from '../../i18n/translate';
+
+export const getStaticPaths = langStaticPaths;
+
+const lang = Astro.params.lang as Lang;
+---
+
+<Layout lang={lang} page="map">
+  <MapPage client:only="svelte" lang={lang} messages={pickMessages(lang, 'FARM_MAP', 'CHEST')} />
+</Layout>

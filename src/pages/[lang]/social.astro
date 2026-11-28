@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Social from '../../islands/Social.svelte';
+import { pickMessages, translator } from '../../i18n/messages';
+import { langStaticPaths, type Lang } from '../../i18n/translate';
+
+export const getStaticPaths = langStaticPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = translator(lang);
+---
+
+<Layout lang={lang} page="social" titleKey="NAV.SOCIAL">
+  <section class="corkboard" aria-labelledby="social-title">
+    <h1 id="social-title" class="board-title">{t('SOCIAL.TITLE')}</h1>
+    <Social client:only="svelte" lang={lang} messages={pickMessages(lang, 'SOCIAL', 'CHEST.CLOSE')} />
+  </section>
+</Layout>

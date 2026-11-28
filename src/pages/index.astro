@@ -1,0 +1,22 @@
+---
+import { DEFAULT_LANG, LANG_STORAGE_KEY, LANGS } from '../i18n/translate';
+import { pageUrl } from '../lib/paths';
+
+// La raíz no tiene contenido: un script en línea manda al idioma guardado (o al español).
+const targets = Object.fromEntries(LANGS.map(lang => [lang, pageUrl(lang, 'game-info')]));
+---
+
+<!doctype html>
+<html lang={DEFAULT_LANG}>
+  <head>
+    <meta charset="utf-8">
+    <title>Stardew valley stats</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script is:inline define:vars={{ targets, key: LANG_STORAGE_KEY, fallback: DEFAULT_LANG }}>
+      location.replace(targets[localStorage.getItem(key)] ?? targets[fallback]);
+    </script>
+  </head>
+  <body>
+    <a href={targets[DEFAULT_LANG]}>Stardew valley stats</a>
+  </body>
+</html>

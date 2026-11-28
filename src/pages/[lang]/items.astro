@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ItemSearch from '../../islands/ItemSearch.svelte';
+import { pickMessages, translator } from '../../i18n/messages';
+import { langStaticPaths, type Lang } from '../../i18n/translate';
+
+export const getStaticPaths = langStaticPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = translator(lang);
+---
+
+<Layout lang={lang} page="items" titleKey="NAV.ITEMS">
+  <section class="corkboard" aria-labelledby="items-title">
+    <h1 id="items-title" class="board-title">{t('ITEM_SEARCH.TITLE')}</h1>
+    <ItemSearch client:only="svelte" lang={lang} messages={pickMessages(lang, 'ITEM_SEARCH', 'CONTAINER')} />
+  </section>
+</Layout>
