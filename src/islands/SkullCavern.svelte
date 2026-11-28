@@ -86,7 +86,7 @@
         </p>
       </div>
 
-      <ul class="m-0 p-0 list-none grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
+      <ul data-stagger class="m-0 p-0 list-none grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
         {#each milestones as milestone (milestone.label)}
           <li class={milestone.done
               ? 'flex items-center gap-2.5 px-3 py-2.5 bg-cave-deep border-[3px] border-[#4C7A2F]'
@@ -111,7 +111,7 @@
       <h2 id="cavern-loot" class="m-0 font-label text-xl text-white">{t('SKULL_CAVERN.LOOT_TITLE')}</h2>
       <span class="text-sm text-cave-muted">{t('SKULL_CAVERN.LOOT_NOTE')}</span>
     </div>
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
+    <div data-stagger class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
       {#each stats as stat (stat.key)}
         <div class="bg-cave-deep border-[3px] border-cave-frame px-4 py-3.5 flex flex-col gap-1" style:border-top="6px solid {stat.color}">
           <span class="font-label text-[30px] leading-tight text-white">{format(stat.value)}</span>

@@ -15,7 +15,9 @@
     "LANG_EN": "EN",
     "FARM_OF": "Granja de {{name}}",
     "WALNUTS": "nueces doradas",
-    "LANGUAGE": "Idioma"
+    "LANGUAGE": "Idioma",
+    "INSTALL": "Guardar web",
+    "INSTALL_TITLE": "Guarda Stardew Resume en tu dispositivo como una app (funciona sin conexión)"
   },
   "SEASON": {
     "Spring": "Primavera",
@@ -32,7 +34,36 @@
     "CHOOSE_FILE": "Elige un archivo de guardado",
     "LOAD_ANOTHER_TITLE": "Cargar otra partida",
     "LOAD_ANOTHER": "Cargar otra partida",
-    "SAVES_PATH_HINT": "Tus partidas están en"
+    "SAVES_PATH_HINT": "Tus partidas están en",
+    "DIALOG_TITLE": "Cargar otra partida",
+    "CLOSE": "Cerrar",
+    "FROM_FILE": "Desde tu ordenador",
+    "FROM_FILE_DROP": "Arrastra aquí el archivo o haz clic para buscarlo",
+    "WHERE_TITLE": "¿Dónde está el archivo?",
+    "WHERE_TIP": "En Windows, pega la ruta en la barra de direcciones del Explorador de archivos (o en Win + R) y pulsa Intro.",
+    "WHICH_FILE": "Cada granja tiene su carpeta. Dentro, elige el archivo que se llama igual que la carpeta, sin extensión:",
+    "THIS_ONE": "este",
+    "NOT_THIS": "este no",
+    "FROM_URL": "Desde una URL",
+    "FROM_URL_DESC": "¿La tienes en Google Drive, Dropbox, GitHub o en un servidor? Pega el enlace. El archivo tiene que ser público.",
+    "URL_LABEL": "Enlace al archivo",
+    "URL_PLACEHOLDER": "https://www.dropbox.com/scl/fi/…/MiGranja_123456789?dl=0",
+    "URL_LOAD": "Cargar",
+    "URL_LOADING": "Cargando…",
+    "URL_NOTE": "Los enlaces de compartir de Google Drive, Dropbox y GitHub se convierten solos en enlaces de descarga. Si aun así falla, ese servicio no deja descargarlo desde otra web: descárgalo y súbelo desde tu ordenador.",
+    "EXAMPLE_TITLE": "¿Cómo es el archivo?",
+    "EXAMPLE_DESC": "Es un archivo de texto (XML) sin extensión que suele pesar varios MB. Por dentro empieza así (en el archivo real va todo seguido, en una sola línea):",
+    "FROM_URL_LINK": "¿La tienes en la nube? Cárgala desde una URL",
+    "ERRORS": {
+      "NOT_XML": "Ese archivo no es una partida: no es un XML válido.",
+      "SAVE_INFO": "Has elegido SaveGameInfo. Elige el archivo que se llama igual que la carpeta de la granja.",
+      "NOT_SAVE": "Ese archivo no es una partida de Stardew Valley.",
+      "HTML_PAGE": "El enlace devuelve una página web, no el archivo. Comprueba que el archivo sea público y que hayas pegado el enlace de compartir.",
+      "NETWORK": "No se pudo descargar: el servidor no permite descargarlo desde otra web, o no hay conexión. Descárgalo y súbelo desde tu ordenador.",
+      "HTTP": "El servidor respondió con un error ({{status}}). Comprueba el enlace y que el archivo sea público.",
+      "INVALID_URL": "Esa URL no es válida. Tiene que empezar por https://",
+      "QUOTA": "La partida es demasiado grande para guardarla en el navegador."
+    }
   },
   "GAME_INFO": {
     "QUESTS_TITLE": "Se busca ayuda",

@@ -1,0 +1,323 @@
+/*
+ * Transiciones entre páginas (View Transitions entre documentos, sin JavaScript de router).
+ * El script en línea de Layout.astro añade un tipo a cada transición:
+ *   forward / backward     → pestaña a la derecha / a la izquierda
+ *   lang                   → misma página en otro idioma
+ *   to-skull-cavern        → bajada a la caverna
+ *   to-perfection          → entrada mística del Sr. Qi
+ * Los navegadores sin soporte navegan sin más; con «reducir movimiento» no hay animaciones.
+ */
+
+/* La activación (@view-transition { navigation: auto }) está EN LÍNEA en el <head> de
+   Layout.astro, no aquí: este CSS puede llegar tarde y entonces la transición se aborta. */
+
+/* Piezas que se animan por separado del resto de la página */
+.vt-topbar { view-transition-name: topbar; }
+.vt-sign { view-transition-name: sign; }
+.vt-nav { view-transition-name: nav; }
+.vt-nav-active { view-transition-name: nav-active; }
+.vt-page { view-transition-name: page; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .35s;
+}
+
+/* La cabecera siempre por delante: el contenido que sale o entra pasa por debajo de ella. */
+::view-transition-group(page) { z-index: 1; }
+::view-transition-group(topbar),
+::view-transition-group(sign),
+::view-transition-group(nav),
+::view-transition-group(nav-active) { z-index: 2; }
+
+/* ---------------------------------------------------------------------------
+ * Contenido: la hoja vieja se arranca del tablón y la nueva entra columpiándose
+ * ------------------------------------------------------------------------- */
+
+::view-transition-group(page) {
+  animation-duration: .7s;
+  animation-timing-function: cubic-bezier(.3, 1.1, .4, 1);
+}
+
+::view-transition-old(page) {
+  transform-origin: 100% 0;
+  animation: vt-tear-left .42s cubic-bezier(.55, 0, .8, .25) both;
+}
+
+::view-transition-new(page) {
+  transform-origin: 50% 0;
+  animation: vt-swing-in-right .78s cubic-bezier(.2, 1.3, .35, 1) .1s both;
+}
+
+html:active-view-transition-type(backward)::view-transition-old(page) {
+  transform-origin: 0 0;
+  animation-name: vt-tear-right;
+}
+
+html:active-view-transition-type(backward)::view-transition-new(page) {
+  animation-name: vt-swing-in-left;
+}
+
+@keyframes vt-tear-left {
+  to { transform: translate(-40vw, 7vh) rotate(-8deg); opacity: 0; }
+}
+
+@keyframes vt-tear-right {
+  to { transform: translate(40vw, 7vh) rotate(8deg); opacity: 0; }
+}
+
+@keyframes vt-swing-in-right {
+  from { transform: translate(45vw, -3vh) rotate(7deg); opacity: 0; }
+  45% { opacity: 1; }
+}
+
+@keyframes vt-swing-in-left {
+  from { transform: translate(-45vw, -3vh) rotate(-7deg); opacity: 0; }
+  45% { opacity: 1; }
+}
+
+/* Caverna Calavera: la página vieja se hunde hacia abajo oscureciéndose (sin pasar por la
+   cabecera) mientras la caverna sube desde abajo por delante; tiembla al encajar */
+html:active-view-transition-type(to-skull-cavern)::view-transition-old(page) {
+  transform-origin: 50% 0;
+  animation: vt-sink-down .55s cubic-bezier(.55, 0, .8, .3) both;
+}
+
+html:active-view-transition-type(to-skull-cavern)::view-transition-new(page) {
+  transform-origin: 50% 100%;
+  animation:
+    vt-rise-from-below .8s cubic-bezier(.2, 1.2, .35, 1) both,
+    vt-rumble .4s linear .75s;
+}
+
+@keyframes vt-sink-down {
+  to { transform: translateY(70vh) scale(.9); filter: brightness(.25); opacity: 0; }
+}
+
+@keyframes vt-rise-from-below {
+  from { transform: translateY(100vh) scale(.96); }
+}
+
+@keyframes vt-rumble {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -4px 2px; }
+  40% { translate: 4px -1px; }
+  60% { translate: -3px 1px; }
+  80% { translate: 2px 0; }
+}
+
+/* Perfección: el vacío del Sr. Qi.
+   1. La madera (raíz) se desvanece y deja ver el vacío: violeta oscuro, rayos de luz y estrellas
+      (el fondo de ::view-transition, pintado una sola vez y estático).
+   2. La página vieja es absorbida hacia el fondo, inclinándose.
+   3. Perfección emerge girando desde el centro, se pasa un poco de tamaño y se asienta.
+   4. La madera vuelve. La cabecera (con nombre propio) no se mueve en todo el rato.
+   Solo transform y opacity: nada de filtros, que sobre capturas de página entera congelan. */
+html:active-view-transition-type(to-perfection)::view-transition {
+  background: var(--qi-void); /* definido en global.css; también es el fondo de la página */
+}
+
+html:active-view-transition-type(to-perfection)::view-transition-old(root) {
+  animation: vt-fade-out .3s ease-in both;
+}
+
+html:active-view-transition-type(to-perfection)::view-transition-new(root) {
+  animation: vt-fade-in .45s ease-out 1.05s both;
+}
+
+html:active-view-transition-type(to-perfection)::view-transition-group(page) {
+  animation-duration: 1.4s;
+}
+
+html:active-view-transition-type(to-perfection)::view-transition-old(page) {
+  transform-origin: 50% 40vh;
+  animation: vt-absorbed .55s cubic-bezier(.55, 0, .9, .45) both;
+}
+
+html:active-view-transition-type(to-perfection)::view-transition-new(page) {
+  transform-origin: 50% 40vh;
+  animation: vt-emerge 1s cubic-bezier(.16, 1.3, .3, 1) .45s both;
+}
+
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+
+/* La vieja se aleja hacia el fondo del vacío, inclinándose hacia atrás */
+@keyframes vt-absorbed {
+  to { transform: perspective(1200px) rotateX(32deg) translateY(-6vh) scale(.3); opacity: 0; }
+}
+
+/* Perfección surge del haz de luz: sube tumbada hacia atrás y se pone en pie con un rebote */
+@keyframes vt-emerge {
+  0% { transform: perspective(1200px) translateY(45vh) rotateX(-70deg) scale(.45); opacity: 0; }
+  35% { opacity: 1; }
+  68% { transform: perspective(1200px) translateY(-1.5vh) rotateX(7deg) scale(1.02); }
+  85% { transform: perspective(1200px) translateY(.4vh) rotateX(-2deg) scale(.995); }
+}
+
+/* Cambio de idioma: los carteles se dan la vuelta en cascada */
+html:active-view-transition-type(lang)::view-transition-old(page),
+html:active-view-transition-type(lang)::view-transition-old(sign),
+html:active-view-transition-type(lang)::view-transition-old(nav) {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  animation: vt-flip-out .28s ease-in both;
+}
+
+html:active-view-transition-type(lang)::view-transition-new(page),
+html:active-view-transition-type(lang)::view-transition-new(sign),
+html:active-view-transition-type(lang)::view-transition-new(nav) {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  animation: vt-flip-in .45s cubic-bezier(.2, 1.4, .4, 1) .28s both;
+}
+
+html:active-view-transition-type(lang)::view-transition-old(nav),
+html:active-view-transition-type(lang)::view-transition-new(nav) { animation-delay: .06s; }
+html:active-view-transition-type(lang)::view-transition-new(nav) { animation-delay: .34s; }
+html:active-view-transition-type(lang)::view-transition-old(page) { animation-delay: .12s; }
+html:active-view-transition-type(lang)::view-transition-new(page) { animation-delay: .4s; }
+
+@keyframes vt-flip-out {
+  to { transform: perspective(1600px) rotateX(90deg); }
+}
+
+@keyframes vt-flip-in {
+  from { transform: perspective(1600px) rotateX(-90deg); }
+}
+
+/* ---------------------------------------------------------------------------
+ * Cabecera: el cartel se balancea colgado de sus cadenas
+ * ------------------------------------------------------------------------- */
+
+::view-transition-image-pair(sign) {
+  --swing: 1;
+  transform-origin: 50% -48px;
+  animation: vt-sign-swing 1s cubic-bezier(.3, .6, .4, 1) both;
+}
+
+html:active-view-transition-type(backward)::view-transition-image-pair(sign) {
+  --swing: -1;
+}
+
+html:active-view-transition-type(lang)::view-transition-image-pair(sign) {
+  animation: none;
+}
+
+@keyframes vt-sign-swing {
+  0% { rotate: 0deg; }
+  16% { rotate: calc(var(--swing) * -6deg); }
+  38% { rotate: calc(var(--swing) * 4deg); }
+  58% { rotate: calc(var(--swing) * -2.2deg); }
+  78% { rotate: calc(var(--swing) * 1deg); }
+  100% { rotate: 0deg; }
+}
+
+/* La pestaña activa se desliza por el menú hasta la nueva y rebota al llegar */
+::view-transition-group(nav-active) {
+  animation-duration: .62s;
+  animation-timing-function: cubic-bezier(.3, 1.45, .5, 1);
+}
+
+::view-transition-image-pair(nav-active) {
+  animation: vt-pill-pop .62s ease-out both;
+}
+
+::view-transition-old(nav-active),
+::view-transition-new(nav-active) {
+  height: 100%;
+  object-fit: none;
+  animation-duration: .3s;
+}
+
+@keyframes vt-pill-pop {
+  0% { scale: 1; }
+  30% { scale: 1.1 .9; }
+  75% { scale: 1.06; }
+  88% { scale: .97; }
+  100% { scale: 1; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Dentro de la página: las notas se clavan una a una al aparecer
+ * (también en la primera carga y cuando una isla las pinta)
+ * ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .vt-page > :is(section, div, article, p),
+  .vt-page > astro-island > :is(section, div, article, p):not(.fixed),
+  [data-stagger] > * {
+    animation: pin-in .55s cubic-bezier(.25, 1.45, .4, 1) backwards;
+  }
+
+  :is(.vt-page, [data-stagger]) > :nth-child(2) { animation-delay: 50ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(3) { animation-delay: 100ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(4) { animation-delay: 150ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(5) { animation-delay: 200ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(6) { animation-delay: 250ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(7) { animation-delay: 300ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(8) { animation-delay: 350ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(9) { animation-delay: 400ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(10) { animation-delay: 450ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(11) { animation-delay: 500ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(12) { animation-delay: 550ms; }
+  :is(.vt-page, [data-stagger]) > :nth-child(n+13) { animation-delay: 600ms; }
+}
+
+/* En la Caverna Calavera los paneles suben desde abajo en vez de clavarse desde arriba. */
+@media (prefers-reduced-motion: no-preference) {
+  .vt-page > .bg-cave,
+  .bg-cave [data-stagger] > *,
+  .bg-cave > astro-island > :is(section, div, article, p) {
+    /* Solo nombre/duración/curva: así se conservan los retardos escalonados de pin-in. */
+    animation-name: rise-in;
+    animation-duration: .6s;
+    animation-timing-function: cubic-bezier(.2, 1.3, .4, 1);
+    animation-fill-mode: backwards;
+  }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 40px; }
+  50% { opacity: 1; }
+}
+
+@keyframes pin-in {
+  from { opacity: 0; translate: 0 -24px; scale: 1.07; }
+  55% { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Modal «Cargar otra partida» (<dialog> nativo): cae y rebota como un cartel,
+ * igual que los modales de Svelte (src/lib/motion.ts)
+ * ------------------------------------------------------------------------- */
+
+.load-dialog::backdrop {
+  background: rgba(0, 0, 0, .5);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-dialog[open] {
+    transform-origin: 50% 0;
+    animation: dialog-drop .6s cubic-bezier(.2, 1.3, .35, 1);
+  }
+
+  .load-dialog[open]::backdrop {
+    animation: backdrop-in .2s ease-out;
+  }
+}
+
+@keyframes dialog-drop {
+  from { opacity: 0; transform: translateY(-70px) rotate(-3deg); }
+  35% { opacity: 1; }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}

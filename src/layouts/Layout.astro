@@ -1,9 +1,7 @@
 ---
 import '../styles/global.css';
-import FarmSign from '../islands/FarmSign.svelte';
-import LoadSave from '../islands/LoadSave.svelte';
-import SaveStats from '../islands/SaveStats.svelte';
-import { pickMessages, translator } from '../i18n/messages';
+import '../styles/transitions.css';
+import { translator } from '../i18n/messages';
 import { LANGS, type Lang } from '../i18n/translate';
 import { asset, pageUrl, type PageId } from '../lib/paths';
 
@@ -27,7 +25,17 @@ const navLinks: { page: PageId; label: string }[] = [
   { page: 'perfection', label: 'NAV.PERFECTION' },
 ];
 
-const fileReaderMessages = pickMessages(lang, 'FILE_READER');
+// Orden de las páginas para saber si una transición va hacia delante o hacia atrás.
+const pageOrder: PageId[] = ['game-info', 'map', 'social', 'items', 'ginger-island', 'skull-cavern', 'perfection'];
+
+// Textos que el script en línea de la cabecera necesita para pintar el cartel.
+const headerText = {
+  lang,
+  farmOf: t('HEADER.FARM_OF'),
+  date: t('HEADER.DATE'),
+  seasons: ['Spring', 'Summer', 'Fall', 'Winter'].map(season => t('SEASON.' + season)),
+};
+
 const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew valley stats';
 ---
 
@@ -38,22 +46,90 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
     <title>{title}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/x-icon" href={asset('favicon.ico')}>
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')}>
+    <link rel="apple-touch-icon" href={asset('icons/apple-touch-icon.png')}>
+    <link rel="manifest" href={asset('manifest.webmanifest')}>
+    <meta name="theme-color" content="#3B1A05">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Stardew Resume">
     {LANGS.filter(l => l !== lang).map(l => <link rel="alternate" hreflang={l} href={pageUrl(l, page)}>)}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Activación de las transiciones entre páginas EN LÍNEA: si dependiera del CSS externo,
+         a veces la página nueva se mostraba antes de aplicarlo y Chromium abortaba la transición
+         («ViewTransition opt-in disabled»). -->
+    <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+    <!-- La transición captura la página nueva cuando ya está entera (cabecera rellena incluida). -->
+    <link rel="expect" href="#site-footer" blocking="render">
+
+    <script is:inline define:vars={{ pageOrder }}>
+      // Antes de pintar nada: ¿hay partida? Decide qué se ve (.if-save / .if-no-save) sin parpadeos.
+      document.documentElement.dataset.save = sessionStorage.getItem('saveGames') != null ? 'yes' : 'no';
+
+      // Transiciones entre páginas (View Transitions entre documentos). El tipo elige la animación
+      // en transitions.css: forward/backward según la pestaña, lang al cambiar de idioma y
+      // to-skull-cavern / to-perfection para sus entradas especiales.
+      const parsePage = url => {
+        const match = new URL(url).pathname.match(/\/(es|en)\/([^/]+)\/?$/);
+        return match ? { lang: match[1], page: match[2] } : null;
+      };
+      addEventListener('pagereveal', event => {
+        const transition = event.viewTransition;
+        const activation = window.navigation && navigation.activation;
+        if (!transition || !activation || !activation.from || !activation.entry) return;
+        const from = parsePage(activation.from.url);
+        const to = parsePage(activation.entry.url);
+        if (!from || !to) return;
+        if (from.page === to.page) {
+          transition.types.add(from.lang !== to.lang ? 'lang' : 'forward');
+          return;
+        }
+        transition.types.add(pageOrder.indexOf(to.page) >= pageOrder.indexOf(from.page) ? 'forward' : 'backward');
+        if (to.page === 'skull-cavern' || to.page === 'perfection') transition.types.add('to-' + to.page);
+      });
+    </script>
   </head>
 
-  <body class="bg-wood">
+  <!-- Perfección tiene su propio fondo: el vacío del Sr. Qi (el mismo de su transición). -->
+  <body class={page === 'perfection' ? 'bg-void' : 'bg-wood'}>
     <div class="min-h-svh flex flex-col">
       <header>
-        <div class="bg-ink text-[#FFD894] flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5">
+        <div class="vt-topbar bg-ink text-[#FFD894] flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5">
           <div class="flex flex-wrap items-center gap-x-[22px] gap-y-1">
-            <SaveStats client:only="svelte" lang={lang} messages={pickMessages(lang, 'HEADER.WALNUTS')} />
+            <span class="inline-flex items-center gap-2">
+              <svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true">
+                <path d="M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1z" fill="#F2C14E" stroke="#8A5A00" stroke-width=".6"></path>
+              </svg>
+              <strong><span data-summary="money">0</span> g</strong>
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true">
+                <ellipse cx="5" cy="5.4" rx="3.6" ry="3.2" fill="#D9A441" stroke="#7A4A10" stroke-width=".6"></ellipse>
+                <path d="M5 2.4v6" stroke="#7A4A10" stroke-width=".6"></path>
+              </svg>
+              <span><strong data-summary="walnuts">0</strong> {t('HEADER.WALNUTS')}</span>
+            </span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3.5">
-            <LoadSave client:only="svelte" mode="bar" lang={lang} messages={fileReaderMessages} />
+            <!-- Solo aparece cuando el navegador ofrece instalar la app (beforeinstallprompt). -->
+            <button type="button" id="install-app" hidden title={t('HEADER.INSTALL_TITLE')}
+              class="inline-flex items-center gap-2 min-h-10 px-3.5 bg-orange text-ink border-2 border-orange rounded font-label text-sm cursor-pointer hover:brightness-110">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+                <path d="M12 3v12M7 10l5 5 5-5M4 20h16"></path>
+              </svg>
+              {t('HEADER.INSTALL')}
+            </button>
+
+            <button type="button" data-open-load-dialog aria-haspopup="dialog" title={t('FILE_READER.LOAD_ANOTHER_TITLE')}
+              class="if-save inline-flex items-center gap-2 min-h-10 px-3.5 border-2 border-dashed border-orange rounded bg-transparent text-[#FFD894] cursor-pointer text-base hover:bg-orange/10">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M3 7h6l2 2h10v10H3z"></path>
+              </svg>
+              {t('FILE_READER.LOAD_ANOTHER')}
+            </button>
 
             <div role="group" aria-label={t('HEADER.LANGUAGE')} class="flex gap-1">
               {LANGS.map(l => (
@@ -74,34 +150,199 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
             <span class="chain"></span>
             <span class="chain"></span>
           </div>
-          <div class="bg-sign border-[6px] border-bark rounded-md px-6 sm:px-10 py-[18px] text-center max-w-full"
+          <div class="vt-sign bg-sign border-[6px] border-bark rounded-md px-6 sm:px-10 py-[18px] text-center max-w-full"
             style="box-shadow: inset 0 -8px 0 rgba(0,0,0,.18), 0 10px 0 rgba(0,0,0,.3)">
-            <FarmSign client:only="svelte" lang={lang} messages={pickMessages(lang, 'HEADER', 'SEASON')}>
-              <Fragment slot="fallback">
-                <p class="m-0 font-label font-bold text-[32px] sm:text-[44px] leading-tight text-parch tracking-[2px]">&nbsp;</p>
-                <p class="mt-1 mb-0 text-parch text-lg">&nbsp;</p>
-              </Fragment>
-            </FarmSign>
+            <p class="m-0 font-label font-bold text-[32px] sm:text-[44px] leading-tight text-parch tracking-[2px] break-words"
+              style="text-shadow: 3px 3px 0 #4A2006" data-summary="farmName">&nbsp;</p>
+            <p class="mt-1 mb-0 text-parch text-lg" data-summary="date">&nbsp;</p>
           </div>
 
-          <nav aria-label={t('NAV.LABEL')} class="flex flex-wrap justify-center gap-3 mt-9 mb-6">
+          <!-- El menú es otro cartel, colgado del de la granja con cadenas cortas -->
+          <div class="flex gap-[140px] sm:gap-[220px]" aria-hidden="true">
+            <span class="chain chain-short"></span>
+            <span class="chain chain-short"></span>
+          </div>
+          <nav aria-label={t('NAV.LABEL')} class="vt-nav menu-board mb-6">
+            <span class="menu-bolt top-2 left-2" aria-hidden="true"></span>
+            <span class="menu-bolt top-2 right-2" aria-hidden="true"></span>
+            <span class="menu-bolt bottom-2 left-2" aria-hidden="true"></span>
+            <span class="menu-bolt bottom-2 right-2" aria-hidden="true"></span>
             {navLinks.map(link => (
-              <a href={pageUrl(lang, link.page)} class={link.page === page ? 'wood-btn is-active' : 'wood-btn'}
+              <a href={pageUrl(lang, link.page)} class={link.page === page ? 'menu-link is-active vt-nav-active' : 'menu-link'}
                 aria-current={link.page === page ? 'page' : undefined}>
                 {t(link.label)}
               </a>
             ))}
           </nav>
         </div>
+
+        <script is:inline define:vars={{ headerText }}>
+          // Rellena la cabecera con el resumen de la partida antes del primer pintado, para que no
+          // aparezca vacía ni salte (y para que la transición entre páginas ya la capture llena).
+          let summary = null;
+          try {
+            summary = JSON.parse(sessionStorage.getItem('saveSummary') || 'null');
+            if (!summary && sessionStorage.getItem('saveGames')) {
+              // Partida cargada antes de existir el resumen: se calcula una vez y se guarda.
+              const save = JSON.parse(sessionStorage.getItem('saveGames')).SaveGame || {};
+              const player = save.player || {};
+              summary = {
+                farmName: String(player.farmName || ''), name: String(player.name || ''),
+                money: Number(player.money || 0), walnuts: Number(save.goldenWalnuts || 0),
+                day: Number(player.dayOfMonthForSaveGame || 0), season: Number(player.seasonForSaveGame || 0),
+                year: Number(player.yearForSaveGame || 0),
+              };
+              sessionStorage.setItem('saveSummary', JSON.stringify(summary));
+            }
+          } catch (error) { summary = null; }
+
+          if (summary) {
+            const locale = headerText.lang === 'en' ? 'en-US' : 'es-ES';
+            const fill = (template, params) => template.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => params[k] ?? m);
+            const set = (key, text) => document.querySelector('[data-summary="' + key + '"]').textContent = text;
+            set('money', summary.money.toLocaleString(locale));
+            set('walnuts', summary.walnuts.toLocaleString(locale));
+            set('farmName', summary.farmName);
+            set('date', fill(headerText.farmOf, { name: summary.name }) + ' · ' + fill(headerText.date, {
+              day: summary.day, season: headerText.seasons[summary.season] || '', year: summary.year,
+            }));
+          }
+        </script>
       </header>
 
-      <LoadSave client:only="svelte" mode="dropzone" lang={lang} messages={fileReaderMessages} />
+      <!-- Primera visita sin partida: zona para soltar el archivo (mientras, se carga la de ejemplo). -->
+      <section class="if-no-save w-full max-w-[1180px] mx-auto px-4 sm:px-6 pb-10">
+        <div class="corkboard items-center">
+          <div class="note w-full max-w-xl px-6 pt-9 pb-7 flex flex-col items-center gap-4 text-center">
+            <span class="pin"></span>
+            <img src={asset('assets/logo.png')} class="pixelated w-64 max-w-full h-auto" alt="Stardew Valley">
 
-      <main class="w-full max-w-[1180px] mx-auto px-4 sm:px-6 pb-10 flex flex-col gap-9">
+            <label class="relative w-full flex flex-col items-center gap-3 p-6 border-4 border-dashed border-ink bg-paper2 cursor-pointer hover:bg-parch">
+              <svg class="w-12 h-12" viewBox="0 0 640 512" aria-hidden="true">
+                <path fill="#3B1A05"
+                  d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z" />
+              </svg>
+              <span class="font-bold">{t('FILE_READER.DRAG_DROP')}</span>
+              <span>{t('FILE_READER.OR')} <strong class="underline">{t('FILE_READER.BROWSE')}</strong> {t('FILE_READER.FROM_DEVICE')}</span>
+              <input class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file" data-save-input>
+            </label>
+
+            <p class="m-0 text-base text-muted">
+              {t('FILE_READER.SAVES_PATH_HINT')} <code class="font-label text-sm">%appdata%\StardewValley\Saves</code>
+            </p>
+            <button type="button" data-open-load-dialog aria-haspopup="dialog"
+              class="bg-transparent border-0 p-0 text-rust underline underline-offset-4 cursor-pointer text-base hover:text-ink">
+              {t('FILE_READER.FROM_URL_LINK')}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modal «Cargar otra partida»: desde el ordenador o desde una URL. <dialog> nativo
+           (foco, Escape y fondo los gestiona el navegador); la lógica está en el script de abajo. -->
+      <dialog id="load-save-dialog" aria-labelledby="load-save-title"
+        data-errors={JSON.stringify(Object.fromEntries(
+          ['NOT_XML', 'SAVE_INFO', 'NOT_SAVE', 'HTML_PAGE', 'NETWORK', 'HTTP', 'INVALID_URL', 'QUOTA']
+            .map(code => [code, t('FILE_READER.ERRORS.' + code)])))}
+        data-loading={t('FILE_READER.URL_LOADING')}
+        class="load-dialog panel !rounded-none p-0 w-[min(92vw,760px)] max-h-[90vh] overflow-hidden text-ink">
+        <div class="flex flex-col max-h-[90vh]">
+          <div class="flex items-center gap-3 px-4 py-3 bg-orange border-b-4 border-bark">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B1A05" stroke-width="2.4" aria-hidden="true">
+              <path d="M3 7h6l2 2h10v10H3z"></path>
+            </svg>
+            <h2 id="load-save-title" class="flex-1 m-0 font-label text-lg">{t('FILE_READER.DIALOG_TITLE')}</h2>
+            <button type="button" data-close-load-dialog aria-label={t('FILE_READER.CLOSE')}
+              class="w-10 h-10 shrink-0 bg-ink text-orange border-[3px] border-ink font-label cursor-pointer hover:brightness-125">x</button>
+          </div>
+
+          <div class="overflow-y-auto p-4 sm:p-5 flex flex-col gap-5">
+            <p id="load-save-error" role="alert" hidden
+              class="m-0 border-[3px] border-heart bg-[#FCE4E8] px-3.5 py-2.5 text-base font-bold"></p>
+
+            <!-- 1. Desde el ordenador -->
+            <section aria-labelledby="load-from-file" class="flex flex-col gap-3">
+              <h3 id="load-from-file" class="m-0 flex items-center gap-2.5 font-label text-base">
+                <span class="inline-flex items-center justify-center w-7 h-7 bg-ink text-orange text-sm">1</span>
+                {t('FILE_READER.FROM_FILE')}
+              </h3>
+              <label class="relative flex flex-col items-center gap-2 p-5 border-4 border-dashed border-ink bg-paper2 cursor-pointer text-center hover:bg-parch focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
+                <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="#3B1A05" stroke-width="2.2" aria-hidden="true">
+                  <path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path>
+                </svg>
+                <span class="font-bold">{t('FILE_READER.FROM_FILE_DROP')}</span>
+                <input class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file" data-save-input>
+              </label>
+
+              <div class="note px-4 pt-4 pb-3.5 flex flex-col gap-2.5 text-base">
+                <h4 class="m-0 font-label text-sm">{t('FILE_READER.WHERE_TITLE')}</h4>
+                <dl class="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 items-baseline">
+                  <dt class="font-bold">Windows</dt><dd class="m-0"><code class="font-mono text-[13px] break-all">%appdata%\StardewValley\Saves</code></dd>
+                  <dt class="font-bold">macOS</dt><dd class="m-0"><code class="font-mono text-[13px] break-all">~/.config/StardewValley/Saves</code></dd>
+                  <dt class="font-bold">Linux</dt><dd class="m-0"><code class="font-mono text-[13px] break-all">~/.config/StardewValley/Saves</code></dd>
+                </dl>
+                <p class="m-0 text-sm text-muted">{t('FILE_READER.WHERE_TIP')}</p>
+                <p class="m-0">{t('FILE_READER.WHICH_FILE')}</p>
+                <pre class="m-0 overflow-x-auto bg-ink text-[#FFD894] px-3.5 py-3 font-mono text-[13px] leading-relaxed"><code>Saves/
+└── MiGranja_123456789/
+    ├── MiGranja_123456789      <span class="text-[#7ED957]">← {t('FILE_READER.THIS_ONE')}</span>
+    ├── MiGranja_123456789_old
+    ├── SaveGameInfo            <span class="text-[#FF8FA0]">✕ {t('FILE_READER.NOT_THIS')}</span>
+    └── SaveGameInfo_old</code></pre>
+              </div>
+            </section>
+
+            <div class="flex items-center gap-3 font-label text-sm text-muted" aria-hidden="true">
+              <span class="flex-1 border-t-2 border-dashed border-cork"></span>{t('FILE_READER.OR')}<span class="flex-1 border-t-2 border-dashed border-cork"></span>
+            </div>
+
+            <!-- 2. Desde una URL -->
+            <section aria-labelledby="load-from-url" class="flex flex-col gap-3">
+              <h3 id="load-from-url" class="m-0 flex items-center gap-2.5 font-label text-base">
+                <span class="inline-flex items-center justify-center w-7 h-7 bg-ink text-orange text-sm">2</span>
+                {t('FILE_READER.FROM_URL')}
+              </h3>
+              <p class="m-0 text-base">{t('FILE_READER.FROM_URL_DESC')}</p>
+              <form id="load-save-url-form" class="flex flex-wrap gap-2">
+                <label for="load-save-url" class="sr-only">{t('FILE_READER.URL_LABEL')}</label>
+                <input id="load-save-url" type="url" required inputmode="url" autocomplete="url" placeholder={t('FILE_READER.URL_PLACEHOLDER')}
+                  class="flex-[1_1_320px] min-w-0 min-h-11 px-3 border-[3px] border-ink bg-paper2 text-base text-ink placeholder:text-[#8A6A48] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ink">
+                <button type="submit" class="dark-btn cursor-pointer border-0">{t('FILE_READER.URL_LOAD')}</button>
+              </form>
+              <p class="m-0 text-sm text-muted">{t('FILE_READER.URL_NOTE')}</p>
+            </section>
+
+            <!-- Ejemplo del archivo -->
+            <details class="border-[3px] border-ink bg-paper2">
+              <summary class="cursor-pointer select-none px-3.5 py-2.5 font-label text-sm">{t('FILE_READER.EXAMPLE_TITLE')}</summary>
+              <div class="px-3.5 pb-3.5 flex flex-col gap-2.5">
+                <p class="m-0 text-base">{t('FILE_READER.EXAMPLE_DESC')}</p>
+                <pre class="m-0 overflow-x-auto bg-ink text-[#FFD894] px-3.5 py-3 text-[13px] leading-relaxed"><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;SaveGame xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns:xsd="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;player&gt;
+    &lt;name&gt;Jose&lt;/name&gt;
+    &lt;farmName&gt;Villa Dorita&lt;/farmName&gt;
+    &lt;money&gt;60653&lt;/money&gt;
+    …
+  &lt;/player&gt;
+  &lt;locations&gt;
+    &lt;GameLocation xsi:type="Farm"&gt; … &lt;/GameLocation&gt;
+    …
+  &lt;/locations&gt;
+  …
+&lt;/SaveGame&gt;</code></pre>
+              </div>
+            </details>
+          </div>
+        </div>
+      </dialog>
+
+      <main class="vt-page w-full max-w-[1180px] mx-auto px-4 sm:px-6 pb-10 flex flex-col gap-9">
         <slot />
       </main>
 
-      <footer class="mt-auto">
+      <footer id="site-footer" class="mt-auto">
         <div class="bg-ink text-[#FFD894] px-6 py-[18px] flex flex-wrap justify-center gap-x-6 gap-y-2 text-base">
           <span>{t('FOOTER.MADE_BY')}</span>
           <a href="https://github.com/jose-web/stardew-resume" target="_blank" rel="noopener noreferrer" class="text-orange hover:text-orange">{t('FOOTER.CODE')}</a>
@@ -111,6 +352,7 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
 
     <script>
       import { LANG_STORAGE_KEY } from '../i18n/translate';
+      import { hasSave, loadDefaultSave, loadSaveFromUrl, SaveLoadError, storeSaveFromXml } from '../lib/save-game';
 
       // Cambiar de idioma lleva a la misma página en el otro idioma (conservando ?location=…)
       // y recuerda la elección para la próxima visita a la raíz.
@@ -120,6 +362,95 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
           link.href = link.href.split('?')[0] + location.search;
         });
       }
+
+      // Modal «Cargar otra partida»
+      const dialog = document.getElementById('load-save-dialog') as HTMLDialogElement;
+      const errorBox = document.getElementById('load-save-error') as HTMLParagraphElement;
+      const errorTexts: Record<string, string> = JSON.parse(dialog.dataset.errors ?? '{}');
+
+      function showLoadError(error: unknown) {
+        console.error('Load save:', error);
+        const code = error instanceof SaveLoadError ? error.code : 'NOT_SAVE';
+        const status = error instanceof SaveLoadError && error.status ? String(error.status) : '';
+        errorBox.textContent = (errorTexts[code] ?? errorTexts.NOT_SAVE).replace(/\{\{\s*status\s*\}\}/, status);
+        errorBox.hidden = false;
+        if (!dialog.open) dialog.showModal();
+        errorBox.scrollIntoView({ block: 'nearest' });
+      }
+
+      for (const opener of document.querySelectorAll('[data-open-load-dialog]')) {
+        opener.addEventListener('click', () => {
+          errorBox.hidden = true;
+          dialog.showModal();
+        });
+      }
+      dialog.querySelector('[data-close-load-dialog]')!.addEventListener('click', () => dialog.close());
+      // Clic en el fondo oscuro (fuera del panel) también cierra.
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+      });
+
+      // Desde el ordenador: barra, zona grande de la primera visita y la del modal.
+      for (const input of document.querySelectorAll<HTMLInputElement>('input[data-save-input]')) {
+        input.addEventListener('change', () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              storeSaveFromXml(String(reader.result));
+            } catch (error) {
+              showLoadError(error);
+            }
+            input.value = '';
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      // Desde una URL (Drive, Dropbox, GitHub o cualquier servidor que permita CORS).
+      const urlForm = document.getElementById('load-save-url-form') as HTMLFormElement;
+      urlForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const input = urlForm.querySelector('input') as HTMLInputElement;
+        const button = urlForm.querySelector('button') as HTMLButtonElement;
+        const label = button.textContent;
+        errorBox.hidden = true;
+        button.disabled = true;
+        button.textContent = dialog.dataset.loading ?? '…';
+        try {
+          await loadSaveFromUrl(input.value);
+        } catch (error) {
+          showLoadError(error);
+          button.disabled = false;
+          button.textContent = label;
+        }
+      });
+
+      // Primera visita: se descarga la partida de ejemplo y se recarga.
+      if (!hasSave()) loadDefaultSave().catch(error => console.error('Default save:', error));
+
+      // PWA: service worker (solo en producción; en `astro dev` estorbaría a la recarga en caliente).
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sw.js`)
+          .catch(error => console.error('Service worker:', error));
+      }
+
+      // Botón «Instalar»: el navegador avisa con beforeinstallprompt cuando se puede instalar.
+      const installButton = document.getElementById('install-app') as HTMLButtonElement;
+      let installPrompt: (Event & { prompt(): Promise<void> }) | null = null;
+      addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event as typeof installPrompt;
+        installButton.hidden = false;
+      });
+      installButton.addEventListener('click', async () => {
+        if (!installPrompt) return;
+        installButton.hidden = true;
+        await installPrompt.prompt();
+        installPrompt = null;
+      });
+      addEventListener('appinstalled', () => { installButton.hidden = true; });
     </script>
   </body>
 </html>

@@ -15,7 +15,9 @@
     "LANG_EN": "EN",
     "FARM_OF": "{{name}}'s farm",
     "WALNUTS": "golden walnuts",
-    "LANGUAGE": "Language"
+    "LANGUAGE": "Language",
+    "INSTALL": "Save site",
+    "INSTALL_TITLE": "Save Stardew Resume to your device as an app (works offline)"
   },
   "SEASON": {
     "Spring": "Spring",
@@ -32,7 +34,36 @@
     "CHOOSE_FILE": "Choose a save file",
     "LOAD_ANOTHER_TITLE": "Load another save",
     "LOAD_ANOTHER": "Load another save",
-    "SAVES_PATH_HINT": "Your saves are in"
+    "SAVES_PATH_HINT": "Your saves are in",
+    "DIALOG_TITLE": "Load another save",
+    "CLOSE": "Close",
+    "FROM_FILE": "From your computer",
+    "FROM_FILE_DROP": "Drop the file here or click to browse",
+    "WHERE_TITLE": "Where is the file?",
+    "WHERE_TIP": "On Windows, paste the path into the File Explorer address bar (or Win + R) and press Enter.",
+    "WHICH_FILE": "Each farm has its own folder. Inside it, pick the file with the same name as the folder, no extension:",
+    "THIS_ONE": "this one",
+    "NOT_THIS": "not this",
+    "FROM_URL": "From a URL",
+    "FROM_URL_DESC": "Is it on Google Drive, Dropbox, GitHub or a server? Paste the link. The file must be public.",
+    "URL_LABEL": "Link to the file",
+    "URL_PLACEHOLDER": "https://www.dropbox.com/scl/fi/…/MyFarm_123456789?dl=0",
+    "URL_LOAD": "Load",
+    "URL_LOADING": "Loading…",
+    "URL_NOTE": "Google Drive, Dropbox and GitHub share links are turned into download links automatically. If it still fails, that service doesn't allow downloads from other sites: download the file and upload it from your computer.",
+    "EXAMPLE_TITLE": "What does the file look like?",
+    "EXAMPLE_DESC": "It's a text (XML) file with no extension, usually several MB. Inside, it starts like this (the real file is all on a single line):",
+    "FROM_URL_LINK": "Is it in the cloud? Load it from a URL",
+    "ERRORS": {
+      "NOT_XML": "That file isn't a save: it isn't valid XML.",
+      "SAVE_INFO": "You picked SaveGameInfo. Pick the file with the same name as the farm folder.",
+      "NOT_SAVE": "That file isn't a Stardew Valley save.",
+      "HTML_PAGE": "The link returns a web page, not the file. Check that the file is public and that you pasted the share link.",
+      "NETWORK": "Couldn't download it: the server doesn't allow downloads from other sites, or you're offline. Download the file and upload it from your computer.",
+      "HTTP": "The server returned an error ({{status}}). Check the link and that the file is public.",
+      "INVALID_URL": "That URL isn't valid. It must start with https://",
+      "QUOTA": "The save is too big to store in the browser."
+    }
   },
   "GAME_INFO": {
     "QUESTS_TITLE": "Help wanted",

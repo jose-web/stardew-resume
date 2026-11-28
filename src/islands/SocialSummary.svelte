@@ -26,7 +26,7 @@
   {t('GAME_INFO.MAX_FRIENDS', { n: maxed })}
 </p>
 
-<div class="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5 max-h-[34rem] overflow-y-auto">
+<div data-stagger class="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5 max-h-[34rem] overflow-y-auto">
   {#each friends as friend (friend.name)}
     <div class="flex items-center gap-2.5 p-2 border-b-2 border-dotted border-cork">
       <img class="w-10 h-10 pixelated shrink-0 border-[3px] border-ink bg-tan"

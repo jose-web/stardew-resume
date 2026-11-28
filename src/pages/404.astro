@@ -1,6 +1,6 @@
 ---
 import { DEFAULT_LANG } from '../i18n/translate';
-import { pageUrl } from '../lib/paths';
+import { asset, pageUrl } from '../lib/paths';
 
 // GitHub Pages sirve esta página para cualquier ruta que no exista (p. ej. las de la versión Angular).
 const home = pageUrl(DEFAULT_LANG, 'game-info');
@@ -12,6 +12,8 @@ const home = pageUrl(DEFAULT_LANG, 'game-info');
     <meta charset="utf-8">
     <title>Stardew valley stats</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href={asset('favicon.ico')}>
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')}>
     <meta http-equiv="refresh" content={`0; url=${home}`}>
   </head>
   <body>

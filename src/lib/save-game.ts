@@ -79,6 +79,35 @@ interface SearchContext {
 /** Clave de sessionStorage donde vive la partida convertida a JSON. */
 export const SAVE_STORAGE_KEY = 'saveGames';
 
+/**
+ * Resumen mínimo para la cabecera (granja, fecha, dinero, nueces). Lo lee un script en línea
+ * del layout antes del primer pintado, sin parsear la partida entera (que ocupa MB).
+ */
+export const SAVE_SUMMARY_KEY = 'saveSummary';
+
+export interface SaveSummary {
+  farmName: string;
+  name: string;
+  money: number;
+  walnuts: number;
+  day: number;
+  season: number;
+  year: number;
+}
+
+export function summarize(save: any): SaveSummary {
+  const player = save?.player ?? {};
+  return {
+    farmName: String(player.farmName ?? ''),
+    name: String(player.name ?? ''),
+    money: Number(player.money ?? 0),
+    walnuts: Number(save?.goldenWalnuts ?? 0),
+    day: Number(player.dayOfMonthForSaveGame ?? 0),
+    season: Number(player.seasonForSaveGame ?? 0),
+    year: Number(player.yearForSaveGame ?? 0),
+  };
+}
+
 /** Partida de ejemplo que se carga la primera vez (la copia el workflow de despliegue). */
 const DEFAULT_SAVE_URL = 'https://jose-web.github.io/stardew-resume/assets/VILLADORITA_300816129';
 
@@ -112,11 +141,85 @@ export function hasSave(): boolean {
   return sessionStorage.getItem(SAVE_STORAGE_KEY) != null;
 }
 
-/** Convierte el XML de una partida a JSON, lo guarda y recarga la página. */
+/** Por qué no se pudo cargar una partida. Cada código tiene su texto en FILE_READER.ERRORS. */
+export type SaveLoadErrorCode =
+  | 'NOT_XML' | 'SAVE_INFO' | 'NOT_SAVE' | 'HTML_PAGE' | 'NETWORK' | 'HTTP' | 'INVALID_URL' | 'QUOTA';
+
+export class SaveLoadError extends Error {
+  constructor(readonly code: SaveLoadErrorCode, readonly status?: number) {
+    super(code);
+  }
+}
+
+/**
+ * Comprueba que el texto sea una partida de verdad (raíz <SaveGame>), la convierte a JSON,
+ * la guarda y recarga la página. Si no lo es, lanza SaveLoadError sin tocar la partida actual.
+ */
 export function storeSaveFromXml(xmlText: string) {
+  if (/^\s*<!doctype html|<html[\s>]/i.test(xmlText.slice(0, 2000))) throw new SaveLoadError('HTML_PAGE');
+
   const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
-  sessionStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(xml2json(xml)));
+  if (xml.querySelector('parsererror')) throw new SaveLoadError('NOT_XML');
+  const root = xml.documentElement?.nodeName;
+  // SaveGameInfo (el otro archivo de la carpeta) solo trae al granjero, con raíz <Farmer>.
+  if (root === 'Farmer') throw new SaveLoadError('SAVE_INFO');
+  if (root !== 'SaveGame') throw new SaveLoadError('NOT_SAVE');
+
+  const json = xml2json(xml);
+  try {
+    sessionStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(json));
+    sessionStorage.setItem(SAVE_SUMMARY_KEY, JSON.stringify(summarize(json?.SaveGame)));
+  } catch {
+    throw new SaveLoadError('QUOTA');
+  }
   location.reload();
+}
+
+/**
+ * Convierte enlaces de «compartir» en enlaces de descarga directa:
+ * Google Drive (…/file/d/ID/…, open?id=ID, uc?id=ID), Dropbox (dl.dropboxusercontent.com)
+ * y GitHub (blob → raw). Cualquier otra URL se usa tal cual.
+ */
+export function normalizeSaveUrl(input: string): string {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    throw new SaveLoadError('INVALID_URL');
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new SaveLoadError('INVALID_URL');
+
+  if (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com') {
+    const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] ?? url.searchParams.get('id');
+    if (id) return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+  }
+
+  if (url.hostname === 'www.dropbox.com' || url.hostname === 'dropbox.com') {
+    url.hostname = 'dl.dropboxusercontent.com';
+    url.searchParams.delete('dl');
+    return url.href;
+  }
+
+  if (url.hostname === 'github.com') {
+    const match = url.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+    if (match) return `https://raw.githubusercontent.com/${match[1]}/${match[2]}/${match[3]}`;
+  }
+
+  return url.href;
+}
+
+/** Descarga una partida desde una URL (de compartir o directa) y la carga. */
+export async function loadSaveFromUrl(input: string) {
+  const url = normalizeSaveUrl(input);
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch {
+    // Sin conexión, o el servidor no permite descargarlo desde otra web (CORS).
+    throw new SaveLoadError('NETWORK');
+  }
+  if (!response.ok) throw new SaveLoadError('HTTP', response.status);
+  storeSaveFromXml(await response.text());
 }
 
 export async function loadDefaultSave() {

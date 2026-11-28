@@ -1,5 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { flip } from 'svelte/animate';
+  import { fade } from 'svelte/transition';
+  import { foldNote, motionDuration, staggerIn, unfoldNote } from '../lib/motion';
   import Hearts from '../components/Hearts.svelte';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
@@ -112,9 +115,9 @@
   </div>
 </div>
 
-<div class="grid grid-cols-[repeat(auto-fill,minmax(196px,1fr))] gap-x-[18px] gap-y-[22px]">
+<div data-stagger class="grid grid-cols-[repeat(auto-fill,minmax(196px,1fr))] gap-x-[18px] gap-y-[22px]">
   {#each sorted as villager, i (villager.name)}
-    <button type="button" onclick={event => openGifts(villager, event)} style:transform="rotate({NOTE_ROTATIONS[i % NOTE_ROTATIONS.length]}deg)"
+    <button type="button" animate:flip={{ duration: 450 }} onclick={event => openGifts(villager, event)} style:transform="rotate({NOTE_ROTATIONS[i % NOTE_ROTATIONS.length]}deg)"
       aria-label={t('SOCIAL.GIFTS.OPEN', { name: villager.name })}
       class="note px-3.5 pt-6 pb-3.5 flex flex-col gap-2 text-left text-ink cursor-pointer transition-transform hover:!-translate-y-1 focus-visible:outline focus-visible:outline-4 focus-visible:outline-ink">
       <span class="pin {PIN_CLASSES[i % PIN_CLASSES.length]}"></span>
@@ -141,8 +144,8 @@
 {#if selected}
   {@const villager = selected}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onclick={closeGifts}>
-    <div role="dialog" aria-modal="true" aria-labelledby="gifts-title" tabindex="-1"
+  <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" transition:fade={{ duration: motionDuration(200) }} onclick={closeGifts}>
+    <div role="dialog" aria-modal="true" aria-labelledby="gifts-title" tabindex="-1" in:unfoldNote out:foldNote
       onclick={event => event.stopPropagation()} onkeydown={event => event.key === 'Escape' && closeGifts()}
       class="panel relative w-[min(92vw,780px)] max-h-[88vh] flex flex-col !rounded-none">
       <div class="flex items-center gap-3 px-4 py-3 bg-orange border-b-4 border-bark">
@@ -160,8 +163,8 @@
         {#if tastesLoading}
           <p class="m-0 text-center italic">{t('SOCIAL.GIFTS.LOADING')}</p>
         {:else if selectedTastes}
-          {#each GIFT_TASTE_KEYS as key (key)}
-            <section class="flex flex-col gap-2" aria-labelledby="taste-{key}">
+          {#each GIFT_TASTE_KEYS as key, i (key)}
+            <section class="flex flex-col gap-2" aria-labelledby="taste-{key}" in:staggerIn|global={{ index: i, step: 70, delay: 200 }}>
               <h3 id="taste-{key}" class="m-0 flex items-center gap-2 font-label text-sm">
                 <span class="w-3.5 h-3.5 border-2 border-ink taste-{key}"></span>
                 {t('SOCIAL.GIFTS.' + key.toUpperCase())}

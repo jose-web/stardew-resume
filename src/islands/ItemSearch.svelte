@@ -69,7 +69,7 @@
 </div>
 
 <div class="flex flex-wrap gap-7 items-start">
-  <div class="flex-[999_1_560px] min-w-0 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5">
+  <div data-stagger class="flex-[999_1_560px] min-w-0 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5">
     {#each visibleHits as hit, index (index)}
       <article class="bg-paper border-[3px] border-ink flex items-center gap-3 px-3 py-2.5" style="box-shadow: 0 4px 0 rgba(60,25,5,.3)">
         <div class="relative w-12 h-12 shrink-0 bg-tan border-[3px] border-sign flex items-center justify-center font-label text-muted">

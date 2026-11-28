@@ -2,6 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/* El vacío del Sr. Qi: rayos de luz y estrellas sobre violeta oscuro. Es el fondo de la página
+   de Perfección y de su transición de entrada (transitions.css), definido una sola vez aquí. */
+:root {
+    --qi-void:
+        radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 82% 18%, #6fe3ff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 68% 72%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 24% 78%, #ffd34d 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 92% 58%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 6% 52%, #9b5cff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 46% 90%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 56% 12%, #fff 50%, transparent 51%),
+        radial-gradient(circle at 50% 55%, rgba(155, 92, 255, .75), rgba(111, 227, 255, .18) 32%, transparent 60%),
+        repeating-conic-gradient(from 0deg at 50% 55%, rgba(155, 92, 255, .22) 0deg 6deg, transparent 6deg 18deg),
+        #0e0820;
+}
+
+/* En una capa fija aparte (se compone sola, no se repinta al hacer scroll). */
+.bg-void {
+    background-color: #0e0820;
+}
+
+.bg-void::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--qi-void);
+}
+
 .pixelated {
     image-rendering: pixelated;
 }
@@ -100,27 +130,46 @@
         font-size: 20px;
     }
 
-    /* Botones de madera del menú */
-    .wood-btn {
-        @apply inline-flex items-center justify-center font-label no-underline rounded;
-        min-height: 48px;
-        padding: 0 22px;
-        font-size: 16px;
+    /* Menú: un cartel de madera con remaches que cuelga del cartel de la granja */
+    .menu-board {
+        @apply relative max-w-full box-border flex flex-wrap justify-center;
+        gap: 6px 4px;
+        padding: 16px 26px;
         background: #b8692e;
-        color: #ffe9bf;
-        border: 4px solid #4a2006;
-        box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .18), 0 6px 0 rgba(0, 0, 0, .3);
+        border: 6px solid #4a2006;
+        border-radius: 6px;
+        box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .18), 0 10px 0 rgba(0, 0, 0, .3);
     }
 
-    .wood-btn:hover {
-        color: #ffe9bf;
-        filter: brightness(1.08);
+    .menu-bolt {
+        @apply absolute rounded-full;
+        width: 8px;
+        height: 8px;
+        background: #4a2006;
+        box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .35);
     }
 
-    .wood-btn.is-active {
+    .menu-link {
+        @apply inline-flex items-center font-label no-underline;
+        min-height: 44px;
+        padding: 0 16px;
+        font-size: 16px;
+        border-radius: 3px;
+        color: #ffe9bf;
+        text-shadow: 2px 2px 0 #4a2006;
+    }
+
+    .menu-link:hover {
+        color: #ffe9bf;
+        background: rgba(74, 32, 6, .28);
+    }
+
+    .menu-link.is-active {
         @apply font-bold;
         background: #ffc979;
         color: #3b1a05;
+        text-shadow: none;
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .15), 0 0 0 3px #4a2006;
     }
 
     .dark-btn {
@@ -148,6 +197,10 @@
         background: repeating-linear-gradient(180deg, #2a1203 0 7px, #6b3410 7px 11px);
     }
 
+    .chain-short {
+        height: 28px;
+    }
+
     /* Fondo de casino del Sr. Qi */
     .bg-qi {
         background-color: #1b1036;
@@ -167,4 +220,10 @@
         @apply bg-tan border-2 border-ink;
         height: 10px;
     }
+}
+
+/* Lo decide un script en línea del <head> antes de pintar (html[data-save]). */
+html[data-save="yes"] .if-no-save,
+html[data-save="no"] .if-save {
+    display: none !important;
 }

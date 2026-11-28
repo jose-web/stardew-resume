@@ -22,7 +22,7 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
 **Styling.**
 - Tailwind **3**, wired through PostCSS (`postcss.config.cjs`, `tailwind.config.cjs`). Don't add `@astrojs/tailwind`: it doesn't support Astro 7.
 - Theme colors (`ink`, `paper`, `cork`, `sign`, `qi-*`, `cave-*`, ...) live in `tailwind.config.cjs`.
-- House components (`corkboard`, `note`, `pin`, `panel`, `wood-btn`, `dark-btn`, `chip`, `bar`) live in `src/styles/global.css`. Reuse them instead of inventing new chrome.
+- House components (`corkboard`, `note`, `pin`, `panel`, `menu-board` + `menu-link` (the nav sign), `dark-btn`, `chip`, `bar`) live in `src/styles/global.css`. Reuse them instead of inventing new chrome.
 
 **Package manager.** Use **bun** (`bun.lock` is the committed lockfile): `bun install`, `bun run dev`, `bun run build`, `bun run check` (runs `astro check`).
 
@@ -33,7 +33,7 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
 - `src/pages/[lang]/*.astro`: one page per section, generated for `es` and `en` through `getStaticPaths = langStaticPaths`.
   - `src/pages/index.astro` redirects to the stored language, or to `es`.
   - `404.astro` sends unknown URLs home.
-- `src/layouts/Layout.astro`: `<head>`, the top bar, the hanging sign, nav and footer. It mounts the header islands.
+- `src/layouts/Layout.astro`: `<head>`, the top bar, the hanging sign, nav, the upload dropzone and the footer. All of it is static, with no islands (see "Header without islands" below).
 - `src/islands/*.svelte`: root components hydrated by Astro. Each one receives `lang` and `messages` and calls `provideI18n()`.
 - `src/components/*.svelte`: shared Svelte components used inside islands: `FarmMap`, `PopupStack`, `Hearts`.
 - `src/lib/*`: plain TypeScript.
@@ -59,7 +59,18 @@ The site is deployed to GitHub Pages under `/stardew-resume/`: `base` in `astro.
 ## Save-game domain model (`src/lib/save-game.ts`)
 
 **Loading.**
-- `LoadSave.svelte` converts the uploaded XML to JSON with `xml2json`, stores it in `sessionStorage['saveGames']` and reloads the page.
+- The layout's module script handles every `input[data-save-input]`.
+- `storeSaveFromXml()` converts the XML to JSON with `xml2json` and stores it in `sessionStorage['saveGames']`. It also stores a small `saveSummary` (farm, date, money, walnuts). Then it reloads the page.
+- With no save, the same script loads the sample save.
+- **"Load another save" dialog.** The top-bar button (and a link under the first-visit dropzone) opens `#load-save-dialog`. It is a native `<dialog>` in the layout with no island, opened by any `[data-open-load-dialog]`. It offers:
+  - **A file from the computer.** It shows the save folder paths per OS and an example folder tree marking which file to pick.
+  - **A URL.** `normalizeSaveUrl()` turns Google Drive, Dropbox and GitHub share links into direct downloads. The server must allow CORS; Dropbox and GitHub raw do.
+  - **An example** of how the save XML starts.
+- **Validation.** `storeSaveFromXml()` checks the root before storing anything:
+  - It must be `<SaveGame>`. A `<Farmer>` root means the user picked `SaveGameInfo`.
+  - An HTML page (a wrong link) is rejected.
+  - A full `sessionStorage` is reported too.
+  - On failure it throws `SaveLoadError`, whose `code` has a text in `FILE_READER.ERRORS`. The dialog shows that text; the current save stays untouched.
 - `getSave()` parses it once per page. Every island imports the same module instance, so it is parsed once, not once per island.
 - **xml2json quirk:** a single child becomes an object, not an array, and an empty one becomes `""`. Always read repeated nodes through `toArray()`.
 
@@ -79,6 +90,57 @@ The site is deployed to GitHub Pages under `/stardew-resume/`: `base` in `astro.
 - Buildings whose type matches a real indoor location get an `entryLocation`, which makes them clickable in the map.
   - Greenhouse and FarmHouse go through `BUILDING_ENTRY_ALIASES`.
   - Animal houses use `building.indoors.uniqueName`.
+
+## Header without islands
+
+The header must be filled in **before the first paint**, so it never flashes empty and page transitions capture it complete. Islands mount too late for that, so the header uses inline scripts instead:
+
+- **Head script:** sets `html[data-save="yes|no"]`. CSS in `global.css` uses it to show `.if-save` or `.if-no-save` (the "load another save" button versus the big dropzone).
+- **Script at the end of `<header>`:** reads `sessionStorage['saveSummary']` and writes `[data-summary=...]`: money, walnuts, farm name and date.
+- **Keep the summary small and in sync:** if the header needs a new field, add it to `summarize()` in `save-game.ts` and to the inline fallback in `Layout.astro`.
+
+## Page transitions (`src/styles/transitions.css`)
+
+Transitions use native **cross-document View Transitions**. There is no client router. Unsupported browsers just navigate normally, and `prefers-reduced-motion` turns everything off.
+
+**Keep the opt-in inline.** `@view-transition { navigation: auto }` lives in an **inline `<style>` in the layout `<head>`**, never in an external stylesheet. When it sat in `transitions.css`, the new page was sometimes revealed before that CSS applied, and Chromium aborted the transition at random ("ViewTransition opt-in disabled").
+
+**Named parts:** `topbar`, `sign`, `nav`, `nav-active` (the active tab) and `page` (the `<main>`). The header groups sit above `page` (z-index), so moving content passes under them.
+
+**Transition types:** the inline `pagereveal` listener in the layout's `<head>` adds one per navigation, from the URLs and `pageOrder`.
+
+| Type | When | Animation |
+| --- | --- | --- |
+| `forward` / `backward` | Moving to a tab further right / left | The old page is torn off sideways and the new one swings in. The sign swings in the matching direction. |
+| `lang` | Same page, other language | The sign, nav and page flip over in a cascade. |
+| `to-skull-cavern` | Arriving at Skull Cavern | The old page sinks down and darkens, never passing under the header. The cavern rises from the bottom of the screen in front of it, then rumbles. Its panels also rise from below (`rise-in`) instead of being pinned. |
+| `to-perfection` | Arriving at Perfection | The wood fades out to reveal Qi's void, the old page recedes into it tilting back, and Perfection rises out of the beam of light, standing upright with a small bounce (no spinning). |
+
+**Keep page snapshots cheap.** Animate only `transform` and `opacity` on page snapshots. `filter` (blur, hue-rotate, …) on full-page snapshots made the Perfection animation stutter.
+
+**Qi's void.** `--qi-void` in `global.css` (light rays and stars on dark violet) is shared:
+- It is the Perfection page's own background: `body.bg-void`, on a fixed `::before` layer.
+- It is also the `::view-transition` background during `to-perfection`.
+- Every other page uses `bg-wood`.
+
+**New pages and specific animations.** Add a new page to `pageOrder`. Target a type with `html:active-view-transition-type(x)::view-transition-...`.
+
+**Inside a page.**
+- Direct children of `<main>` and of any `[data-stagger]` container play `pin-in` with a staggered delay. Notes get pinned one by one, both on first load and when an island renders them.
+- Keyframes use the individual `translate`/`scale` properties, not `transform`, so they don't override the inline `rotate()` on notes.
+- Islands add Svelte motion: `animate:flip` on sortable grids (Social, Perfection) and `transition:slide` on accordions.
+
+**Modals** use the Svelte transitions in `src/lib/motion.ts`:
+
+| Modal | Opening | Closing |
+| --- | --- | --- |
+| Map popup | `dropSign`: falls in and swings | `fallAway` |
+| Chest | `chestPop`: bounces in; items enter with `staggerIn` | `fallAway` |
+| Villager gift tastes | `unfoldNote`: unfolds from the pin | `foldNote` |
+
+- Backdrops fade in.
+- Every duration goes through `motionDuration()`, which returns 0 under `prefers-reduced-motion`.
+- Svelte 5 transitions are local: one nested inside a block that is created together with its parent (e.g. the dialog inside `{#each popups.stack}` → `{#if}`) needs `|global`, or it won't play.
 
 ## Popup map system
 
@@ -111,6 +173,36 @@ The site is deployed to GitHub Pages under `/stardew-resume/`: `base` in `astro.
 - Inside Svelte, use `provideI18n(lang, messages)` in the island and `useI18n()` in child components.
 - **Never import the JSON dictionaries from Svelte or `src/lib`.** It would ship both full dictionaries to the browser. Only `.astro` files import `messages.ts`.
 - `translate.ts` is the dependency-free part shared by both sides.
+
+## PWA
+
+The site is an installable PWA that works offline.
+
+**Pieces.**
+- **Manifest:** `public/manifest.webmanifest`. It uses relative URLs, so it works under the `/stardew-resume/` base. It also defines shortcuts to the main sections.
+- **Icons:** in `public/icons/`, generated as SVG by `scripts/make-icons.mjs` (a pixel-art hanging sign with a heart). The PNGs (192, 512, maskable 512, apple-touch 180) are rasterized from those SVGs (see the README).
+- **Favicon:** `public/favicon.svg` is a separate 16×16 pixel-grid design, because the 32-grid icon breaks at 16 px. `public/favicon.ico` holds PNGs at 16 px (from `favicon.svg`) and at 32 and 48 px (from `icons/icon.svg`).
+- **Service worker:**
+  - The source is the template `src/pwa/sw.js`.
+  - The `integrations/pwa.mjs` Astro integration writes `dist/sw.js` on `astro:build:done`.
+  - It fills in `VERSION` (a hash of the precached files) and `PRECACHE`: every HTML page, `_astro/`, icons, the manifest, `assets/data/` and `assets/logo.png`.
+  - **Don't precache sprites or location backgrounds.** They are >10 MB and get cached at runtime instead.
+
+**Caching strategy.**
+
+| Request | Strategy |
+| --- | --- |
+| Pages | Network first. Offline: the cached copy with the query string ignored, falling back to Home. |
+| Same-origin files | Cache first, **except `.js`** |
+| Same-origin `.js` | Network first, cache only offline. Served from the service worker's cache, Chromium was aborting page transitions. |
+| `upload.farm` portraits and Google Fonts | Stale-while-revalidate, in `runtime-v1`, capped at 400 entries |
+| GitHub API and the sample save | Never cached |
+
+**Install button.**
+- The layout's module script registers the service worker **only in production** (`import.meta.env.PROD`). Use `bun run build && bun run preview` to test it.
+- It also shows the "Save site" («Guardar web») button (`#install-app`) when the browser fires `beforeinstallprompt`.
+
+**Save storage.** The save still lives in `sessionStorage`, so closing the installed app forgets it.
 
 ## Deployment
 

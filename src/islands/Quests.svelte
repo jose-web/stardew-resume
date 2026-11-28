@@ -14,7 +14,7 @@
   const moneyReward = (quest: any) => Number(quest.moneyReward ?? 0);
 </script>
 
-<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-7 items-start">
+<div data-stagger class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-7 items-start">
   {#each quests as quest, index (index)}
     <article class="note px-5 pt-[26px] pb-5 flex flex-col gap-2" style:transform="rotate({NOTE_ROTATIONS[index % NOTE_ROTATIONS.length]}deg)">
       <span class="pin"></span>

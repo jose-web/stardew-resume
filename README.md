@@ -14,6 +14,12 @@ Everything runs in your browser. The save file is never uploaded anywhere: it is
 
 Live site: https://jose-web.github.io/stardew-resume/
 
+## Install it as an app
+
+Stardew Resume is a PWA. In Chrome or Edge, click **Save site** («Guardar web» in Spanish) in the top bar or the install icon in the address bar. On Android, choose "Add to Home screen". On iPhone/iPad, use Safari's Share → "Add to Home Screen".
+
+Once installed, it works offline. All sections are cached, and maps and sprites you have already opened stay available. Your save file still has to be loaded from your device.
+
 ## Where are my save files?
 
 | OS | Folder |
@@ -35,6 +41,8 @@ bun run build    # static site in dist/
 bun run preview  # serve dist/ locally
 bun run check    # type-check .astro, .svelte and .ts files
 ```
+
+The service worker only runs in production builds, so use `bun run build && bun run preview` to try the offline mode. To regenerate the app icons, run `node scripts/make-icons.mjs` to write the SVGs to `public/icons/`, then export them to PNG at 192, 512 and 180 px (apple-touch).
 
 Pages are generated in Spanish (`/es/...`) and English (`/en/...`). Translations live in `src/i18n/{es,en}.json`.
 

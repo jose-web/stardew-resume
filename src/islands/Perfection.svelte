@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { flip } from 'svelte/animate';
+  import { slide } from 'svelte/transition';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
   import { formatNumber } from '../lib/format';
@@ -94,10 +96,10 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,500px),1fr))] gap-4 items-start">
+  <div data-stagger class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,500px),1fr))] gap-4 items-start">
     {#each categories as category (category.id)}
       {@const complete = category.count >= category.total}
-      <article class={complete ? 'bg-qi-panel border-[3px] flex flex-col border-qi-cyan' : 'bg-qi-panel border-[3px] flex flex-col border-qi-line'}>
+      <article animate:flip={{ duration: 450 }} class={complete ? 'bg-qi-panel border-[3px] flex flex-col border-qi-cyan' : 'bg-qi-panel border-[3px] flex flex-col border-qi-line'}>
         <button type="button" onclick={() => toggle(category.id)} aria-expanded={open === category.id}
           aria-controls="perfection-{category.id}"
           class="flex flex-col gap-2.5 px-[18px] py-4 bg-transparent text-qi-text text-left cursor-pointer hover:bg-white/5">
@@ -120,7 +122,7 @@
         </button>
 
         {#if open === category.id && category.details.length > 0}
-          <ul id="perfection-{category.id}" class="m-0 px-[18px] pt-3 pb-4 list-none flex flex-wrap gap-1.5 border-t-2 border-dashed border-qi-line">
+          <ul id="perfection-{category.id}" transition:slide={{ duration: 250 }} class="m-0 px-[18px] pt-3 pb-4 list-none flex flex-wrap gap-1.5 border-t-2 border-dashed border-qi-line">
             {#each category.details as detail, i (i)}
               <li class={detail.done ? 'px-2.5 py-0.5 border-2 text-[15px] border-qi-cyan text-qi-text' : 'px-2.5 py-0.5 border-2 text-[15px] border-qi-line text-qi-muted'}>
                 {detail.raw ? detail.key : t(detail.key, detail.params)}

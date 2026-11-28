@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slide } from 'svelte/transition';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
   import { formatNumber } from '../lib/format';
@@ -58,7 +59,7 @@
     <p class="note m-0 px-5 pt-7 pb-5 text-center"><span class="pin"></span>{t('GINGER_ISLAND.NOT_VISITED')}</p>
   {/if}
 
-  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-7 items-start">
+  <div data-stagger class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-7 items-start">
 
     <!-- Nueces doradas -->
     <article class="note -rotate-1 px-[22px] pt-[30px] pb-[22px] flex flex-col gap-4" aria-labelledby="walnuts-title">
@@ -147,7 +148,7 @@
       <h2 id="upgrades-title" class="panel-title">{t('GINGER_ISLAND.UPGRADES_TITLE')}</h2>
       <span class="text-base">{t('GINGER_ISLAND.UPGRADES_SUMMARY', { done: upgradesUnlocked, total: report.upgrades.length, left: upgradesCostLeft })}</span>
     </div>
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2.5">
+    <div data-stagger class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2.5">
       {#each report.upgrades as upgrade (upgrade.id)}
         <div class={upgrade.unlocked
             ? 'flex items-center gap-2.5 px-3 py-2.5 border-[3px] border-leaf bg-leaflight'
@@ -192,7 +193,7 @@
         </button>
 
         {#if openArea === group.area}
-          <ul id="area-{group.area}" class="m-0 p-0 list-none">
+          <ul id="area-{group.area}" transition:slide={{ duration: 250 }} class="m-0 p-0 list-none">
             {#each visibleSources(group) as source (source.id)}
               <li class="flex gap-3 items-start px-3.5 py-2.5 border-t-2 border-dotted border-cork text-base" class:opacity-60={source.missing === 0}>
                 {#if source.missing === 0}
