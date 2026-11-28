@@ -1,0 +1,1 @@
+var e=`/stardew-resume/`.replace(/\/$/,``);function t(t){return`${e}/${t.replace(/^\//,``)}`}function n(t,n,r){let i=new URLSearchParams;for(let[e,t]of Object.entries(r??{}))t!==void 0&&i.set(e,String(t));let a=i.toString();return`${e}/${t}/${n}/${a?`?`+a:``}`}export{n,t};

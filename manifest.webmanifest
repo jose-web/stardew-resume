@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Stardew Resume",
+  "short_name": "Stardew Resume",
+  "description": "Explora tu partida de Stardew Valley: misiones, amistades, objetos, Isla Jengibre, Caverna Calavera, perfección y el mapa de tu granja.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#7A3F17",
+  "theme_color": "#3B1A05",
+  "categories": ["games", "entertainment", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Social", "url": "./es/social/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Objetos", "url": "./es/items/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Isla Jengibre", "url": "./es/ginger-island/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mapa de la granja", "url": "./es/map/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

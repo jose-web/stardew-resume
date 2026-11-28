@@ -1,0 +1,1 @@
+function e(e,t,n=0){return e.toLocaleString(t===`en`?`en-US`:`es-ES`,{minimumFractionDigits:0,maximumFractionDigits:n})}export{e as t};
