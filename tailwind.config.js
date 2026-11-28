@@ -26,6 +26,16 @@ module.exports = {
         walnut: "#D9A441",
         leaf: "#2F7D3A",
         leaflight: "#E3F2D3",
+        // Perfección (Sr. Qi)
+        qi: {
+          DEFAULT: "#1B1036", frame: "#3A1F6B", deep: "#0E0820", night: "#120A26", panel: "#241640",
+          line: "#4B2D86", violet: "#9B5CFF", cyan: "#6FE3FF", gold: "#FFD34D", text: "#ECE6FF", muted: "#B9A8E6",
+        },
+        // Caverna Calavera
+        cave: {
+          DEFAULT: "#2A1410", frame: "#5A2A14", deep: "#1C0D09", black: "#120806", shaft: "#3A1C12",
+          rock: "#8C3A1E", sand: "#E8C27A", iridium: "#A56BD8", text: "#F6E6C8", muted: "#D9BF94",
+        },
       },
       fontFamily: {
         pixel: ['"Pixelify Sans"', 'sans-serif'],

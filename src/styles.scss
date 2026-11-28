@@ -148,6 +148,21 @@
         background: repeating-linear-gradient(180deg, #2a1203 0 7px, #6b3410 7px 11px);
     }
 
+    /* Fondo de casino del Sr. Qi */
+    .bg-qi {
+        background-color: #1b1036;
+        background-image: radial-gradient(rgba(155, 92, 255, .22) 1.2px, transparent 1.7px);
+        background-size: 14px 14px;
+    }
+
+    /* Roca de la Caverna Calavera */
+    .bg-cave {
+        background-color: #2a1410;
+        background-image: radial-gradient(rgba(232, 194, 122, .10) 1.4px, transparent 1.9px), radial-gradient(rgba(140, 58, 30, .35) 2px, transparent 2.6px);
+        background-size: 18px 18px, 46px 46px;
+        background-position: 0 0, 9px 23px;
+    }
+
     .bar {
         @apply bg-tan border-2 border-ink;
         height: 10px;

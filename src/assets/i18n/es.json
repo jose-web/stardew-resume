@@ -4,7 +4,9 @@
     "SOCIAL": "Social",
     "ITEMS": "Objetos",
     "GINGER_ISLAND": "Isla Jengibre",
-    "LABEL": "Secciones"
+    "LABEL": "Secciones",
+    "SKULL_CAVERN": "Caverna Calavera",
+    "PERFECTION": "Perfección"
   },
   "HEADER": {
     "FARM_LABEL": "Granja",
@@ -234,5 +236,190 @@
   "FOOTER": {
     "MADE_BY": "Hecho por jose-web con ♥",
     "CODE": "Código en GitHub"
+  },
+  "PERFECTION": {
+    "TITLE": "Perfección",
+    "SUBTITLE": "El camino al 100 %, bajo la mirada del Sr. Qi",
+    "OF_PERFECTION": "de perfección",
+    "GAUGE_LABEL": "{{n}} % de perfección",
+    "MISSING": "Faltan <strong>{{n}}</strong> puntos",
+    "WAIVERS": "Exenciones: <strong>{{n}}</strong>",
+    "QI_BADGE": "Mensaje cifrado",
+    "QI_FROM": "Del Sr. Qi",
+    "QI_MESSAGE": "Interesante… llevas un {{n}} %. Lo que queda no se consigue regando chirivías: tendrás que mirar donde nadie mira. Te estaré observando.",
+    "QI_MESSAGE_DONE": "Vaya, vaya. Perfección absoluta. Nos veremos en la cumbre.",
+    "SHORTCUTS": "Atajos hacia el 100 %",
+    "BREAKDOWN": "Desglose",
+    "SORT": "Ordenar",
+    "SORT_MISSING": "Lo que más falta",
+    "SORT_GAME": "Orden del juego",
+    "SUMMIT": "Al llegar al <strong>100 %</strong> se abre el camino a la cumbre. Cada exención de perfección que vende el Sr. Qi suma un 1 %.",
+    "CAT": {
+      "shipped": {
+        "NAME": "Envíos de cultivos y recolección",
+        "REQ": "Envía uno de cada"
+      },
+      "obelisks": {
+        "NAME": "Obeliscos en la granja",
+        "REQ": "Los 4 obeliscos del mago"
+      },
+      "goldClock": {
+        "NAME": "Reloj dorado",
+        "REQ": "Constrúyelo en la granja"
+      },
+      "monsters": {
+        "NAME": "Héroe matamonstruos",
+        "REQ": "Objetivos del gremio de aventureros"
+      },
+      "friends": {
+        "NAME": "Grandes amigos",
+        "REQ": "Corazones al máximo con todos"
+      },
+      "farmerLevel": {
+        "NAME": "Nivel de granjero",
+        "REQ": "Nivel 10 en las 5 habilidades"
+      },
+      "stardrops": {
+        "NAME": "Frutas estelares",
+        "REQ": "Encuentra las 7"
+      },
+      "cooking": {
+        "NAME": "Recetas cocinadas",
+        "REQ": "Cocina cada receta una vez"
+      },
+      "crafting": {
+        "NAME": "Objetos fabricados",
+        "REQ": "Fabrica cada objeto una vez"
+      },
+      "fish": {
+        "NAME": "Peces pescados",
+        "REQ": "Todas las especies"
+      },
+      "walnuts": {
+        "NAME": "Nueces doradas",
+        "REQ": "Las 130 de Isla Jengibre"
+      }
+    },
+    "TIP": {
+      "shipped": "Te faltan {{n}} objetos por enviar",
+      "obelisks": "Te faltan {{n}} obeliscos del mago",
+      "goldClock": "10.000.000 g en el carpintero",
+      "monsters": "Te quedan {{n}} objetivos del gremio",
+      "friends": "{{n}} vecinos sin corazones al máximo",
+      "farmerLevel": "Te faltan {{n}} niveles de habilidad",
+      "stardrops": "Te quedan {{n}} por encontrar",
+      "cooking": "{{n}} recetas sin cocinar",
+      "crafting": "{{n}} objetos sin fabricar",
+      "fish": "{{n}} especies sin pescar",
+      "walnuts": "{{n}} nueces por encontrar"
+    },
+    "LEFT": {
+      "shipped": "Te faltan {{n}} objetos por enviar",
+      "cooking": "Te faltan {{n}} recetas",
+      "crafting": "Te faltan {{n}} objetos",
+      "fish": "Te faltan {{n}} especies",
+      "walnuts": "Te faltan {{n}} nueces"
+    },
+    "OBELISK": {
+      "Earth_Obelisk": "Obelisco de tierra",
+      "Water_Obelisk": "Obelisco de agua",
+      "Desert_Obelisk": "Obelisco del desierto",
+      "Island_Obelisk": "Obelisco de la isla"
+    },
+    "GOLD_CLOCK_COST": "Reloj dorado · 10.000.000 g",
+    "SKILL": {
+      "farmingLevel": "Cultivo {{n}}",
+      "miningLevel": "Minería {{n}}",
+      "combatLevel": "Combate {{n}}",
+      "foragingLevel": "Recolección {{n}}",
+      "fishingLevel": "Pesca {{n}}"
+    },
+    "STARDROP": {
+      "CF_Fair": "Feria",
+      "CF_Mines": "Minas, planta 100",
+      "CF_Spouse": "Cónyuge",
+      "CF_Sewer": "Krobus",
+      "CF_Statue": "Estatua del Viejo Maestro Cannoli",
+      "CF_Fish": "Pescador maestro",
+      "museumComplete": "Museo completo"
+    },
+    "NO_SAVE": "Carga una partida para ver tu perfección."
+  },
+  "MONSTER_GOAL": {
+    "Slimes": "Limos {{done}}/{{target}}",
+    "Shadows": "Espíritus del vacío {{done}}/{{target}}",
+    "Bats": "Murciélagos {{done}}/{{target}}",
+    "Skeletons": "Esqueletos {{done}}/{{target}}",
+    "Insects": "Insectos de cueva {{done}}/{{target}}",
+    "Duggy": "Duggies {{done}}/{{target}}",
+    "DustSpirits": "Duendes de polvo {{done}}/{{target}}",
+    "Crabs": "Cangrejos de roca {{done}}/{{target}}",
+    "Mummies": "Momias {{done}}/{{target}}",
+    "Dinos": "Pepper Rex {{done}}/{{target}}",
+    "Serpents": "Serpientes {{done}}/{{target}}",
+    "FlameSpirits": "Duendes de magma {{done}}/{{target}}"
+  },
+  "SKULL_CAVERN": {
+    "TITLE": "Caverna Calavera",
+    "SUBTITLE": "Desierto de Calico · la cueva que no tiene fondo",
+    "NOT_VISITED": "Todavía no has bajado a la Caverna Calavera.",
+    "NO_SAVE": "Carga una partida para ver la caverna.",
+    "DEPTH_METER": "Medidor de profundidad",
+    "FLOORS": "Plantas de la caverna",
+    "ENTRANCE": "Entrada",
+    "FLOOR": "Planta {{n}}",
+    "QI_CHALLENGE": "Desafío de Qi",
+    "RECORD": "Récord: {{n}}",
+    "AND_BEYOND": "…y sigue",
+    "DEEPEST": "Planta más profunda",
+    "DEEPEST_TEXT": "Has bajado {{n}} plantas por debajo de la entrada. En las minas normales llegaste al fondo (planta 120) <strong>{{times}} veces</strong>.",
+    "MILESTONE": {
+      "KEY": "Llave de la calavera",
+      "DOOR": "Puerta de la caverna abierta",
+      "QI": "Desafío de Qi: planta 25",
+      "FLOOR_100": "Planta 100 superada"
+    },
+    "DONE": "Conseguido",
+    "PENDING": "Pendiente",
+    "QI_GEMS": "Gemas de Qi en el bolsillo: <strong>{{n}}</strong>",
+    "LOOT_TITLE": "Botín y desgaste",
+    "LOOT_NOTE": "Contadores de toda la partida: el juego no los separa por zona",
+    "STAT": {
+      "iridiumFound": "Iridio encontrado",
+      "prismaticShardsFound": "Fragmentos prismáticos",
+      "diamondsFound": "Diamantes",
+      "geodesCracked": "Geodas abiertas",
+      "rocksCrushed": "Rocas rotas",
+      "staircasesCrafted": "Escaleras fabricadas",
+      "bombsCrafted": "Bombas fabricadas",
+      "monstersKilled": "Monstruos derrotados",
+      "timesUnconscious": "Veces inconsciente"
+    },
+    "BESTIARY": "Bestiario de la caverna",
+    "DEFEATED": "<strong>{{n}}</strong> derrotados",
+    "GOAL": "Gremio: {{done}}/{{target}}",
+    "GOAL_DONE": "Objetivo del gremio cumplido",
+    "MONSTER": {
+      "Serpent": "Serpiente",
+      "Haunted Skull": "Calavera encantada",
+      "Pepper Rex": "Pepper Rex",
+      "Carbon Ghost": "Fantasma de carbono",
+      "Iridium Bat": "Murciélago de iridio",
+      "Iridium Crab": "Cangrejo de iridio",
+      "Royal Serpent": "Serpiente real",
+      "Mummy": "Momia"
+    },
+    "DESERT": "El desierto de Calico",
+    "SANDY": "Amistad con Sandy",
+    "FESTIVAL": "Festival del Desierto",
+    "VISITED": "Visitado",
+    "NOT_VISITED_SHORT": "Sin visitar",
+    "BOMB_BOOK": "Libro de bombas leído",
+    "YES": "Sí",
+    "NO": "No",
+    "GUILD": "Para el gremio",
+    "GUILD_LEFT": "Para completar los objetivos de matamonstruos de la caverna te faltan:",
+    "GUILD_LEFT_ITEM": "{{n}} × {{name}}",
+    "GUILD_DONE": "Has cumplido todos los objetivos del gremio de la caverna."
   }
 }

@@ -18,6 +18,8 @@ import { PopupStackComponent } from '../components/popup-stack/popup-stack.compo
 import { PanZoomDirective } from '../directives/pan-zoom.directive';
 import { GingerIslandComponent } from '../pages/ginger-island/ginger-island.component';
 import { HeartsComponent } from '../components/hearts/hearts.component';
+import { PerfectionComponent } from '../pages/perfection/perfection.component';
+import { SkullCavernComponent } from '../pages/skull-cavern/skull-cavern.component';
 
 const routes: Routes = [
   {
@@ -30,6 +32,8 @@ const routes: Routes = [
       { path: 'farm-map', redirectTo: 'map/Farm' },
       { path: 'items', component: ItemSearchComponent },
       { path: 'ginger-island', component: GingerIslandComponent },
+      { path: 'skull-cavern', component: SkullCavernComponent },
+      { path: 'perfection', component: PerfectionComponent },
     ]
   },
 
@@ -55,6 +59,8 @@ const routes: Routes = [
     PopupStackComponent,
     PanZoomDirective,
     HeartsComponent,
+    PerfectionComponent,
+    SkullCavernComponent,
   ]
 })
 export class AppRoutingModule { }

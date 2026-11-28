@@ -1,0 +1,158 @@
+<section aria-labelledby="cavern-title"
+    class="bg-cave border-[14px] border-cave-frame rounded-md px-4 sm:px-7 pt-8 pb-10 flex flex-col gap-8 text-cave-text"
+    style="box-shadow: inset 0 0 0 3px #120806, 0 12px 0 rgba(0,0,0,.35)">
+
+    <div class="flex flex-col items-center gap-2 text-center">
+        <h1 id="cavern-title" class="m-0 inline-flex items-center gap-3.5 bg-cave-sand text-cave font-label text-[26px] px-[22px] py-2.5 border-4 border-cave-black"
+            style="box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), 0 6px 0 rgba(0,0,0,.4)">
+            <svg width="26" height="26" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 1h6v1h1v1h1v4h-1v1H9v2H8v1H4v-1H3V8H2V7H1V3h1V2h1z" fill="#2A1410"></path>
+                <path d="M3 4h2v2H3zM7 4h2v2H7zM5 8h1v1H5zM6 8h1v1H6z" fill="#E8C27A"></path>
+            </svg>
+            {{ 'SKULL_CAVERN.TITLE' | translate }}
+        </h1>
+        <p class="m-0 text-cave-muted text-base">{{ 'SKULL_CAVERN.SUBTITLE' | translate }}</p>
+    </div>
+
+    @if (report) {
+    <div class="flex flex-wrap gap-7 items-stretch">
+        <!-- Medidor de profundidad -->
+        <div class="flex-[1_1_280px] bg-cave-deep border-[3px] border-cave-rock px-5 py-[22px] flex flex-col gap-3.5">
+            <h2 class="m-0 font-label text-[15px] text-cave-sand">{{ 'SKULL_CAVERN.DEPTH_METER' | translate }}</h2>
+            <div class="flex gap-4 items-stretch">
+                <div aria-hidden="true" class="relative w-[46px] h-[360px] shrink-0 bg-cave-shaft border-[3px] border-cave-black" style="box-shadow: inset 4px 0 0 rgba(0,0,0,.35)">
+                    <div class="absolute inset-x-0 top-0 bg-cave-iridium border-b-[3px] border-cave-text" [style.height.%]="recordTop"></div>
+                    <div class="absolute left-1/2 w-[22px] h-[22px] -ml-[11px] -mt-[11px] bg-cave-text border-[3px] border-cave-black rotate-45" [style.top.%]="recordTop"></div>
+                </div>
+                <ol [attr.aria-label]="'SKULL_CAVERN.FLOORS' | translate" class="relative flex-1 h-[366px] m-0 p-0 list-none text-[15px]">
+                    <li class="absolute top-0 inset-x-0 text-cave-muted">{{ 'SKULL_CAVERN.ENTRANCE' | translate }}</li>
+                    @for (marker of markers; track marker.top) {
+                    <li class="absolute inset-x-0 -translate-y-1/2" [style.top.%]="marker.top">
+                        {{ marker.label | translate: marker.params }}
+                        @if (marker.qi) { <span class="text-cave-iridium">· {{ 'SKULL_CAVERN.QI_CHALLENGE' | translate }}</span> }
+                    </li>
+                    }
+                    @if (report.deepestFloor > 0) {
+                    <li class="absolute inset-x-0 -translate-y-1/2 font-label text-sm text-white bg-cave-rock px-1.5 py-0.5" [style.top.%]="recordTop">
+                        {{ 'SKULL_CAVERN.RECORD' | translate: { n: report.deepestFloor } }}
+                    </li>
+                    }
+                    <li class="absolute bottom-0 inset-x-0 text-cave-muted">{{ 'SKULL_CAVERN.AND_BEYOND' | translate }}</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="flex-[2_1_460px] flex flex-col gap-[18px]">
+            <div class="bg-cave-sand text-cave px-6 py-[22px] border-4 border-cave-black flex flex-wrap items-center gap-[18px]" style="box-shadow: 0 8px 0 rgba(0,0,0,.35)">
+                <div class="flex-[1_1_220px]">
+                    <p class="m-0 font-label text-[13px]">{{ 'SKULL_CAVERN.DEEPEST' | translate }}</p>
+                    <p class="m-0 font-label text-[64px] leading-none">{{ report.deepestFloor }}</p>
+                </div>
+                <p class="m-0 flex-[1_1_220px] text-[17px]">
+                    @if (report.deepestFloor > 0) {
+                    <span [innerHTML]="'SKULL_CAVERN.DEEPEST_TEXT' | translate: { n: report.deepestFloor, times: report.timesReachedMineBottom }"></span>
+                    } @else {
+                    {{ 'SKULL_CAVERN.NOT_VISITED' | translate }}
+                    }
+                </p>
+            </div>
+
+            <ul class="m-0 p-0 list-none grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
+                @for (milestone of milestones; track milestone.label) {
+                <li class="flex items-center gap-2.5 px-3 py-2.5 bg-cave-deep border-[3px]" [ngClass]="milestone.done ? 'border-[#4C7A2F]' : 'border-cave-frame'">
+                    @if (milestone.done) {
+                    <svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7ED957" stroke-width="3.2" role="img" [attr.aria-label]="'SKULL_CAVERN.DONE' | translate"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+                    } @else {
+                    <svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D9BF94" stroke-width="2.6" role="img" [attr.aria-label]="'SKULL_CAVERN.PENDING' | translate"><circle cx="12" cy="12" r="8"></circle></svg>
+                    }
+                    <span class="text-base">{{ milestone.label | translate }}</span>
+                </li>
+                }
+            </ul>
+
+            <p class="m-0 text-sm text-cave-muted" [innerHTML]="'SKULL_CAVERN.QI_GEMS' | translate: { n: report.qiGems }"></p>
+        </div>
+    </div>
+
+    <!-- Botín y desgaste -->
+    <section aria-labelledby="cavern-loot" class="flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="cavern-loot" class="m-0 font-label text-xl text-white">{{ 'SKULL_CAVERN.LOOT_TITLE' | translate }}</h2>
+            <span class="text-sm text-cave-muted">{{ 'SKULL_CAVERN.LOOT_NOTE' | translate }}</span>
+        </div>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
+            @for (stat of stats; track stat.key) {
+            <div class="bg-cave-deep border-[3px] border-cave-frame px-4 py-3.5 flex flex-col gap-1" [style.border-top]="'6px solid ' + stat.color">
+                <span class="font-label text-[30px] leading-tight text-white">{{ format(stat.value) }}</span>
+                <span class="text-[15px] text-cave-muted">{{ 'SKULL_CAVERN.STAT.' + stat.key | translate }}</span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <div class="flex flex-wrap gap-7 items-start">
+        <!-- Bestiario -->
+        <section aria-labelledby="cavern-beasts" class="flex-[999_1_520px] min-w-0 bg-cave-deep border-[3px] border-cave-rock p-5 flex flex-col gap-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="cavern-beasts" class="m-0 font-label text-lg text-cave-sand">{{ 'SKULL_CAVERN.BESTIARY' | translate }}</h2>
+                <span class="text-[15px]" [innerHTML]="'SKULL_CAVERN.DEFEATED' | translate: { n: format(beastTotal) }"></span>
+            </div>
+            @for (monster of report.monsters; track monster.id) {
+            <div class="grid grid-cols-[minmax(0,1fr)_64px] gap-x-3.5 gap-y-1 items-center py-2 border-b-2 border-dotted border-cave-frame">
+                <span class="text-[17px]">{{ 'SKULL_CAVERN.MONSTER.' + monster.id | translate }}</span>
+                <strong class="text-right font-label text-[15px]">{{ format(monster.kills) }}</strong>
+                @if (monster.goal; as goal) {
+                <span class="col-span-2 flex items-center gap-2.5 text-[13px] text-cave-muted">
+                    <span class="flex-1 h-2 bg-cave-shaft border-2 border-cave-black">
+                        <span class="block h-full" [style.width.%]="goalPercent(goal.done, goal.target)"
+                            [ngClass]="goal.done >= goal.target ? 'bg-[#7ED957]' : 'bg-cave-iridium'"></span>
+                    </span>
+                    @if (goal.done >= goal.target) {
+                    {{ 'SKULL_CAVERN.GOAL_DONE' | translate }}
+                    } @else {
+                    {{ 'SKULL_CAVERN.GOAL' | translate: { done: format(goal.done), target: format(goal.target) } }}
+                    }
+                </span>
+                }
+            </div>
+            }
+        </section>
+
+        <aside class="flex-[1_1_280px] flex flex-col gap-[18px]">
+            <div class="bg-cave-sand text-cave border-4 border-cave-black p-5 flex flex-col gap-3" style="box-shadow: 0 8px 0 rgba(0,0,0,.35)" aria-labelledby="cavern-desert">
+                <h2 id="cavern-desert" class="m-0 font-label text-base">{{ 'SKULL_CAVERN.DESERT' | translate }}</h2>
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex justify-between"><span>{{ 'SKULL_CAVERN.SANDY' | translate }}</span><strong>{{ report.sandyHearts }}/10</strong></div>
+                    <app-hearts [value]="report.sandyHearts" />
+                </div>
+                <div class="flex justify-between border-t-2 border-dotted border-cave-rock pt-2">
+                    <span>{{ 'SKULL_CAVERN.FESTIVAL' | translate }}</span>
+                    <strong>{{ (report.desertFestival ? 'SKULL_CAVERN.VISITED' : 'SKULL_CAVERN.NOT_VISITED_SHORT') | translate }}</strong>
+                </div>
+                <div class="flex justify-between border-t-2 border-dotted border-cave-rock pt-2">
+                    <span>{{ 'SKULL_CAVERN.BOMB_BOOK' | translate }}</span>
+                    <strong>{{ (report.bombBookRead ? 'SKULL_CAVERN.YES' : 'SKULL_CAVERN.NO') | translate }}</strong>
+                </div>
+            </div>
+
+            <div class="bg-cave-deep border-[3px] border-dashed border-cave-iridium px-5 py-[18px] flex flex-col gap-2">
+                <h2 class="m-0 font-label text-[15px] text-cave-iridium">{{ 'SKULL_CAVERN.GUILD' | translate }}</h2>
+                @if (guildLeft.length > 0) {
+                <p class="m-0 text-[15px]">{{ 'SKULL_CAVERN.GUILD_LEFT' | translate }}</p>
+                <ul class="m-0 p-0 list-none flex flex-wrap gap-1.5">
+                    @for (item of guildLeft; track item.id) {
+                    <li class="px-2.5 py-0.5 border-2 border-cave-iridium text-[15px]">
+                        {{ 'SKULL_CAVERN.GUILD_LEFT_ITEM' | translate: { n: format(item.left), name: ('SKULL_CAVERN.MONSTER.' + item.id | translate) } }}
+                    </li>
+                    }
+                </ul>
+                } @else {
+                <p class="m-0 text-[15px]">{{ 'SKULL_CAVERN.GUILD_DONE' | translate }}</p>
+                }
+            </div>
+        </aside>
+    </div>
+    } @else {
+    <p class="m-0 text-center italic">{{ 'SKULL_CAVERN.NO_SAVE' | translate }}</p>
+    }
+</section>

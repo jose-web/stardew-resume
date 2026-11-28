@@ -35,6 +35,8 @@ export class HeaderComponent {
     { path: '/social', label: 'NAV.SOCIAL' },
     { path: '/items', label: 'NAV.ITEMS' },
     { path: '/ginger-island', label: 'NAV.GINGER_ISLAND' },
+    { path: '/skull-cavern', label: 'NAV.SKULL_CAVERN' },
+    { path: '/perfection', label: 'NAV.PERFECTION' },
   ]
 
   constructor(

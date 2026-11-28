@@ -1,0 +1,127 @@
+<section aria-labelledby="perfection-title"
+    class="bg-qi border-[14px] border-qi-frame rounded-md px-4 sm:px-7 pt-8 pb-10 flex flex-col gap-8 text-qi-text"
+    style="box-shadow: inset 0 0 0 3px #0E0820, 0 12px 0 rgba(0,0,0,.35)">
+
+    <div class="flex flex-col items-center gap-2 text-center">
+        <h1 id="perfection-title"
+            class="m-0 inline-flex items-center gap-3.5 bg-qi-deep text-qi-cyan font-label text-[26px] px-[22px] py-2.5 border-[3px] border-qi-cyan"
+            style="box-shadow: 0 0 0 3px #0E0820, 0 0 18px rgba(111,227,255,.35)">
+            <span aria-hidden="true" class="text-qi-violet">?</span>
+            {{ 'PERFECTION.TITLE' | translate }}
+            <span aria-hidden="true" class="text-qi-violet">?</span>
+        </h1>
+        <p class="m-0 text-qi-muted text-base">{{ 'PERFECTION.SUBTITLE' | translate }}</p>
+    </div>
+
+    @if (report) {
+    <div class="flex flex-wrap gap-7 items-stretch">
+        <!-- Indicador -->
+        <div class="flex-[1_1_300px] flex flex-col items-center justify-center gap-3.5 bg-qi-panel border-[3px] border-qi-line px-5 py-7">
+            <div role="img" [attr.aria-label]="'PERFECTION.GAUGE_LABEL' | translate: { n: format(report.total) }"
+                class="w-[230px] h-[230px] rounded-full flex items-center justify-center"
+                [style.background]="gaugeBackground(report.total)"
+                style="box-shadow: 0 0 0 6px #0E0820, 0 0 0 9px #4B2D86">
+                <div class="w-[176px] h-[176px] rounded-full bg-qi-night flex flex-col items-center justify-center gap-0.5">
+                    <span class="font-label text-[44px] leading-none text-white">{{ format(report.total) }}%</span>
+                    <span class="text-[15px] text-qi-muted">{{ 'PERFECTION.OF_PERFECTION' | translate }}</span>
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 text-[15px]">
+                <span class="border-2 border-qi-line px-2.5 py-0.5" [innerHTML]="'PERFECTION.MISSING' | translate: { n: format(100 - report.total) }"></span>
+                <span class="border-2 border-qi-line px-2.5 py-0.5" [innerHTML]="'PERFECTION.WAIVERS' | translate: { n: report.waivers }"></span>
+            </div>
+        </div>
+
+        <aside class="flex-[2_1_420px] flex flex-col gap-4" aria-labelledby="qi-from">
+            <div class="relative bg-qi-deep border-[3px] border-qi-cyan px-[22px] pt-[22px] pb-5 flex flex-col gap-2.5">
+                <span class="absolute -top-3.5 left-[18px] bg-qi-cyan text-qi-deep font-label text-xs px-2.5 py-[3px]">{{ 'PERFECTION.QI_BADGE' | translate }}</span>
+                <h2 id="qi-from" class="m-0 font-label text-lg text-qi-cyan">{{ 'PERFECTION.QI_FROM' | translate }}</h2>
+                <p class="m-0 text-lg leading-[1.45]">
+                    @if (report.total >= 100) {
+                    {{ 'PERFECTION.QI_MESSAGE_DONE' | translate }}
+                    } @else {
+                    {{ 'PERFECTION.QI_MESSAGE' | translate: { n: format(report.total) } }}
+                    }
+                </p>
+            </div>
+
+            @if (shortcuts.length > 0) {
+            <div class="bg-qi-panel border-[3px] border-qi-line px-5 py-[18px] flex flex-col gap-3">
+                <h2 class="m-0 font-label text-[15px] text-qi-gold">{{ 'PERFECTION.SHORTCUTS' | translate }}</h2>
+                @for (shortcut of shortcuts; track shortcut.id) {
+                <div class="flex items-center gap-3">
+                    <span class="w-[60px] shrink-0 text-center font-label text-[15px] text-qi-deep bg-qi-gold py-0.5">+{{ format(shortcut.missing, 2) }}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="m-0 font-bold">{{ 'PERFECTION.CAT.' + shortcut.id + '.NAME' | translate }}</p>
+                        <p class="m-0 text-sm text-qi-muted">{{ 'PERFECTION.TIP.' + shortcut.id | translate: { n: shortcut.total - shortcut.count } }}</p>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </aside>
+    </div>
+
+    <!-- Desglose -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="m-0 font-label text-xl text-white">{{ 'PERFECTION.BREAKDOWN' | translate }}</h2>
+        <div role="group" [attr.aria-label]="'PERFECTION.SORT' | translate" class="flex flex-wrap gap-2">
+            @for (mode of sortModes; track mode.id) {
+            <button type="button" (click)="sort.set(mode.id)" [attr.aria-pressed]="sort() === mode.id"
+                class="min-h-11 px-3.5 border-[3px] border-qi-cyan font-label text-[13px] cursor-pointer"
+                [ngClass]="sort() === mode.id ? 'bg-qi-cyan text-qi-deep' : 'bg-transparent text-qi-cyan hover:bg-qi-cyan/10'">
+                {{ mode.label | translate }}
+            </button>
+            }
+        </div>
+    </div>
+
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,500px),1fr))] gap-4 items-start">
+        @for (category of categories(); track category.id) {
+        <article class="bg-qi-panel border-[3px] flex flex-col" [ngClass]="category.count >= category.total ? 'border-qi-cyan' : 'border-qi-line'">
+            <button type="button" (click)="toggle(category.id)" [attr.aria-expanded]="open() === category.id"
+                [attr.aria-controls]="'perfection-' + category.id"
+                class="flex flex-col gap-2.5 px-[18px] py-4 bg-transparent text-qi-text text-left cursor-pointer hover:bg-white/5">
+                <span class="flex items-baseline justify-between gap-2.5 w-full">
+                    <span class="font-bold">{{ 'PERFECTION.CAT.' + category.id + '.NAME' | translate }}</span>
+                    <span class="font-label text-[13px] whitespace-nowrap" [ngClass]="category.count >= category.total ? 'text-qi-cyan' : 'text-qi-violet'">
+                        {{ format(category.earned, 2) }} / {{ category.weight }} %
+                    </span>
+                </span>
+                <span class="flex items-center gap-3 w-full">
+                    <span class="flex-1 h-3 bg-qi-night border-2 border-qi-line">
+                        <span class="block h-full" [style.width.%]="percent(category)"
+                            [ngClass]="category.count >= category.total ? 'bg-qi-cyan' : 'bg-qi-violet'"></span>
+                    </span>
+                    <span class="text-[15px] whitespace-nowrap min-w-[70px] text-right">{{ category.count }} / {{ category.total }}</span>
+                </span>
+                <span class="flex justify-between w-full text-sm text-qi-muted">
+                    <span>{{ 'PERFECTION.CAT.' + category.id + '.REQ' | translate }}</span>
+                    <span aria-hidden="true" class="font-label">{{ open() === category.id ? '−' : '+' }}</span>
+                </span>
+            </button>
+
+            @if (open() === category.id && category.details.length > 0) {
+            <ul [id]="'perfection-' + category.id" class="m-0 px-[18px] pt-3 pb-4 list-none flex flex-wrap gap-1.5 border-t-2 border-dashed border-qi-line">
+                @for (detail of category.details; track $index) {
+                <li class="px-2.5 py-0.5 border-2 text-[15px]" [ngClass]="detail.done ? 'border-qi-cyan text-qi-text' : 'border-qi-line text-qi-muted'">
+                    {{ detail.raw ? detail.key : (detail.key | translate: detail.params) }}
+                </li>
+                }
+            </ul>
+            }
+        </article>
+        }
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3.5 bg-qi-deep border-[3px] border-dashed border-qi-line px-5 py-4">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD34D" stroke-width="2.2" aria-hidden="true">
+            <path d="M3 20l6-9 4 5 3-4 5 8z"></path>
+            <path d="M14 4l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L11 6.3l2-.3z" fill="#FFD34D"></path>
+        </svg>
+        <p class="m-0 flex-[1_1_300px] text-base text-qi-muted" [innerHTML]="'PERFECTION.SUMMIT' | translate"></p>
+    </div>
+    } @else {
+    <p class="m-0 text-center italic">{{ 'PERFECTION.NO_SAVE' | translate }}</p>
+    }
+</section>

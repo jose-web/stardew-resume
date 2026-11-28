@@ -4,7 +4,9 @@
     "SOCIAL": "Social",
     "ITEMS": "Items",
     "GINGER_ISLAND": "Ginger Island",
-    "LABEL": "Sections"
+    "LABEL": "Sections",
+    "SKULL_CAVERN": "Skull Cavern",
+    "PERFECTION": "Perfection"
   },
   "HEADER": {
     "FARM_LABEL": "Farm",
@@ -234,5 +236,190 @@
   "FOOTER": {
     "MADE_BY": "Made by jose-web with ♥",
     "CODE": "Code on GitHub"
+  },
+  "PERFECTION": {
+    "TITLE": "Perfection",
+    "SUBTITLE": "The road to 100%, under Mr. Qi's gaze",
+    "OF_PERFECTION": "perfection",
+    "GAUGE_LABEL": "{{n}}% perfection",
+    "MISSING": "<strong>{{n}}</strong> points to go",
+    "WAIVERS": "Waivers: <strong>{{n}}</strong>",
+    "QI_BADGE": "Encrypted message",
+    "QI_FROM": "From Mr. Qi",
+    "QI_MESSAGE": "Interesting… you're at {{n}}%. What's left won't come from watering parsnips: you'll have to look where nobody looks. I'll be watching.",
+    "QI_MESSAGE_DONE": "Well, well. Absolute perfection. See you at the summit.",
+    "SHORTCUTS": "Shortcuts to 100%",
+    "BREAKDOWN": "Breakdown",
+    "SORT": "Sort",
+    "SORT_MISSING": "Most missing",
+    "SORT_GAME": "Game order",
+    "SUMMIT": "At <strong>100%</strong> the path to the summit opens. Each Perfection Waiver sold by Mr. Qi adds 1%.",
+    "CAT": {
+      "shipped": {
+        "NAME": "Produce & forage shipped",
+        "REQ": "Ship one of each"
+      },
+      "obelisks": {
+        "NAME": "Obelisks on the farm",
+        "REQ": "All 4 of the Wizard's obelisks"
+      },
+      "goldClock": {
+        "NAME": "Gold Clock",
+        "REQ": "Build it on the farm"
+      },
+      "monsters": {
+        "NAME": "Monster Slayer Hero",
+        "REQ": "Adventurer's Guild goals"
+      },
+      "friends": {
+        "NAME": "Great friends",
+        "REQ": "Max hearts with everyone"
+      },
+      "farmerLevel": {
+        "NAME": "Farmer level",
+        "REQ": "Level 10 in all 5 skills"
+      },
+      "stardrops": {
+        "NAME": "Stardrops",
+        "REQ": "Find all 7"
+      },
+      "cooking": {
+        "NAME": "Recipes cooked",
+        "REQ": "Cook every recipe once"
+      },
+      "crafting": {
+        "NAME": "Items crafted",
+        "REQ": "Craft every item once"
+      },
+      "fish": {
+        "NAME": "Fish caught",
+        "REQ": "Every species"
+      },
+      "walnuts": {
+        "NAME": "Golden Walnuts",
+        "REQ": "All 130 on Ginger Island"
+      }
+    },
+    "TIP": {
+      "shipped": "{{n}} items left to ship",
+      "obelisks": "{{n}} Wizard obelisks left",
+      "goldClock": "10,000,000g at the carpenter",
+      "monsters": "{{n}} guild goals left",
+      "friends": "{{n}} villagers below max hearts",
+      "farmerLevel": "{{n}} skill levels left",
+      "stardrops": "{{n}} still to find",
+      "cooking": "{{n}} recipes not cooked",
+      "crafting": "{{n}} items not crafted",
+      "fish": "{{n}} species not caught",
+      "walnuts": "{{n}} walnuts to find"
+    },
+    "LEFT": {
+      "shipped": "{{n}} items left to ship",
+      "cooking": "{{n}} recipes left",
+      "crafting": "{{n}} items left",
+      "fish": "{{n}} species left",
+      "walnuts": "{{n}} walnuts left"
+    },
+    "OBELISK": {
+      "Earth_Obelisk": "Earth Obelisk",
+      "Water_Obelisk": "Water Obelisk",
+      "Desert_Obelisk": "Desert Obelisk",
+      "Island_Obelisk": "Island Obelisk"
+    },
+    "GOLD_CLOCK_COST": "Gold Clock · 10,000,000g",
+    "SKILL": {
+      "farmingLevel": "Farming {{n}}",
+      "miningLevel": "Mining {{n}}",
+      "combatLevel": "Combat {{n}}",
+      "foragingLevel": "Foraging {{n}}",
+      "fishingLevel": "Fishing {{n}}"
+    },
+    "STARDROP": {
+      "CF_Fair": "Fair",
+      "CF_Mines": "Mines, floor 100",
+      "CF_Spouse": "Spouse",
+      "CF_Sewer": "Krobus",
+      "CF_Statue": "Old Master Cannoli statue",
+      "CF_Fish": "Master Angler",
+      "museumComplete": "Museum complete"
+    },
+    "NO_SAVE": "Load a save to see your perfection."
+  },
+  "MONSTER_GOAL": {
+    "Slimes": "Slimes {{done}}/{{target}}",
+    "Shadows": "Void Spirits {{done}}/{{target}}",
+    "Bats": "Bats {{done}}/{{target}}",
+    "Skeletons": "Skeletons {{done}}/{{target}}",
+    "Insects": "Cave Insects {{done}}/{{target}}",
+    "Duggy": "Duggies {{done}}/{{target}}",
+    "DustSpirits": "Dust Sprites {{done}}/{{target}}",
+    "Crabs": "Rock Crabs {{done}}/{{target}}",
+    "Mummies": "Mummies {{done}}/{{target}}",
+    "Dinos": "Pepper Rex {{done}}/{{target}}",
+    "Serpents": "Serpents {{done}}/{{target}}",
+    "FlameSpirits": "Magma Sprites {{done}}/{{target}}"
+  },
+  "SKULL_CAVERN": {
+    "TITLE": "Skull Cavern",
+    "SUBTITLE": "Calico Desert · the cave with no bottom",
+    "NOT_VISITED": "You haven't been down the Skull Cavern yet.",
+    "NO_SAVE": "Load a save to see the cavern.",
+    "DEPTH_METER": "Depth meter",
+    "FLOORS": "Cavern floors",
+    "ENTRANCE": "Entrance",
+    "FLOOR": "Floor {{n}}",
+    "QI_CHALLENGE": "Qi's challenge",
+    "RECORD": "Record: {{n}}",
+    "AND_BEYOND": "…and beyond",
+    "DEEPEST": "Deepest floor",
+    "DEEPEST_TEXT": "You've gone {{n}} floors below the entrance. In the regular mines you reached the bottom (floor 120) <strong>{{times}} times</strong>.",
+    "MILESTONE": {
+      "KEY": "Skull Key",
+      "DOOR": "Cavern door unlocked",
+      "QI": "Qi's challenge: floor 25",
+      "FLOOR_100": "Past floor 100"
+    },
+    "DONE": "Done",
+    "PENDING": "Pending",
+    "QI_GEMS": "Qi Gems in your pocket: <strong>{{n}}</strong>",
+    "LOOT_TITLE": "Loot & wear",
+    "LOOT_NOTE": "Whole-save counters: the game doesn't split them by area",
+    "STAT": {
+      "iridiumFound": "Iridium found",
+      "prismaticShardsFound": "Prismatic shards",
+      "diamondsFound": "Diamonds",
+      "geodesCracked": "Geodes cracked",
+      "rocksCrushed": "Rocks crushed",
+      "staircasesCrafted": "Staircases crafted",
+      "bombsCrafted": "Bombs crafted",
+      "monstersKilled": "Monsters slain",
+      "timesUnconscious": "Times passed out"
+    },
+    "BESTIARY": "Cavern bestiary",
+    "DEFEATED": "<strong>{{n}}</strong> slain",
+    "GOAL": "Guild: {{done}}/{{target}}",
+    "GOAL_DONE": "Guild goal complete",
+    "MONSTER": {
+      "Serpent": "Serpent",
+      "Haunted Skull": "Haunted Skull",
+      "Pepper Rex": "Pepper Rex",
+      "Carbon Ghost": "Carbon Ghost",
+      "Iridium Bat": "Iridium Bat",
+      "Iridium Crab": "Iridium Crab",
+      "Royal Serpent": "Royal Serpent",
+      "Mummy": "Mummy"
+    },
+    "DESERT": "The Calico Desert",
+    "SANDY": "Friendship with Sandy",
+    "FESTIVAL": "Desert Festival",
+    "VISITED": "Visited",
+    "NOT_VISITED_SHORT": "Not visited",
+    "BOMB_BOOK": "Bomb book read",
+    "YES": "Yes",
+    "NO": "No",
+    "GUILD": "For the guild",
+    "GUILD_LEFT": "To finish the cavern's Monster Slayer goals you still need:",
+    "GUILD_LEFT_ITEM": "{{n}} × {{name}}",
+    "GUILD_DONE": "You've completed every guild goal in the cavern."
   }
 }
