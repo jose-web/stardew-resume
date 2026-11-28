@@ -263,10 +263,19 @@ export class SaveGameService {
     return visual;
   }
 
-  searchItem(query: string): { total: number; hits: ItemHit[] } {
+  /** Corazones (0-10) a partir de los puntos de amistad. */
+  friendshipHearts(points: number | string | undefined): number {
+    return Math.min(10, Math.max(0, Math.round(Number(points ?? 0) / 274.9)));
+  }
+
+  /**
+   * Busca por nombre interno (inglés). `extraMatch` permite casar también por otro nombre,
+   * p. ej. la traducción al español. Con la búsqueda vacía devuelve todos los objetos.
+   */
+  searchItem(query: string, extraMatch?: (name: string) => boolean): { total: number; hits: ItemHit[] } {
     const normalized = query.trim().toLowerCase();
     const save = this.getSave();
-    if (!normalized || !save) return { total: 0, hits: [] };
+    if (!save) return { total: 0, hits: [] };
 
     const hits: ItemHit[] = [];
 
@@ -284,7 +293,7 @@ export class SaveGameService {
       const stack = node.Stack ?? node.stack;
       const isItemStack = typeof name === 'string' && stack !== undefined && !isNaN(Number(stack));
 
-      if (isItemStack && name.toLowerCase().includes(normalized)) {
+      if (isItemStack && (!normalized || name.toLowerCase().includes(normalized) || extraMatch?.(name))) {
         hits.push({
           name,
           quantity: Number(stack),

@@ -1,0 +1,1500 @@
+{
+ "_source": "stardew-valley-data 1.1.1 (MIT, Copyright (c) 2026 Christopher Pezza) — https://www.npmjs.com/package/stardew-valley-data",
+ "universal": {
+  "loves": [
+   "Golden Pumpkin",
+   "Magic Rock Candy",
+   "Pearl",
+   "Prismatic Shard",
+   "Rabbit's Foot",
+   "Stardrop Tea"
+  ],
+  "likes": [
+   "All Artisan Goods (except Oil and Void Mayonnaise)",
+   "All Cooking (except Bread, Fried Egg, Seafoam Pudding, Strange Bun)",
+   "All Flowers (except Poppy)",
+   "All Foraged Minerals (except Quartz)",
+   "All Fruit Tree Fruits (except Banana & Mango)",
+   "All Gems (except Prismatic Shard)",
+   "All Vegetables (except Hops, Tea Leaves, Unmilled Rice, Wheat)",
+   "Life Elixir",
+   "Maple Syrup",
+   "Piña Colada",
+   "Rainbow Shell",
+   "Treasure Chest"
+  ],
+  "neutrals": [
+   "All Books (except Price Catalogue)",
+   "Bread",
+   "Coral",
+   "Duck Feather",
+   "Fried Egg",
+   "Hops",
+   "Mystic Syrup",
+   "Nautilus Shell",
+   "Roe",
+   "Squid Ink",
+   "Sweet Gem Berry",
+   "Tea Leaves",
+   "Truffle",
+   "Wheat",
+   "Wool"
+  ],
+  "dislikes": [
+   "All Artifacts",
+   "All Bombs",
+   "All Building Materials",
+   "All Crafted Floors & Paths",
+   "All Fences",
+   "All Fertilizer",
+   "All Fish (except Carp & Snail)",
+   "All Geode Minerals",
+   "All Geodes",
+   "All Seeds",
+   "All Sprinklers",
+   "All Tackle",
+   "All Trinkets",
+   "Cave Carrot",
+   "Driftwood",
+   "Field Snack",
+   "Fireworks",
+   "Jack-O-Lantern",
+   "Oak Resin",
+   "Oil",
+   "Pine Tar",
+   "Price Catalogue",
+   "Qi Fruit",
+   "Solar Essence",
+   "Spring Onion",
+   "Tea Set",
+   "Unmilled Rice",
+   "Vinegar",
+   "Void Egg",
+   "Void Essence",
+   "Wheat Flour"
+  ],
+  "hates": [
+   "All Bait",
+   "All Fossils",
+   "All Monster Loot",
+   "All Trash",
+   "Carp",
+   "Copper Ore",
+   "Dragon Tooth",
+   "Green Algae",
+   "Hay",
+   "Iron Ore",
+   "Monster Musk",
+   "Poppy",
+   "Radioactive Bar",
+   "Radioactive Ore",
+   "Red Mushroom",
+   "Sap",
+   "Sea Urchin",
+   "Seafoam Pudding",
+   "Seaweed",
+   "Snail",
+   "Strange Bun",
+   "Sugar",
+   "Void Mayonnaise",
+   "White Algae"
+  ]
+ },
+ "villagers": {
+  "Abigail": {
+   "loves": [
+    "Amethyst",
+    "Banana Pudding",
+    "Blackberry Cobbler",
+    "Chocolate Cake",
+    "Monster Compendium",
+    "Pufferfish",
+    "Pumpkin",
+    "Spicy Eel"
+   ],
+   "likes": [
+    "Ancient Sword",
+    "Basilisk Paw",
+    "Bone Flute",
+    "Combat Quarterly",
+    "Quartz"
+   ],
+   "neutrals": [
+    "All Milk",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "All Eggs",
+    "All Fruits (except Fruit Tree Fruit)",
+    "All Vegetables (except Hops, Pumpkin, Tea Leaves, Wheat)",
+    "Sugar",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Clay",
+    "Holly"
+   ]
+  },
+  "Alex": {
+   "loves": [
+    "Complete Breakfast",
+    "Jack Be Nimble Jack Be Thick",
+    "Salmon Dinner"
+   ],
+   "likes": [
+    "Dinosaur Egg",
+    "Field Snack",
+    "Parrot Egg"
+   ],
+   "neutrals": [
+    "All Fruits (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Frog Egg",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "All Books (except Jack Be Nimble, Jack Be Thick)",
+    "Salmonberry",
+    "Void Egg",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Holly",
+    "Quartz"
+   ]
+  },
+  "Caroline": {
+   "loves": [
+    "Fish Taco",
+    "Green Tea",
+    "Summer Spangle",
+    "Tropical Curry"
+   ],
+   "likes": [
+    "Daffodil",
+    "Tea Leaves",
+    "Wild Horseradish"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruit (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk"
+   ],
+   "dislikes": [
+    "Amaranth",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Duck Mayonnaise",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Mayonnaise",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "hates": [
+    "Quartz",
+    "Salmonberry"
+   ]
+  },
+  "Clint": {
+   "loves": [
+    "Amethyst",
+    "Aquamarine",
+    "Artichoke Dip",
+    "Emerald",
+    "Fiddlehead Risotto",
+    "Gold Bar",
+    "Iridium Bar",
+    "Jade",
+    "Omni Geode",
+    "Ruby",
+    "Topaz"
+   ],
+   "likes": [
+    "Copper Bar",
+    "Iron Bar",
+    "Mining Monthly"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruit (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Chanterelle",
+    "Coal",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Gold Ore",
+    "Hazelnut",
+    "Iridium Ore",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Refined Quartz",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "All Flowers (except Poppy)",
+    "Quartz",
+    "Salmonberry",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Holly"
+   ]
+  },
+  "Demetrius": {
+   "loves": [
+    "Bean Hotpot",
+    "Ice Cream",
+    "Rice Pudding",
+    "Strawberry"
+   ],
+   "likes": [
+    "Dinosaur Egg",
+    "Purple Mushroom"
+   ],
+   "neutrals": [
+    "All Fish (except Carp & Snail)",
+    "All Milk",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Quartz"
+   ],
+   "hates": [
+    "Holly"
+   ]
+  },
+  "Dwarf": {
+   "loves": [
+    "Amethyst",
+    "Aquamarine",
+    "Emerald",
+    "Jade",
+    "Lava Eel",
+    "Lemon Stone",
+    "Omni Geode",
+    "Ruby",
+    "Topaz"
+   ],
+   "likes": [
+    "Cave Carrot",
+    "Quartz"
+   ],
+   "neutrals": [
+    "All Fruit (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Solar Essence",
+    "Void Essence"
+   ],
+   "dislikes": [
+    "All Eggs",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Salmonberry",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": []
+  },
+  "Elliott": {
+   "loves": [
+    "Crab Cakes",
+    "Duck Feather",
+    "Lobster",
+    "Pomegranate",
+    "Squid Ink",
+    "Tom Kha Soup"
+   ],
+   "likes": [
+    "Octopus",
+    "Squid"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fish (except Carp, Lobster, Octopus, Sea Cucumber, Snail, Squid)",
+    "Rainbow Shell",
+    "Sea Urchin"
+   ],
+   "dislikes": [
+    "All Milk",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Pizza",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": [
+    "Amaranth",
+    "Quartz",
+    "Salmonberry",
+    "Sea Cucumber",
+    "Super Cucumber"
+   ]
+  },
+  "Emily": {
+   "loves": [
+    "Amethyst",
+    "Aquamarine",
+    "Cloth",
+    "Emerald",
+    "Jade",
+    "Parrot Egg",
+    "Ruby",
+    "Survival Burger",
+    "Topaz",
+    "Wool"
+   ],
+   "likes": [
+    "Daffodil",
+    "Quartz"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruit (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Fried Eel",
+    "Ice Cream",
+    "Rice Pudding",
+    "Salmonberry",
+    "Spicy Eel"
+   ],
+   "hates": [
+    "Fish Taco",
+    "Holly",
+    "Maki Roll",
+    "Salmon Dinner",
+    "Sashimi"
+   ]
+  },
+  "Evelyn": {
+   "loves": [
+    "Beet",
+    "Chocolate Cake",
+    "Diamond",
+    "Fairy Rose",
+    "Raisins",
+    "Stuffing",
+    "Tulip"
+   ],
+   "likes": [
+    "Broken Glasses",
+    "Clam",
+    "Cockle",
+    "Coral",
+    "Daffodil",
+    "Mussel",
+    "Nautilus Shell",
+    "Oyster",
+    "Sea Urchin"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruits (except Fruit Tree Fruit, Salmonberry & Spice Berry)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Quartz",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "All Fish (except Clam, Cockle, Mussel & Oyster)",
+    "Clay",
+    "Fried Eel",
+    "Garlic",
+    "Holly",
+    "Maki Roll",
+    "Salmonberry",
+    "Sashimi",
+    "Spice Berry",
+    "Spicy Eel",
+    "Trout Soup"
+   ]
+  },
+  "George": {
+   "loves": [
+    "Fried Mushroom",
+    "Leek"
+   ],
+   "likes": [
+    "Daffodil"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruit (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Chanterelle",
+    "Common Mushroom",
+    "Ginger",
+    "Hazelnut",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "All Flowers (except Poppy)",
+    "Salmonberry",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Clay",
+    "Dandelion",
+    "Holly",
+    "Quartz"
+   ]
+  },
+  "Gus": {
+   "loves": [
+    "Diamond",
+    "Escargot",
+    "Fish Taco",
+    "Orange",
+    "Tropical Curry"
+   ],
+   "likes": [
+    "Daffodil",
+    "Truffle"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruit (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Salmonberry",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Coleslaw",
+    "Holly",
+    "Quartz"
+   ]
+  },
+  "Haley": {
+   "loves": [
+    "Coconut",
+    "Fruit Salad",
+    "Pink Cake",
+    "Sunflower"
+   ],
+   "likes": [
+    "Daffodil"
+   ],
+   "neutrals": [],
+   "dislikes": [
+    "All Eggs",
+    "All Fruit (except Coconut)",
+    "All Milk",
+    "All Vegetables (except Hops, Tea Leaves & Wheat)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Mystic Syrup",
+    "Purple Mushroom",
+    "Quartz",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "hates": [
+    "All Fish",
+    "Clay",
+    "Prismatic Shard",
+    "Wild Horseradish"
+   ]
+  },
+  "Harvey": {
+   "loves": [
+    "Coffee",
+    "Pickles",
+    "Super Meal",
+    "Truffle Oil",
+    "Wine"
+   ],
+   "likes": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Duck Egg",
+    "Duck Feather",
+    "Goat Milk",
+    "Hazelnut",
+    "Holly",
+    "Large Goat Milk",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Quartz",
+    "Winter Root"
+   ],
+   "neutrals": [
+    "Large Milk",
+    "Milk"
+   ],
+   "dislikes": [
+    "Blueberry Tart",
+    "Bread",
+    "Cheese",
+    "Chocolate Cake",
+    "Cookie",
+    "Cranberry Sauce",
+    "Fried Mushroom",
+    "Glazed Yams",
+    "Goat Cheese",
+    "Hashbrowns",
+    "Ice Cream",
+    "Pancakes",
+    "Pink Cake",
+    "Pizza",
+    "Rhubarb Pie",
+    "Rice Pudding"
+   ],
+   "hates": [
+    "Coral",
+    "Nautilus Shell",
+    "Rainbow Shell",
+    "Salmonberry",
+    "Spice Berry"
+   ]
+  },
+  "Jas": {
+   "loves": [
+    "Ancient Doll",
+    "Fairy Box",
+    "Fairy Rose",
+    "Pink Cake",
+    "Plum Pudding",
+    "Strange Doll (green)",
+    "Strange Doll (yellow)"
+   ],
+   "likes": [
+    "Coconut",
+    "Daffodil"
+   ],
+   "neutrals": [],
+   "dislikes": [
+    "All Eggs",
+    "All Fruits (except Coconut & Fruit Tree Fruit)",
+    "All Vegetables (except Hops & Wheat)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Quartz",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "hates": [
+    "All Artisan Goods (except Honey, Jelly & Oil)",
+    "Beer",
+    "Clay",
+    "Coffee",
+    "Mead",
+    "Pale Ale",
+    "Piña Colada",
+    "Triple Shot Espresso",
+    "Wild Horseradish",
+    "Wine"
+   ]
+  },
+  "Jodi": {
+   "loves": [
+    "Chocolate Cake",
+    "Crispy Bass",
+    "Diamond",
+    "Eggplant Parmesan",
+    "Fried Eel",
+    "Pancakes",
+    "Rhubarb Pie",
+    "Vegetable Medley"
+   ],
+   "likes": [],
+   "neutrals": [],
+   "dislikes": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Garlic",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Quartz",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": [
+    "Daffodil",
+    "Dandelion",
+    "Spice Berry"
+   ]
+  },
+  "Kent": {
+   "loves": [
+    "Fiddlehead Risotto",
+    "Roasted Hazelnuts"
+   ],
+   "likes": [
+    "Daffodil",
+    "Dwarvish Safety Manual"
+   ],
+   "neutrals": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Piña Colada",
+    "Quartz",
+    "Snow Yam"
+   ],
+   "hates": [
+    "Algae Soup",
+    "All Milk",
+    "Holly",
+    "Sashimi",
+    "Tortilla"
+   ]
+  },
+  "Krobus": {
+   "loves": [
+    "Diamond",
+    "Iridium Bar",
+    "Monster Compendium",
+    "Monster Musk",
+    "Pumpkin",
+    "Void Egg",
+    "Void Mayonnaise",
+    "Wild Horseradish"
+   ],
+   "likes": [
+    "Gold Bar",
+    "Quartz",
+    "Seafoam Pudding",
+    "Strange Bun"
+   ],
+   "neutrals": [],
+   "dislikes": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Life Elixir",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Salmonberry",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "hates": []
+  },
+  "Leah": {
+   "loves": [
+    "Goat Cheese",
+    "Poppyseed Muffin",
+    "Salad",
+    "Stir Fry",
+    "Truffle",
+    "Vegetable Medley",
+    "Wine"
+   ],
+   "likes": [
+    "Chanterelle",
+    "Daffodil",
+    "Dandelion",
+    "Driftwood"
+   ],
+   "neutrals": [],
+   "dislikes": [
+    "All Foraged Minerals (except Earth Crystal)",
+    "All Gems (except Diamond & Prismatic Shard)",
+    "Carp Surprise",
+    "Cookie",
+    "Ice Cream",
+    "Pink Cake",
+    "Rice Pudding",
+    "Survival Burger",
+    "Tortilla"
+   ],
+   "hates": [
+    "Bread",
+    "Hashbrowns",
+    "Pancakes",
+    "Pizza",
+    "Void Egg"
+   ]
+  },
+  "Leo": {
+   "loves": [
+    "Duck Feather",
+    "Mango",
+    "Ostrich Egg",
+    "Parrot Egg",
+    "Poi"
+   ],
+   "likes": [
+    "Dragon Tooth",
+    "Mango Sticky Rice",
+    "Nautilus Shell",
+    "Quartz",
+    "Sea Urchin",
+    "Spice Berry"
+   ],
+   "neutrals": [
+    "All Eggs (except Ostrich Egg & Void Egg)",
+    "All Fish (except Carp & Snail)",
+    "All Fruit (except Fruit Tree Fruit, Mango, Salmonberry & Spice Berry)",
+    "Coffee"
+   ],
+   "dislikes": [
+    "All Cooked Dishes (except Bread, Fried Egg, Mango Sticky Rice, Poi & Triple Shot Espresso)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Life Elixir",
+    "Magma Cap",
+    "Pickles",
+    "Purple Mushroom",
+    "Salmonberry",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": [
+    "Beer",
+    "Holly",
+    "Hops",
+    "Mead",
+    "Morel",
+    "Oil",
+    "Pale Ale",
+    "Piña Colada",
+    "Triple Shot Espresso",
+    "Unmilled Rice",
+    "Wine"
+   ]
+  },
+  "Lewis": {
+   "loves": [
+    "Autumn's Bounty",
+    "Glazed Yams",
+    "Green Tea",
+    "Hot Pepper",
+    "Vegetable Medley"
+   ],
+   "likes": [
+    "Blueberry",
+    "Cactus Fruit",
+    "Coconut"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruit (except Blueberry, Cactus Fruit, Coconut, Fruit Tree Fruit, Hot Pepper & Salmonberry)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "All Milk",
+    "Salmonberry",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Holly",
+    "Quartz"
+   ]
+  },
+  "Linus": {
+   "loves": [
+    "Blueberry Tart",
+    "Cactus Fruit",
+    "Coconut",
+    "Dish O' The Sea",
+    "The Alleyway Buffet",
+    "Yam"
+   ],
+   "likes": [],
+   "neutrals": [
+    "All Fish (except Snail)",
+    "Wild Bait"
+   ],
+   "dislikes": [
+    "Treasure Chest"
+   ],
+   "hates": []
+  },
+  "Marnie": {
+   "loves": [
+    "Diamond",
+    "Farmer's Lunch",
+    "Pink Cake",
+    "Pumpkin Pie"
+   ],
+   "likes": [
+    "Quartz",
+    "Stardew Valley Almanac"
+   ],
+   "neutrals": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Salmonberry",
+    "Seaweed",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Clay",
+    "Holly"
+   ]
+  },
+  "Maru": {
+   "loves": [
+    "Battery Pack",
+    "Cauliflower",
+    "Cheese Cauliflower",
+    "Diamond",
+    "Dwarf Gadget",
+    "Gold Bar",
+    "Iridium Bar",
+    "Miner's Treat",
+    "Pepper Poppers",
+    "Radioactive Bar",
+    "Rhubarb Pie",
+    "Strawberry"
+   ],
+   "likes": [
+    "Chanterelle",
+    "Copper Bar",
+    "Iron Bar",
+    "Magma Cap",
+    "Morel",
+    "Oak Resin",
+    "Pine Tar",
+    "Purple Mushroom",
+    "Quartz",
+    "Radioactive Ore"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruits (except Blackberry, Crystal Fruit, Fruit Tree Fruit, Salmonberry & Strawberry)",
+    "All Milk",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Blackberry",
+    "Common Mushroom",
+    "Crystal Fruit",
+    "Maple Syrup",
+    "Salmonberry"
+   ],
+   "hates": [
+    "Holly",
+    "Honey",
+    "Pickles",
+    "Snow Yam",
+    "Truffle"
+   ]
+  },
+  "Pam": {
+   "loves": [
+    "Beer",
+    "Cactus Fruit",
+    "Glazed Yams",
+    "Mead",
+    "Pale Ale",
+    "Parsnip",
+    "Parsnip Soup",
+    "Piña Colada"
+   ],
+   "likes": [
+    "Daffodil"
+   ],
+   "neutrals": [
+    "All Fish (except Carp, Octopus, Snail & Squid)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Joja Cola",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "All Eggs",
+    "Quartz",
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Holly",
+    "Octopus",
+    "Squid"
+   ]
+  },
+  "Penny": {
+   "loves": [
+    "Diamond",
+    "Emerald",
+    "Melon",
+    "Poppy",
+    "Poppyseed Muffin",
+    "Red Plate",
+    "Roots Platter",
+    "Sandfish",
+    "Tom Kha Soup"
+   ],
+   "likes": [
+    "Dandelion",
+    "Leek"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fruits (except Fruit Tree Fruit, Grape, Melon & Salmonberry)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Ginger",
+    "Hazelnut",
+    "Magma Cap",
+    "Morel",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Algae Soup",
+    "Duck Feather",
+    "Pale Broth",
+    "Purple Mushroom",
+    "Quartz",
+    "Red Mushroom",
+    "Salmonberry",
+    "Wool"
+   ],
+   "hates": [
+    "Beer",
+    "Grape",
+    "Holly",
+    "Hops",
+    "Mead",
+    "Pale Ale",
+    "Piña Colada",
+    "Rabbit's Foot",
+    "Wine"
+   ]
+  },
+  "Pierre": {
+   "loves": [
+    "Fried Calamari",
+    "Price Catalogue",
+    "Stardrop Tea"
+   ],
+   "likes": [
+    "Daffodil",
+    "Dandelion"
+   ],
+   "neutrals": [
+    "All Fruits (except Fruit Tree Fruit & Salmonberry)"
+   ],
+   "dislikes": [
+    "All Foraged Minerals",
+    "All Gems (except Diamond & Prismatic Shard)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Salmonberry",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": [
+    "All Fish",
+    "Corn",
+    "Garlic",
+    "Parsnip Soup",
+    "Tortilla"
+   ]
+  },
+  "Robin": {
+   "loves": [
+    "Goat Cheese",
+    "Peach",
+    "Spaghetti",
+    "Woody's Secret"
+   ],
+   "likes": [
+    "Hardwood",
+    "Quartz",
+    "Woodcutter's Weekly"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "dislikes": [
+    "Wild Horseradish"
+   ],
+   "hates": [
+    "Holly"
+   ]
+  },
+  "Sam": {
+   "loves": [
+    "Cactus Fruit",
+    "Maple Bar",
+    "Pizza",
+    "Tigerseye"
+   ],
+   "likes": [
+    "Joja Cola"
+   ],
+   "neutrals": [
+    "All Fruits (except Cactus Fruit, Fruit Tree Fruit & Salmonberry)",
+    "All Milk"
+   ],
+   "dislikes": [
+    "All Vegetables (except Hops, Tea Leaves & Wheat)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Quartz",
+    "Salmonberry",
+    "Seaweed",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": [
+    "Bone Fragment",
+    "Cinder Shard",
+    "Coal",
+    "Copper Bar",
+    "Duck Mayonnaise",
+    "Gold Bar",
+    "Gold Ore",
+    "Iridium Bar",
+    "Iridium Ore",
+    "Iron Bar",
+    "Mayonnaise",
+    "Pickles",
+    "Refined Quartz"
+   ]
+  },
+  "Sandy": {
+   "loves": [
+    "Crocus",
+    "Daffodil",
+    "Mango Sticky Rice",
+    "Sweet Pea"
+   ],
+   "likes": [
+    "Quartz",
+    "Wool"
+   ],
+   "neutrals": [],
+   "dislikes": [],
+   "hates": [
+    "Holly"
+   ]
+  },
+  "Sebastian": {
+   "loves": [
+    "Frog Egg",
+    "Frozen Tear",
+    "Obsidian",
+    "Pumpkin Soup",
+    "Sashimi",
+    "Void Egg"
+   ],
+   "likes": [
+    "Combat Quarterly",
+    "Flounder",
+    "Monster Compendium",
+    "Quartz"
+   ],
+   "neutrals": [
+    "All Fish (except Carp, Flounder & Snail)",
+    "All Fruit (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Jack Be Nimble, Jack Be Thick"
+   ],
+   "dislikes": [
+    "All Flowers (except Poppy)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Salmonberry",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": [
+    "All Artisan Goods (except Coffee, Green Tea & Oil)",
+    "All Eggs (except Void Egg)",
+    "Clay",
+    "Complete Breakfast",
+    "Farmer's Lunch",
+    "Omelet",
+    "Piña Colada"
+   ]
+  },
+  "Shane": {
+   "loves": [
+    "Beer",
+    "Hot Pepper",
+    "Pepper Poppers",
+    "Pizza"
+   ],
+   "likes": [],
+   "neutrals": [
+    "All Milk",
+    "Strange Bun"
+   ],
+   "dislikes": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Seaweed",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": [
+    "Pickles",
+    "Quartz"
+   ]
+  },
+  "Vincent": {
+   "loves": [
+    "Cranberry Candy",
+    "Frog Egg",
+    "Ginger Ale",
+    "Grape",
+    "Pink Cake",
+    "Snail"
+   ],
+   "likes": [
+    "Coconut",
+    "Daffodil"
+   ],
+   "neutrals": [],
+   "dislikes": [
+    "All Eggs",
+    "All Fruit (except Coconut, Grape & Fruit Tree Fruit)",
+    "All Vegetables (except Hops, Tea Leaves & Wheat)",
+    "Chanterelle",
+    "Common Mushroom",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Purple Mushroom",
+    "Quartz",
+    "Snow Yam",
+    "Winter Root"
+   ],
+   "hates": [
+    "All Artisan Goods (except Honey, Jelly & Oil)",
+    "Beer",
+    "Clay",
+    "Coffee",
+    "Mead",
+    "Pale Ale",
+    "Piña Colada",
+    "Triple Shot Espresso",
+    "Wild Horseradish",
+    "Wine"
+   ]
+  },
+  "Willy": {
+   "loves": [
+    "Catfish",
+    "Diamond",
+    "Gold Bar",
+    "Iridium Bar",
+    "Jewels of the Sea",
+    "Mead",
+    "Octopus",
+    "Pumpkin",
+    "Sea Cucumber",
+    "Sturgeon",
+    "The Art O' Crabbing"
+   ],
+   "likes": [
+    "Coffee",
+    "Quartz"
+   ],
+   "neutrals": [
+    "All Eggs (except Void Egg)",
+    "All Fish (except Carp, Catfish, Lingcod, Octopus, Sea Cucumber, Snail, Sturgeon & Tiger Trout)",
+    "All Fruits (except Fruit Tree Fruit & Salmonberry)",
+    "All Milk",
+    "Dish O' The Sea",
+    "Maki Roll",
+    "Mutant Carp",
+    "Sashimi"
+   ],
+   "dislikes": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Life Elixir",
+    "Magma Cap",
+    "Morel",
+    "Most Cooked Dishes (except Baked Fish, Bread, Carp Surprise, Chowder, Crab Cakes, Crispy Bass, Dish O' The Sea, Escargot, Fish Stew, Fish Taco, Fried Calamari, Fried Eel, Fried Egg, Lobster Bisque, Maki Roll, Salmon Dinner, Sashimi, Strange Bun & Trout Soup)",
+    "Purple Mushroom",
+    "Salmonberry",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": []
+  },
+  "Wizard": {
+   "loves": [
+    "Book of Mysteries",
+    "Purple Mushroom",
+    "Solar Essence",
+    "Super Cucumber",
+    "Void Essence"
+   ],
+   "likes": [
+    "Iridium Bar",
+    "Quartz"
+   ],
+   "neutrals": [
+    "All Fruits (except Fruit Tree Fruit & Salmonberry)"
+   ],
+   "dislikes": [
+    "Chanterelle",
+    "Common Mushroom",
+    "Daffodil",
+    "Dandelion",
+    "Ginger",
+    "Hazelnut",
+    "Holly",
+    "Leek",
+    "Magma Cap",
+    "Morel",
+    "Salmonberry",
+    "Slime",
+    "Snow Yam",
+    "Wild Horseradish",
+    "Winter Root"
+   ],
+   "hates": []
+  }
+ }
+}

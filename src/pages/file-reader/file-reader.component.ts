@@ -1,19 +1,25 @@
 import { HttpClient } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-file-reader',
   templateUrl: './file-reader.component.html',
   styleUrl: './file-reader.component.scss',
 })
-export class FileReaderComponent {
+export class FileReaderComponent implements OnInit {
+
+  /** 'bar': botón compacto para la barra superior. 'dropzone': zona grande cuando aún no hay partida. */
+  @Input() mode: 'bar' | 'dropzone' = 'dropzone';
 
   public hasSave = sessionStorage.getItem('saveGames') != null;
 
   constructor(
     private http: HttpClient,
-  ) {
-    this.saveGamesByDefault()
+  ) { }
+
+  ngOnInit() {
+    // Solo una instancia descarga la partida de ejemplo.
+    if (this.mode === 'dropzone') this.saveGamesByDefault()
   }
 
   saveGamesByDefault() {

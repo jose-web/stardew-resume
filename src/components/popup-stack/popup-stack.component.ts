@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { ChestContent, SaveGameService } from '../../services/save-game.service';
 import { MapPopupService, PopupEntry } from '../../services/map-popup.service';
+import { TranslateService } from '@ngx-translate/core';
+import { ITEM_NAMES_ES } from '../../services/item-names-es';
 
 @Component({
   selector: 'app-popup-stack',
@@ -14,7 +16,12 @@ export class PopupStackComponent {
   constructor(
     public popupService: MapPopupService,
     private saveGameService: SaveGameService,
+    private translate: TranslateService,
   ) { }
+
+  displayName(name: string): string {
+    return this.translate.getCurrentLang() === 'es' ? (ITEM_NAMES_ES[name] ?? name) : name;
+  }
 
   get stack$() {
     return this.popupService.stack$;

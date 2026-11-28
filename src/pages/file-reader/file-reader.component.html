@@ -1,32 +1,35 @@
-@if (!hasSave) {
-<main class="relative h-[70vh] w-full justify-center flex flex-col">
-    <input class="opacity-0 absolute top-0 left-0 w-full h-[70vh] cursor-pointer" type="file"
-        (change)="fileUploaded($event)">
+@if (mode === 'bar') {
+@if (hasSave) {
+<label class="relative inline-flex items-center gap-2 min-h-10 px-3.5 border-2 border-dashed border-orange rounded cursor-pointer text-base hover:bg-orange/10"
+    [title]="'FILE_READER.LOAD_ANOTHER_TITLE' | translate">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <path d="M3 7h6l2 2h10v10H3z"></path>
+    </svg>
+    {{ 'FILE_READER.LOAD_ANOTHER' | translate }}
+    <input class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file" (change)="fileUploaded($event)">
+</label>
+}
+} @else if (!hasSave) {
+<section class="w-full max-w-[1180px] mx-auto px-4 sm:px-6 pb-10">
+    <div class="corkboard items-center">
+        <div class="note w-full max-w-xl px-6 pt-9 pb-7 flex flex-col items-center gap-4 text-center">
+            <span class="pin"></span>
+            <img loading="lazy" src="assets/logo.png" class="pixelated w-64 max-w-full h-auto" alt="Stardew Valley">
 
-    <img src="assets/logo.png" class="m-auto pixelated" alt="Stardew Valley Logo">
-
-    <p class="text-center"><a href="%appdata%\StardewValley\Saves" target="_blank" rel="noopener noreferrer">%appdata%\StardewValley\Saves</a></p>
-    <div class="m-auto text-center p-1 border-4 border-brown bg-lightbrown rounded-lg shadow-lg">
-        <div class="bg-orange p-6 rounded">
-
-            <p class="w-10 inline-block">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 640 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.-->
-                    <path
+            <label class="relative w-full flex flex-col items-center gap-3 p-6 border-4 border-dashed border-ink bg-paper2 cursor-pointer hover:bg-parch">
+                <svg class="w-12 h-12" viewBox="0 0 640 512" aria-hidden="true">
+                    <path fill="#3B1A05"
                         d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z" />
                 </svg>
-            </p>
+                <span class="font-bold">{{ 'FILE_READER.DRAG_DROP' | translate }}</span>
+                <span>{{ 'FILE_READER.OR' | translate }} <strong class="underline">{{ 'FILE_READER.BROWSE' | translate }}</strong> {{ 'FILE_READER.FROM_DEVICE' | translate }}</span>
+                <input class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file" (change)="fileUploaded($event)">
+            </label>
 
-            <p>{{'FILE_READER.DRAG_DROP' | translate}}</p>
-            <p>{{'FILE_READER.OR' | translate}} <strong>{{'FILE_READER.BROWSE' | translate}}</strong> {{'FILE_READER.FROM_DEVICE' | translate}}</p>
+            <p class="m-0 text-base text-muted">
+                {{ 'FILE_READER.SAVES_PATH_HINT' | translate }} <code class="font-label text-sm">%appdata%\StardewValley\Saves</code>
+            </p>
         </div>
     </div>
-
-</main>
-} @else {
-<div class="relative flex items-center justify-center gap-2 py-1.5 px-4 bg-lightbrown border-b-4 border-brown text-xs sm:text-sm hover:bg-orange transition-colors">
-    <input class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" type="file" [title]="'FILE_READER.LOAD_ANOTHER_TITLE' | translate"
-        (change)="fileUploaded($event)">
-    <span>{{'FILE_READER.ANOTHER_SAVE_PREFIX' | translate}} <strong class="underline">{{'FILE_READER.CHOOSE_FILE' | translate}}</strong></span>
-</div>
+</section>
 }

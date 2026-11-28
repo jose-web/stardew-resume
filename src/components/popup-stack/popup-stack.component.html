@@ -3,33 +3,40 @@
     (click)="close(index)">
 
     @if (entry.type === 'location') {
-    <div class="relative bg-lightbrown border-brown border-4 rounded-lg shadow-md w-[min(90vw,900px)] max-h-[90vh] flex flex-col p-2"
-        (click)="$event.stopPropagation()">
-        <button class="absolute top-2 right-2 z-20 bg-brown text-orange rounded-full w-6 h-6 leading-none hover:opacity-80" (click)="close(index)">✕</button>
-
+    <div role="dialog" aria-modal="true"
+        class="corkboard relative w-[min(92vw,960px)] max-h-[90vh] !gap-0 !p-3 sm:!p-4" (click)="$event.stopPropagation()">
+        <button type="button" (click)="close(index)" [attr.aria-label]="'CHEST.CLOSE' | translate"
+            class="absolute top-3 right-3 z-20 w-10 h-10 bg-ink text-orange border-[3px] border-ink font-label hover:brightness-125">x</button>
         <div class="relative flex-1 overflow-auto">
             <app-farm-map [locationName]="entry.locationName" [popupMode]="true"></app-farm-map>
         </div>
     </div>
     } @else {
-    <div class="relative bg-lightbrown border-brown border-4 rounded-lg shadow-md w-[min(90vw,420px)] max-h-[80vh] flex flex-col"
-        (click)="$event.stopPropagation()">
-        <div class="flex items-center gap-2 p-2 bg-orange border-brown border-b-4 rounded-t-md">
-            <h2 class="flex-1 text-center uppercase font-bold">{{'CHEST.TITLE' | translate}}</h2>
-            <button class="bg-brown text-orange rounded-full w-6 h-6 leading-none hover:opacity-80" (click)="close(index)">✕</button>
+    <div role="dialog" aria-modal="true" aria-labelledby="chest-title"
+        class="panel relative w-[min(90vw,420px)] max-h-[80vh] flex flex-col !rounded-none" (click)="$event.stopPropagation()">
+        <div class="flex items-center gap-2.5 px-3 py-2.5 bg-orange border-b-4 border-bark">
+            <img loading="lazy" class="pixelated w-[18px] h-9" src="assets/item/Chest.png" alt="">
+            <h2 id="chest-title" class="flex-1 m-0 font-label text-base">
+                {{ 'CHEST.TITLE' | translate }} ({{ entry.chest.tileX }}, {{ entry.chest.tileY }})
+            </h2>
+            <button type="button" (click)="close(index)" [attr.aria-label]="'CHEST.CLOSE' | translate"
+                class="w-10 h-10 bg-ink text-orange border-[3px] border-ink font-label hover:brightness-125">x</button>
         </div>
 
-        <div class="flex flex-col gap-1 p-2 overflow-y-auto">
+        <ul class="m-0 p-2.5 list-none flex flex-col gap-1.5 overflow-y-auto">
             @for (item of entry.chest.items; track $index) {
-            <div class="flex items-center gap-2 bg-orange border-brown border-2 rounded-md p-1">
-                <img class="w-6 h-6 pixelated shrink-0" [src]="itemSpriteUrl(item)" [alt]="item.name" (error)="onImageError($event)">
-                <span class="flex-1 truncate">{{item.name}}</span>
-                <span class="text-sm font-bold">x{{item.quantity}}</span>
-            </div>
+            <li class="flex items-center gap-2.5 border-2 border-cork px-2 py-1.5">
+                <span class="relative w-8 h-8 shrink-0 bg-tan flex items-center justify-center font-label text-muted">
+                    <span aria-hidden="true">?</span>
+                    <img loading="lazy" class="absolute inset-0 w-8 h-8 pixelated" [src]="itemSpriteUrl(item)" alt="" (error)="onImageError($event)">
+                </span>
+                <span class="flex-1 truncate">{{ displayName(item.name) }}</span>
+                <strong class="font-label text-sm">×{{ item.quantity }}</strong>
+            </li>
             } @empty {
-            <p class="text-center italic p-4">{{'CHEST.EMPTY' | translate}}</p>
+            <li class="text-center italic p-4">{{ 'CHEST.EMPTY' | translate }}</li>
             }
-        </div>
+        </ul>
     </div>
     }
 </div>

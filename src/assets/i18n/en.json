@@ -3,13 +3,17 @@
     "GAME_INFO": "Home",
     "SOCIAL": "Social",
     "ITEMS": "Items",
-    "GINGER_ISLAND": "Ginger Island"
+    "GINGER_ISLAND": "Ginger Island",
+    "LABEL": "Sections"
   },
   "HEADER": {
     "FARM_LABEL": "Farm",
     "DATE": "Day {{day}} of {{season}}, year {{year}}",
     "LANG_ES": "ES",
-    "LANG_EN": "EN"
+    "LANG_EN": "EN",
+    "FARM_OF": "{{name}}'s farm",
+    "WALNUTS": "golden walnuts",
+    "LANGUAGE": "Language"
   },
   "SEASON": {
     "Spring": "Spring",
@@ -22,39 +26,87 @@
     "OR": "or",
     "BROWSE": "browse file",
     "FROM_DEVICE": "from device",
-    "ANOTHER_SAVE_PREFIX": "📁 Another save?",
+    "ANOTHER_SAVE_PREFIX": "Another save?",
     "CHOOSE_FILE": "Choose a save file",
-    "LOAD_ANOTHER_TITLE": "Load another save"
+    "LOAD_ANOTHER_TITLE": "Load another save",
+    "LOAD_ANOTHER": "Load another save",
+    "SAVES_PATH_HINT": "Your saves are in"
   },
   "GAME_INFO": {
-    "QUESTS_TITLE": "📜 Quests",
+    "QUESTS_TITLE": "Help wanted",
     "NO_QUESTS": "You have no active quests.",
-    "SOCIAL_TITLE": "👥 Social",
-    "VIEW_ALL": "View all",
-    "SEARCH_ITEMS": "🔎 Search items",
+    "SOCIAL_TITLE": "Town hearts",
+    "VIEW_ALL": "See all {{n}} villagers",
+    "SEARCH_ITEMS": "Search items",
     "NO_FRIENDS": "You haven't met anyone yet.",
-    "MAP_TITLE": "🗺️ Map",
-    "OPEN_FARM_MAP": "View farm map"
+    "MAP_TITLE": "Farm map",
+    "OPEN_FARM_MAP": "Open map",
+    "MAX_FRIENDS": "{{n}} max-heart friends",
+    "MAP_DESC": "Buildings, chests and crops exactly as they are in your save.",
+    "REWARD_MONEY": "{{n}}g"
   },
   "SOCIAL": {
-    "TITLE": "Social",
-    "POINTS": "Points"
+    "TITLE": "Town hearts",
+    "POINTS": "Points",
+    "VILLAGERS": "{{n}} villagers",
+    "MAXED": "{{n}} maxed",
+    "NO_FRIENDSHIP": "{{n}} with no friendship",
+    "SORT": "Sort",
+    "SORT_DESC": "Most hearts",
+    "SORT_AZ": "A-Z",
+    "SORT_ASC": "Fewest hearts",
+    "POINTS_N": "{{n}} points",
+    "HEARTS_LABEL": "{{n}} of 10 hearts",
+    "STATUS": {
+      "Friendly": "Friendly",
+      "Dating": "Dating",
+      "Engaged": "Engaged",
+      "Married": "Married",
+      "Divorced": "Divorced",
+      "Roommate": "Roommate"
+    },
+    "GIFTS": {
+      "OPEN": "See {{name}}'s gift tastes",
+      "SEE": "See gifts",
+      "TITLE": "{{name}}'s gift tastes",
+      "LOADING": "Loading gift tastes…",
+      "LOVES": "Loves",
+      "LIKES": "Likes",
+      "NEUTRALS": "Neutral",
+      "DISLIKES": "Dislikes",
+      "HATES": "Hates",
+      "NONE": "Nothing in particular.",
+      "UNIVERSAL": "Plus what's the same for the whole town ({{n}})",
+      "NO_DATA": "No gift data for this character."
+    }
   },
   "FARM_MAP": {
     "MAP_SUFFIX": "map",
     "VIEW_LARGE": "View larger",
-    "EXITS": "Exits / other maps"
+    "EXITS": "Exits / other maps",
+    "TITLE": "Map: {{name}}",
+    "ENTER": "Enter {{name}}",
+    "OPEN_CHEST": "Open chest ({{x}}, {{y}})",
+    "ZOOM_IN": "Zoom in",
+    "ZOOM_OUT": "Zoom out",
+    "ZOOM_RESET": "Reset zoom"
   },
   "CHEST": {
     "TITLE": "Chest",
-    "EMPTY": "This chest is empty"
+    "EMPTY": "This chest is empty",
+    "CLOSE": "Close"
   },
   "ITEM_SEARCH": {
     "TITLE": "Item search",
-    "PLACEHOLDER": "Search for an item... (e.g. wood)",
+    "PLACEHOLDER": "Search for an item… (e.g. wood)",
     "TOTAL_PRE": "You have",
     "TOTAL_POST": "in total.",
-    "NOT_FOUND": "That item wasn't found in your save."
+    "NOT_FOUND": "That item wasn't found in your save.",
+    "LABEL": "What are you looking for?",
+    "HINT": "You can type in English or Spanish, e.g. «wood» or «madera».",
+    "TOTAL": "You have <strong>{{total}}</strong> in total, spread across <strong>{{count}}</strong> places.",
+    "WHERE_TITLE": "Where you keep it",
+    "SHOW_MORE": "Show more ({{shown}} of {{total}})"
   },
   "CONTAINER": {
     "Inventario": "Inventory",
@@ -102,16 +154,18 @@
     "SHOW_FOUND": "Also show found ones",
     "COORDS_NOTE": "Coordinates (x, y) are tiles on that area's map. Shake bushes with the action button; dig buried spots with the hoe (look for marks on the ground).",
     "AREA_COMPLETE": "Area complete!",
-    "HOW_TO_GET": "How to get it"
+    "HOW_TO_GET": "How to get it",
+    "UNLOCKED": "Unlocked",
+    "LOCKED": "Locked"
   },
   "WALNUTS": {
     "AREA": {
-      "north": "🌋 Island North",
-      "west": "🌾 Island West (farm)",
-      "jungle": "🌴 Dock, jungle & Leo's hut",
-      "southeast": "🏴‍☠️ Southeast cove & Pirate Cove",
-      "volcano": "🔥 Volcano Dungeon",
-      "anywhere": "🎣 Whole island"
+      "north": "Island North",
+      "west": "Island West (farm)",
+      "jungle": "Dock, jungle & Leo's hut",
+      "southeast": "Southeast cove & Pirate Cove",
+      "volcano": "Volcano Dungeon",
+      "anywhere": "Whole island"
     },
     "HINT": {
       "BUSH": "Shake the bush at ({{x}}, {{y}}).",
@@ -165,5 +219,20 @@
       "SNAKE_SKULL": "Snake Skull: dig artifact spots at the Dig Site or in Island West, or fish in Island West.",
       "SNAKE_VERTEBRAE": "Snake Vertebrae (×2): dig artifact spots in Island West."
     }
+  },
+  "CONTRIBUTE": {
+    "KICKER": "The Junimos need a hand",
+    "TITLE": "Wanted: farmers who code",
+    "TEXT": "Stardew Resume is open source. Report bugs, suggest ideas, translate texts or send a pull request. No experience required, just the will to look after the farm.",
+    "REWARD": "Reward: the gratitude of the whole town.",
+    "STAR": "Star it",
+    "STARS_LABEL": "Star on GitHub, {{n}} stars",
+    "ISSUE": "Open an issue",
+    "PR": "Send a PR",
+    "FORK": "Fork it"
+  },
+  "FOOTER": {
+    "MADE_BY": "Made by jose-web with ♥",
+    "CODE": "Code on GitHub"
   }
 }

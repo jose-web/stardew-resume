@@ -21,6 +21,8 @@ export class GingerIslandComponent implements OnInit {
   public report: GoldenWalnutReport | null = null;
   public areas: AreaGroup[] = [];
   public showFound = false;
+  /** Zona desplegada en la guía (acordeón); null = todas cerradas. */
+  public openArea: WalnutArea | null = null;
 
   public readonly qiRoomRequirement = QI_WALNUT_ROOM_REQUIREMENT;
   public readonly costPerWalnut = JOJA_PARROT_COST_PER_WALNUT;
@@ -41,6 +43,11 @@ export class GingerIslandComponent implements OnInit {
         sources: inArea,
       };
     });
+    this.openArea = this.areas.find(group => group.found < group.total)?.area ?? null;
+  }
+
+  toggleArea(area: WalnutArea) {
+    this.openArea = this.openArea === area ? null : area;
   }
 
   get foundPercent(): number {

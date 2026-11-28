@@ -1,12 +1,14 @@
-<main class="min-h-svh flex flex-col">
+<div class="min-h-svh flex flex-col">
 
-    <app-file-reader></app-file-reader>
-
-    <header class="sticky top-0">
-        <app-header></app-header>
+    <header>
+        <app-header>
+            <app-file-reader mode="bar"></app-file-reader>
+        </app-header>
     </header>
 
-    <main>
+    <app-file-reader mode="dropzone"></app-file-reader>
+
+    <main class="w-full max-w-[1180px] mx-auto px-4 sm:px-6 pb-10 flex flex-col gap-9">
         <router-outlet />
     </main>
 
@@ -15,4 +17,4 @@
     </footer>
 
     <app-popup-stack></app-popup-stack>
-</main>
+</div>

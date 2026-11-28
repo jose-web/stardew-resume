@@ -17,6 +17,7 @@ import { ItemSearchComponent } from '../pages/item-search/item-search.component'
 import { PopupStackComponent } from '../components/popup-stack/popup-stack.component';
 import { PanZoomDirective } from '../directives/pan-zoom.directive';
 import { GingerIslandComponent } from '../pages/ginger-island/ginger-island.component';
+import { HeartsComponent } from '../components/hearts/hearts.component';
 
 const routes: Routes = [
   {
@@ -53,6 +54,7 @@ const routes: Routes = [
     GingerIslandComponent,
     PopupStackComponent,
     PanZoomDirective,
+    HeartsComponent,
   ]
 })
 export class AppRoutingModule { }

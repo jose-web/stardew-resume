@@ -2,6 +2,154 @@
 @tailwind components;
 @tailwind utilities;
 
-.pixelated{
+.pixelated {
     image-rendering: pixelated;
+}
+
+/* Gustos de regalo: fuera de @layer porque las clases se montan en tiempo de ejecución
+   ('taste-' + key) y Tailwind las purgaría. */
+.taste-loves { background: #d8304a; }
+.taste-likes { background: #2f7d3a; }
+.taste-neutrals { background: #ead6ad; }
+.taste-dislikes { background: #c98a4b; }
+.taste-hates { background: #3b1a05; }
+.taste-border-loves { border-color: #d8304a; }
+.taste-border-likes { border-color: #2f7d3a; }
+.taste-border-neutrals { border-color: #b8a07a; }
+.taste-border-dislikes { border-color: #c98a4b; }
+.taste-border-hates { border-color: #3b1a05; }
+
+@layer base {
+    body {
+        @apply font-pixel text-ink;
+        font-size: 18px;
+        line-height: 1.35;
+    }
+
+    a {
+        @apply text-rust;
+    }
+
+    a:hover {
+        color: #4a1a02;
+    }
+}
+
+@layer components {
+    /* Tablones de madera de fondo */
+    .bg-wood {
+        background-color: #7a3f17;
+        background-image: repeating-linear-gradient(180deg, rgba(0, 0, 0, .18) 0 4px, transparent 4px 52px);
+    }
+
+    /* Tablón de corcho con marco */
+    .corkboard {
+        background-color: #c98a4b;
+        background-image: radial-gradient(rgba(90, 40, 10, .25) 1.2px, transparent 1.6px);
+        background-size: 11px 11px;
+        border: 14px solid #5b2b0a;
+        border-radius: 6px;
+        box-shadow: inset 0 0 0 3px #3b1a05, 0 12px 0 rgba(0, 0, 0, .3);
+        @apply flex flex-col gap-6 px-4 pt-7 pb-9 sm:px-7;
+    }
+
+    .board-title {
+        @apply m-0 self-center bg-ink text-orange font-label text-center;
+        font-size: 22px;
+        padding: 8px 20px;
+    }
+
+    /* Nota de papel clavada */
+    .note {
+        @apply relative bg-paper;
+        box-shadow: 4px 6px 0 rgba(60, 25, 5, .35);
+    }
+
+    .pin {
+        @apply absolute rounded-full;
+        top: 8px;
+        left: 50%;
+        width: 14px;
+        height: 14px;
+        margin-left: -7px;
+        background: #c8312f;
+        box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .4);
+    }
+
+    .pin-green {
+        background: #2f7d3a;
+    }
+
+    .pin-blue {
+        background: #2f6fae;
+    }
+
+    .pin-yellow {
+        background: #c79a1c;
+    }
+
+    /* Panel de papel con marco de madera */
+    .panel {
+        @apply bg-paper rounded;
+        border: 6px solid #4a2006;
+        box-shadow: 0 10px 0 rgba(0, 0, 0, .3);
+    }
+
+    .panel-title {
+        @apply m-0 font-label;
+        font-size: 20px;
+    }
+
+    /* Botones de madera del menú */
+    .wood-btn {
+        @apply inline-flex items-center justify-center font-label no-underline rounded;
+        min-height: 48px;
+        padding: 0 22px;
+        font-size: 16px;
+        background: #b8692e;
+        color: #ffe9bf;
+        border: 4px solid #4a2006;
+        box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .18), 0 6px 0 rgba(0, 0, 0, .3);
+    }
+
+    .wood-btn:hover {
+        color: #ffe9bf;
+        filter: brightness(1.08);
+    }
+
+    .wood-btn.is-active {
+        @apply font-bold;
+        background: #ffc979;
+        color: #3b1a05;
+    }
+
+    .dark-btn {
+        @apply inline-flex items-center justify-center bg-ink text-orange font-label no-underline;
+        min-height: 44px;
+        padding: 0 16px;
+        font-size: 15px;
+    }
+
+    .dark-btn:hover {
+        @apply text-orange;
+        filter: brightness(1.2);
+    }
+
+    .chip {
+        @apply font-label border-2 border-ink cursor-pointer;
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .chain {
+        width: 8px;
+        height: 48px;
+        background: repeating-linear-gradient(180deg, #2a1203 0 7px, #6b3410 7px 11px);
+    }
+
+    .bar {
+        @apply bg-tan border-2 border-ink;
+        height: 10px;
+    }
 }

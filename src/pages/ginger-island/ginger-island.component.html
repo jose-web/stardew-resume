@@ -1,181 +1,180 @@
-<h2 class="m-2 border-brown border-4 bg-orange text-center uppercase rounded-lg shadow-md p-1 font-bold">🏝️ {{'GINGER_ISLAND.TITLE' | translate}}</h2>
+<section class="corkboard" aria-labelledby="island-title">
+    <h1 id="island-title" class="board-title">{{ 'GINGER_ISLAND.TITLE' | translate }}</h1>
 
-@if (!report) {
-<p class="text-center italic p-4">{{'GINGER_ISLAND.NO_SAVE' | translate}}</p>
-} @else {
+    @if (!report) {
+    <p class="note m-0 p-6 text-center italic">{{ 'GINGER_ISLAND.NO_SAVE' | translate }}</p>
+    } @else {
 
-@if (!report.visitedIsland) {
-<p class="m-2 p-2 bg-orange border-brown border-2 rounded-md text-center">{{'GINGER_ISLAND.NOT_VISITED' | translate}}</p>
-}
+    @if (!report.visitedIsland) {
+    <p class="note m-0 px-5 pt-7 pb-5 text-center"><span class="pin"></span>{{ 'GINGER_ISLAND.NOT_VISITED' | translate }}</p>
+    }
 
-<section class="grid grid-cols-1 md:grid-cols-2 gap-3 p-2">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-7 items-start">
 
-    <!-- Walnut summary -->
-    <section class="bg-lightbrown border-brown border-4 rounded-lg shadow-md overflow-hidden">
-        <h2 class="m-0 p-2 bg-orange border-brown border-b-4 text-center uppercase font-bold flex items-center justify-center gap-2">
-            <img class="h-5 pixelated" src="https://stardewvalleywiki.com/mediawiki/images/thumb/5/54/Golden_Walnut.png/32px-Golden_Walnut.png" alt="">
-            {{'GINGER_ISLAND.WALNUTS_TITLE' | translate}}
-        </h2>
-
-        <div class="flex flex-col gap-3 p-3">
-            <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-orange border-brown border-2 rounded-md p-2">
-                    <p class="text-2xl font-bold">{{report.found}}</p>
-                    <p class="text-xs uppercase">{{'GINGER_ISLAND.FOUND' | translate}}</p>
+        <!-- Nueces doradas -->
+        <article class="note -rotate-1 px-[22px] pt-[30px] pb-[22px] flex flex-col gap-4" aria-labelledby="walnuts-title">
+            <span class="pin"></span>
+            <h2 id="walnuts-title" class="m-0 flex items-center gap-2.5 font-label text-xl">
+                <svg width="24" height="24" viewBox="0 0 10 10" aria-hidden="true">
+                    <ellipse cx="5" cy="5.4" rx="3.6" ry="3.2" fill="#D9A441" stroke="#7A4A10" stroke-width=".6"></ellipse>
+                    <path d="M5 2.4v6" stroke="#7A4A10" stroke-width=".6"></path>
+                </svg>
+                {{ 'GINGER_ISLAND.WALNUTS_TITLE' | translate }}
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="border-[3px] border-ink px-1 py-2.5">
+                    <p class="m-0 text-[34px] font-bold">{{ report.found }}</p>
+                    <p class="m-0 font-label text-[11px]">{{ 'GINGER_ISLAND.FOUND' | translate }}</p>
                 </div>
-                <div class="bg-orange border-brown border-2 rounded-md p-2">
-                    <p class="text-2xl font-bold">{{report.remaining}}</p>
-                    <p class="text-xs uppercase">{{'GINGER_ISLAND.REMAINING' | translate}}</p>
+                <div class="border-[3px] border-ink px-1 py-2.5">
+                    <p class="m-0 text-[34px] font-bold">{{ report.remaining }}</p>
+                    <p class="m-0 font-label text-[11px]">{{ 'GINGER_ISLAND.REMAINING' | translate }}</p>
                 </div>
-                <div class="bg-orange border-brown border-2 rounded-md p-2">
-                    <p class="text-2xl font-bold">{{report.inHand}}</p>
-                    <p class="text-xs uppercase">{{'GINGER_ISLAND.IN_HAND' | translate}}</p>
-                </div>
-            </div>
-
-            <div>
-                <div class="flex justify-between text-sm mb-1">
-                    <span>{{'GINGER_ISLAND.PROGRESS' | translate}}</span>
-                    <span class="font-bold">{{report.found}} / {{report.total}}</span>
-                </div>
-                <div class="h-3 bg-brown/30 rounded-full overflow-hidden">
-                    <div class="h-full bg-brown" [style.width.%]="foundPercent"></div>
+                <div class="border-[3px] border-ink px-1 py-2.5">
+                    <p class="m-0 text-[34px] font-bold">{{ report.inHand }}</p>
+                    <p class="m-0 font-label text-[11px]">{{ 'GINGER_ISLAND.IN_HAND' | translate }}</p>
                 </div>
             </div>
-
-            <p class="text-sm">
+            <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-base">
+                    <span>{{ 'GINGER_ISLAND.PROGRESS' | translate }}</span>
+                    <strong>{{ report.found }} / {{ report.total }}</strong>
+                </div>
+                <div class="h-3.5 bg-tan border-[3px] border-ink">
+                    <div class="h-full bg-walnut" [style.width.%]="foundPercent"></div>
+                </div>
+            </div>
+            <p class="m-0 flex gap-2.5 items-start text-base pt-2.5 border-t-2 border-dotted border-cork">
                 @if (report.found >= qiRoomRequirement) {
-                ✅ {{'GINGER_ISLAND.QI_ROOM_OPEN' | translate}}
+                <svg class="shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F7D3A" stroke-width="3.2" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+                {{ 'GINGER_ISLAND.QI_ROOM_OPEN' | translate }}
                 } @else {
-                🔒 {{'GINGER_ISLAND.QI_ROOM_LOCKED' | translate: { n: qiRoomRequirement - report.found, req: qiRoomRequirement } }}
+                <svg class="shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B1A05" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                {{ 'GINGER_ISLAND.QI_ROOM_LOCKED' | translate: { n: qiRoomRequirement - report.found, req: qiRoomRequirement } }}
                 }
             </p>
-
             @if (trackerMismatch !== 0) {
-            <p class="text-xs italic">{{'GINGER_ISLAND.MISMATCH' | translate: { n: trackerMismatch } }}</p>
+            <p class="m-0 text-sm italic text-muted">{{ 'GINGER_ISLAND.MISMATCH' | translate: { n: trackerMismatch } }}</p>
             }
-        </div>
-    </section>
+        </article>
 
-    <!-- Golden Joja Parrot -->
-    <section class="bg-lightbrown border-brown border-4 rounded-lg shadow-md overflow-hidden">
-        <h2 class="m-0 p-2 bg-orange border-brown border-b-4 text-center uppercase font-bold">🦜 {{'GINGER_ISLAND.JOJA_PARROT_TITLE' | translate}}</h2>
-
-        <div class="flex flex-col gap-3 p-3">
-            <p class="text-sm">{{'GINGER_ISLAND.JOJA_PARROT_DESC' | translate: { cost: (costPerWalnut | number:'1.0-0') } }}</p>
+        <!-- Loro dorado de Joja -->
+        <article class="note rotate-1 px-[22px] pt-[30px] pb-[22px] flex flex-col gap-3.5" aria-labelledby="parrot-title">
+            <span class="pin pin-blue"></span>
+            <h2 id="parrot-title" class="m-0 font-label text-xl">{{ 'GINGER_ISLAND.JOJA_PARROT_TITLE' | translate }}</h2>
+            <p class="m-0 text-base">{{ 'GINGER_ISLAND.JOJA_PARROT_DESC' | translate: { cost: (costPerWalnut | number:'1.0-0') } }}</p>
 
             @if (report.jojaParrotUsed) {
-            <p class="bg-orange border-brown border-2 rounded-md p-2 text-center font-bold">✅ {{'GINGER_ISLAND.JOJA_PARROT_USED' | translate}}</p>
+            <p class="m-0 border-[3px] border-leaf bg-leaflight p-3 font-bold">{{ 'GINGER_ISLAND.JOJA_PARROT_USED' | translate }}</p>
             } @else if (report.remaining === 0) {
-            <p class="bg-orange border-brown border-2 rounded-md p-2 text-center font-bold">🎉 {{'GINGER_ISLAND.ALL_FOUND' | translate}}</p>
+            <p class="m-0 border-[3px] border-leaf bg-leaflight p-3 font-bold">{{ 'GINGER_ISLAND.ALL_FOUND' | translate }}</p>
             } @else {
-            <div class="bg-orange border-brown border-2 rounded-md p-2 flex flex-col gap-1">
-                <p class="flex justify-between">
-                    <span>{{'GINGER_ISLAND.JOJA_PARROT_CALC' | translate: { n: report.remaining, cost: (costPerWalnut | number:'1.0-0') } }}</span>
+            <div class="border-[3px] border-ink bg-paper2 px-3.5 py-3 flex flex-col gap-1.5">
+                <span class="text-base">{{ 'GINGER_ISLAND.JOJA_PARROT_CALC' | translate: { n: report.remaining, cost: (costPerWalnut | number:'1.0-0') } }}</span>
+                <p class="m-0 flex justify-between items-center text-[26px] font-bold">
+                    <span>{{ 'GINGER_ISLAND.TOTAL' | translate }}</span>
+                    <span>{{ report.jojaParrotCost | number:'1.0-0' }} g</span>
                 </p>
-                <p class="flex items-center justify-between text-xl font-bold">
-                    <span>{{'GINGER_ISLAND.TOTAL' | translate}}</span>
-                    <span class="flex items-center gap-1">
-                        <img class="h-4 pixelated" src="https://stardewvalleywiki.com/mediawiki/images/thumb/1/10/Gold.png/18px-Gold.png" alt="">
-                        {{report.jojaParrotCost | number:'1.0-0'}} g
-                    </span>
-                </p>
-                <p class="flex justify-between text-sm">
-                    <span>{{'GINGER_ISLAND.YOUR_MONEY' | translate}}</span>
-                    <span>{{report.money | number:'1.0-0'}} g</span>
+                <p class="m-0 flex justify-between text-base">
+                    <span>{{ 'GINGER_ISLAND.YOUR_MONEY' | translate }}</span>
+                    <span>{{ report.money | number:'1.0-0' }} g</span>
                 </p>
             </div>
-
             @if (canAffordParrot) {
-            <p class="text-sm font-bold">✅ {{'GINGER_ISLAND.CAN_AFFORD' | translate}}</p>
+            <p class="m-0 self-start bg-leaf text-white px-2.5 py-1 text-base">{{ 'GINGER_ISLAND.CAN_AFFORD' | translate }}</p>
             } @else {
-            <p class="text-sm font-bold">❌ {{'GINGER_ISLAND.CANNOT_AFFORD' | translate: { missing: (report.jojaParrotCost - report.money | number:'1.0-0') } }}</p>
+            <p class="m-0 self-start bg-ink text-orange px-2.5 py-1 text-base">
+                {{ 'GINGER_ISLAND.CANNOT_AFFORD' | translate: { missing: (report.jojaParrotCost - report.money | number:'1.0-0') } }}
+            </p>
             }
             }
+            <p class="m-0 text-sm text-muted">{{ 'GINGER_ISLAND.JOJA_PARROT_WHERE' | translate }}</p>
+        </article>
+    </div>
 
-            <p class="text-xs italic">📍 {{'GINGER_ISLAND.JOJA_PARROT_WHERE' | translate}}</p>
+    <!-- Mejoras de los loros -->
+    <section class="panel p-[22px] flex flex-col gap-4" aria-labelledby="upgrades-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="upgrades-title" class="panel-title">{{ 'GINGER_ISLAND.UPGRADES_TITLE' | translate }}</h2>
+            <span class="text-base">{{ 'GINGER_ISLAND.UPGRADES_SUMMARY' | translate: { done: upgradesUnlocked, total: report.upgrades.length, left: upgradesCostLeft } }}</span>
+        </div>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2.5">
+            @for (upgrade of report.upgrades; track upgrade.id) {
+            <div class="flex items-center gap-2.5 px-3 py-2.5 border-[3px]"
+                [ngClass]="upgrade.unlocked ? 'border-leaf bg-leaflight' : 'border-cork bg-paper2'">
+                @if (upgrade.unlocked) {
+                <svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F7D3A" stroke-width="3.2" role="img" [attr.aria-label]="'GINGER_ISLAND.UNLOCKED' | translate"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+                } @else {
+                <svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B4424" stroke-width="2.6" role="img" [attr.aria-label]="'GINGER_ISLAND.LOCKED' | translate"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                }
+                <span class="flex-1 min-w-0 text-base">{{ 'GINGER_ISLAND.UPGRADE.' + upgrade.id | translate }}</span>
+                <span class="inline-flex items-center gap-1 shrink-0 font-bold">
+                    {{ upgrade.cost }}
+                    <svg width="14" height="14" viewBox="0 0 10 10" aria-hidden="true"><ellipse cx="5" cy="5.4" rx="3.6" ry="3.2" fill="#D9A441" stroke="#7A4A10" stroke-width=".6"></ellipse></svg>
+                </span>
+            </div>
+            }
         </div>
     </section>
-</section>
 
-<!-- Parrot upgrades -->
-<section class="bg-lightbrown border-brown border-4 rounded-lg shadow-md overflow-hidden m-2">
-    <div class="flex flex-wrap items-center justify-between gap-2 p-2 bg-orange border-brown border-b-4">
-        <h2 class="m-0 uppercase font-bold">🪶 {{'GINGER_ISLAND.UPGRADES_TITLE' | translate}}</h2>
-        <span class="text-sm">{{'GINGER_ISLAND.UPGRADES_SUMMARY' | translate: { done: upgradesUnlocked, total: report.upgrades.length, left: upgradesCostLeft } }}</span>
-    </div>
+    <!-- Guía de nueces -->
+    <section class="panel p-[22px] flex flex-col gap-3.5" aria-labelledby="guide-title">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <h2 id="guide-title" class="panel-title">{{ 'GINGER_ISLAND.GUIDE_TITLE' | translate }}</h2>
+            <label class="inline-flex items-center gap-2 min-h-11 text-base cursor-pointer">
+                <input type="checkbox" class="w-5 h-5 accent-ink" [checked]="showFound" (change)="showFound = !showFound">
+                {{ 'GINGER_ISLAND.SHOW_FOUND' | translate }}
+            </label>
+        </div>
+        <p class="m-0 text-sm text-muted">{{ 'GINGER_ISLAND.COORDS_NOTE' | translate }}</p>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 p-2">
-        @for (upgrade of report.upgrades; track upgrade.id) {
-        <article class="flex items-center gap-2 border-brown border-2 rounded-md p-2"
-            [class]="upgrade.unlocked ? 'bg-orange' : 'bg-orange/50'">
-            <span class="shrink-0">{{upgrade.unlocked ? '✅' : '🔒'}}</span>
-            <p class="flex-1 min-w-0">{{'GINGER_ISLAND.UPGRADE.' + upgrade.id | translate}}</p>
-            <span class="flex items-center gap-1 shrink-0 font-bold">
-                {{upgrade.cost}}
-                <img class="h-4 pixelated" src="https://stardewvalleywiki.com/mediawiki/images/thumb/5/54/Golden_Walnut.png/32px-Golden_Walnut.png" alt="">
-            </span>
-        </article>
-        }
-    </div>
-</section>
-
-<!-- Missing walnuts guide -->
-<section class="bg-lightbrown border-brown border-4 rounded-lg shadow-md overflow-hidden m-2">
-    <div class="flex flex-wrap items-center justify-between gap-2 p-2 bg-orange border-brown border-b-4">
-        <h2 class="m-0 uppercase font-bold">🧭 {{'GINGER_ISLAND.GUIDE_TITLE' | translate}}</h2>
-        <label class="flex items-center gap-2 text-sm cursor-pointer">
-            <input type="checkbox" class="accent-brown" [checked]="showFound" (change)="showFound = !showFound">
-            {{'GINGER_ISLAND.SHOW_FOUND' | translate}}
-        </label>
-    </div>
-
-    <p class="px-3 pt-2 text-xs italic">{{'GINGER_ISLAND.COORDS_NOTE' | translate}}</p>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 p-2">
         @for (group of areas; track group.area) {
-        <section class="bg-orange/40 border-brown border-2 rounded-md overflow-hidden">
-            <div class="flex items-center justify-between p-2 bg-orange border-brown border-b-2">
-                <h3 class="font-bold">{{'WALNUTS.AREA.' + group.area | translate}}</h3>
-                <span class="text-sm font-bold">{{group.found}} / {{group.total}}</span>
-            </div>
-            <div class="h-1.5 bg-brown/30">
-                <div class="h-full bg-brown" [style.width.%]="group.found / group.total * 100"></div>
-            </div>
+        <div class="border-[3px] border-ink bg-paper2">
+            <button type="button" (click)="toggleArea(group.area)" [attr.aria-expanded]="openArea === group.area"
+                [attr.aria-controls]="'area-' + group.area"
+                class="w-full min-h-14 flex flex-wrap items-center gap-x-3.5 gap-y-1 px-3.5 py-2 bg-parch text-ink text-lg text-left cursor-pointer hover:brightness-105">
+                <span class="flex-1 min-w-[12rem] font-bold">{{ 'WALNUTS.AREA.' + group.area | translate }}</span>
+                <span class="w-[140px] h-2.5 bg-tan border-2 border-ink">
+                    <span class="block h-full bg-walnut" [style.width.%]="group.found / group.total * 100"></span>
+                </span>
+                <strong class="w-[64px] text-right">{{ group.found }} / {{ group.total }}</strong>
+                <span aria-hidden="true" class="font-label w-4">{{ openArea === group.area ? '−' : '+' }}</span>
+            </button>
 
-            <ul class="flex flex-col divide-y divide-brown/30">
+            @if (openArea === group.area) {
+            <ul [id]="'area-' + group.area" class="m-0 p-0 list-none">
                 @for (source of visibleSources(group); track source.id) {
-                <li class="flex items-start gap-2 p-2 text-sm" [class.opacity-60]="source.missing === 0">
-                    <span class="shrink-0">{{source.missing === 0 ? '✅' : '🥜'}}</span>
+                <li class="flex gap-3 items-start px-3.5 py-2.5 border-t-2 border-dotted border-cork text-base"
+                    [class.opacity-60]="source.missing === 0">
+                    @if (source.missing === 0) {
+                    <svg class="shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F7D3A" stroke-width="3.2" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+                    } @else {
+                    <svg class="shrink-0 mt-[3px]" width="14" height="14" viewBox="0 0 10 10" aria-hidden="true"><ellipse cx="5" cy="5.4" rx="3.6" ry="3.2" fill="#D9A441" stroke="#7A4A10" stroke-width=".6"></ellipse></svg>
+                    }
                     <div class="flex-1 min-w-0">
-                        <p>{{'WALNUTS.HINT.' + source.hint | translate: { x: source.x, y: source.y } }}</p>
+                        <p class="m-0">{{ 'WALNUTS.HINT.' + source.hint | translate: { x: source.x, y: source.y } }}</p>
                         @if (source.details && source.missing > 0) {
-                        <details class="mt-1 bg-orange border-brown border rounded-md">
-                            <summary class="cursor-pointer select-none px-2 py-1 text-xs font-bold uppercase">
-                                {{'GINGER_ISLAND.HOW_TO_GET' | translate}}
-                            </summary>
+                        <details class="mt-1.5 border-2 border-cork bg-paper">
+                            <summary class="cursor-pointer select-none px-2 py-1 font-label text-xs">{{ 'GINGER_ISLAND.HOW_TO_GET' | translate }}</summary>
                             <ul class="flex flex-col gap-1 px-2 pb-2 list-disc list-inside">
                                 @for (detail of source.details; track detail) {
-                                <li>{{'WALNUTS.DETAIL.' + detail | translate}}</li>
+                                <li>{{ 'WALNUTS.DETAIL.' + detail | translate }}</li>
                                 }
                             </ul>
                         </details>
                         }
                     </div>
-                    <span class="shrink-0 font-bold whitespace-nowrap">
-                        @if (source.count > 1) {
-                        {{source.found}}/{{source.count}}
-                        } @else {
-                        ×1
-                        }
-                    </span>
+                    <strong class="shrink-0 whitespace-nowrap">
+                        @if (source.count > 1) { {{ source.found }}/{{ source.count }} } @else { ×1 }
+                    </strong>
                 </li>
                 } @empty {
-                <li class="p-2 text-sm text-center italic">🎉 {{'GINGER_ISLAND.AREA_COMPLETE' | translate}}</li>
+                <li class="px-3.5 py-2.5 border-t-2 border-dotted border-cork text-base text-center italic">{{ 'GINGER_ISLAND.AREA_COMPLETE' | translate }}</li>
                 }
             </ul>
-        </section>
+            }
+        </div>
         }
-    </div>
+    </section>
+    }
 </section>
-}

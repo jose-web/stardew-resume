@@ -28,6 +28,8 @@ export class HeaderComponent {
 
   public season = ['Spring', 'Summer', 'Fall', 'Winter']
 
+  public readonly langs = ['es', 'en']
+
   public navLinks = [
     { path: '/game-info', label: 'NAV.GAME_INFO' },
     { path: '/social', label: 'NAV.SOCIAL' },
@@ -44,6 +46,7 @@ export class HeaderComponent {
     this.translate.addLangs(['es', 'en']);
     this.translate.setFallbackLang('es');
     this.translate.use(lang);
+    document.documentElement.lang = lang;
   }
 
   ngOnInit() {
@@ -60,8 +63,17 @@ export class HeaderComponent {
     this.goldenWalnuts = Number(info.goldenWalnuts)
   }
 
+  get currentLang(): string {
+    return this.translate.getCurrentLang();
+  }
+
+  formatNumber(value: number): string {
+    return value.toLocaleString(this.currentLang === 'en' ? 'en-US' : 'es-ES');
+  }
+
   setLang(lang: string) {
     this.translate.use(lang);
     localStorage.setItem(LANG_STORAGE_KEY, lang);
+    document.documentElement.lang = lang;
   }
 }

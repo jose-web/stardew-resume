@@ -3,13 +3,17 @@
     "GAME_INFO": "Inicio",
     "SOCIAL": "Social",
     "ITEMS": "Objetos",
-    "GINGER_ISLAND": "Isla Jengibre"
+    "GINGER_ISLAND": "Isla Jengibre",
+    "LABEL": "Secciones"
   },
   "HEADER": {
     "FARM_LABEL": "Granja",
     "DATE": "{{day}} de {{season}} del año {{year}}",
     "LANG_ES": "ES",
-    "LANG_EN": "EN"
+    "LANG_EN": "EN",
+    "FARM_OF": "Granja de {{name}}",
+    "WALNUTS": "nueces doradas",
+    "LANGUAGE": "Idioma"
   },
   "SEASON": {
     "Spring": "Primavera",
@@ -22,39 +26,87 @@
     "OR": "o",
     "BROWSE": "busca el archivo",
     "FROM_DEVICE": "en tu dispositivo",
-    "ANOTHER_SAVE_PREFIX": "📁 ¿Otra partida?",
+    "ANOTHER_SAVE_PREFIX": "¿Otra partida?",
     "CHOOSE_FILE": "Elige un archivo de guardado",
-    "LOAD_ANOTHER_TITLE": "Cargar otra partida"
+    "LOAD_ANOTHER_TITLE": "Cargar otra partida",
+    "LOAD_ANOTHER": "Cargar otra partida",
+    "SAVES_PATH_HINT": "Tus partidas están en"
   },
   "GAME_INFO": {
-    "QUESTS_TITLE": "📜 Misiones",
+    "QUESTS_TITLE": "Se busca ayuda",
     "NO_QUESTS": "No tienes misiones activas.",
-    "SOCIAL_TITLE": "👥 Social",
-    "VIEW_ALL": "Ver todos",
-    "SEARCH_ITEMS": "🔎 Buscar objetos",
+    "SOCIAL_TITLE": "Corazones del pueblo",
+    "VIEW_ALL": "Ver los {{n}} vecinos",
+    "SEARCH_ITEMS": "Buscar objetos",
     "NO_FRIENDS": "Todavía no has conocido a nadie.",
-    "MAP_TITLE": "🗺️ Mapa",
-    "OPEN_FARM_MAP": "Ver mapa de la granja"
+    "MAP_TITLE": "Mapa de la granja",
+    "OPEN_FARM_MAP": "Abrir mapa",
+    "MAX_FRIENDS": "{{n}} amigos al máximo",
+    "MAP_DESC": "Edificios, cofres y cultivos tal y como están en tu partida.",
+    "REWARD_MONEY": "{{n}} g"
   },
   "SOCIAL": {
-    "TITLE": "Social",
-    "POINTS": "Puntos"
+    "TITLE": "Corazones del pueblo",
+    "POINTS": "Puntos",
+    "VILLAGERS": "{{n}} vecinos",
+    "MAXED": "{{n}} al máximo",
+    "NO_FRIENDSHIP": "{{n}} sin amistad",
+    "SORT": "Ordenar",
+    "SORT_DESC": "Más corazones",
+    "SORT_AZ": "A-Z",
+    "SORT_ASC": "Menos corazones",
+    "POINTS_N": "{{n}} puntos",
+    "HEARTS_LABEL": "{{n}} de 10 corazones",
+    "STATUS": {
+      "Friendly": "Amistoso",
+      "Dating": "Saliendo",
+      "Engaged": "Prometido",
+      "Married": "Casado",
+      "Divorced": "Divorciado",
+      "Roommate": "Compañero de piso"
+    },
+    "GIFTS": {
+      "OPEN": "Ver los gustos de {{name}}",
+      "SEE": "Ver gustos",
+      "TITLE": "Gustos de {{name}}",
+      "LOADING": "Cargando gustos…",
+      "LOVES": "Le encanta",
+      "LIKES": "Le gusta",
+      "NEUTRALS": "Le da igual",
+      "DISLIKES": "No le gusta",
+      "HATES": "Lo odia",
+      "NONE": "Nada en especial.",
+      "UNIVERSAL": "Y lo que es igual para todo el pueblo ({{n}})",
+      "NO_DATA": "No hay datos de gustos para este personaje."
+    }
   },
   "FARM_MAP": {
     "MAP_SUFFIX": "mapa",
     "VIEW_LARGE": "Ver en grande",
-    "EXITS": "Salidas / otros mapas"
+    "EXITS": "Salidas / otros mapas",
+    "TITLE": "Mapa: {{name}}",
+    "ENTER": "Entrar en {{name}}",
+    "OPEN_CHEST": "Abrir cofre ({{x}}, {{y}})",
+    "ZOOM_IN": "Acercar",
+    "ZOOM_OUT": "Alejar",
+    "ZOOM_RESET": "Restablecer zoom"
   },
   "CHEST": {
     "TITLE": "Cofre",
-    "EMPTY": "El cofre está vacío"
+    "EMPTY": "El cofre está vacío",
+    "CLOSE": "Cerrar"
   },
   "ITEM_SEARCH": {
     "TITLE": "Buscador de objetos",
-    "PLACEHOLDER": "Buscar un objeto... (p. ej. madera)",
+    "PLACEHOLDER": "Buscar un objeto… (p. ej. madera)",
     "TOTAL_PRE": "Tienes",
     "TOTAL_POST": "en total.",
-    "NOT_FOUND": "No se ha encontrado ese objeto en tu partida."
+    "NOT_FOUND": "No se ha encontrado ese objeto en tu partida.",
+    "LABEL": "¿Qué estás buscando?",
+    "HINT": "Puedes escribir en español o en inglés, por ejemplo «madera» o «wood».",
+    "TOTAL": "Tienes <strong>{{total}}</strong> en total, repartidos en <strong>{{count}}</strong> sitios.",
+    "WHERE_TITLE": "Dónde lo guardas",
+    "SHOW_MORE": "Mostrar más ({{shown}} de {{total}})"
   },
   "CONTAINER": {
     "Inventario": "Inventario",
@@ -102,16 +154,18 @@
     "SHOW_FOUND": "Mostrar también las encontradas",
     "COORDS_NOTE": "Las coordenadas (x, y) son casillas del mapa de esa zona. Los arbustos se sacuden con el botón de acción y los sitios enterrados se cavan con la azada (busca las marcas en el suelo).",
     "AREA_COMPLETE": "¡Zona completa!",
-    "HOW_TO_GET": "Cómo conseguirlo"
+    "HOW_TO_GET": "Cómo conseguirlo",
+    "UNLOCKED": "Desbloqueada",
+    "LOCKED": "Bloqueada"
   },
   "WALNUTS": {
     "AREA": {
-      "north": "🌋 Norte de la isla",
-      "west": "🌾 Oeste de la isla (granja)",
-      "jungle": "🌴 Muelle, jungla y cabaña de Leo",
-      "southeast": "🏴‍☠️ Cala sureste y cueva pirata",
-      "volcano": "🔥 Mazmorra del volcán",
-      "anywhere": "🎣 Toda la isla"
+      "north": "Norte de la isla",
+      "west": "Oeste de la isla (granja)",
+      "jungle": "Muelle, jungla y cabaña de Leo",
+      "southeast": "Cala sureste y cueva pirata",
+      "volcano": "Mazmorra del volcán",
+      "anywhere": "Toda la isla"
     },
     "HINT": {
       "BUSH": "Sacude el arbusto en ({{x}}, {{y}}).",
@@ -165,5 +219,20 @@
       "SNAKE_SKULL": "Cráneo de serpiente: cavando puntos de artefactos en el yacimiento o en el oeste de la isla, o pescando en el oeste de la isla.",
       "SNAKE_VERTEBRAE": "Vértebra de serpiente (×2): cavando puntos de artefactos en el oeste de la isla."
     }
+  },
+  "CONTRIBUTE": {
+    "KICKER": "Los Junimos buscan manos",
+    "TITLE": "Se buscan granjeros que programen",
+    "TEXT": "Stardew Resume es un proyecto abierto. Reporta bugs, propón ideas, traduce textos o manda un pull request. Sin experiencia mínima, solo ganas de cuidar la granja.",
+    "REWARD": "Recompensa: la gratitud de todo el pueblo.",
+    "STAR": "Dar estrella",
+    "STARS_LABEL": "Dar estrella en GitHub, {{n}} estrellas",
+    "ISSUE": "Abrir issue",
+    "PR": "Mandar PR",
+    "FORK": "Hacer fork"
+  },
+  "FOOTER": {
+    "MADE_BY": "Hecho por jose-web con ♥",
+    "CODE": "Código en GitHub"
   }
 }
