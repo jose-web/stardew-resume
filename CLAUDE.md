@@ -211,3 +211,5 @@ The site is an installable PWA that works offline.
 2. Publishes `dist/` to the `gh-pages` branch.
 
 `DEFAULT_SAVE_URL` in `save-game.ts` points at that deployed copy.
+
+**Keep `public/.nojekyll`.** Without it GitHub Pages runs Jekyll, which drops every folder starting with `_`, so all of `_astro/` (CSS and JS) returns 404.
