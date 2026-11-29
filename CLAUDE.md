@@ -21,6 +21,7 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
 - New UI follows the same split: static frame in Astro, data in an island.
 
 **Styling.**
+- Everything is pixel art: `html { image-rendering: pixelated }` in `global.css` (inherited by every image and background-image sprite). Don't override it with smooth scaling.
 - Tailwind **3**, wired through PostCSS (`postcss.config.cjs`, `tailwind.config.cjs`). Don't add `@astrojs/tailwind`: it doesn't support Astro 7.
 - Theme colors (`ink`, `paper`, `cork`, `sign`, `qi-*`, `cave-*`, ...) live in `tailwind.config.cjs`.
 - House components (`corkboard`, `note`, `pin`, `panel`, `menu-board` + `menu-link` (the nav sign), `dark-btn`, `chip`, `bar`) live in `src/styles/global.css`. Reuse them instead of inventing new chrome.
@@ -47,7 +48,7 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
   - `farmer-data.ts` is **generated**: don't edit it by hand. Run `node scripts/make-farmer-data.mjs <unpacked stardew-valley-data package>`. It writes the recipes, fish, power books and museum lists, and copies the book and pet sprites to `public/assets/{book,pet}/`.
   - `paths.ts`: `asset()` and `pageUrl()`.
   - `popups.svelte.ts`: the popup stack state.
-  - `pan-zoom.ts`: a Svelte action.
+  - `pan-zoom.ts`: the map viewer action (see "Popup map system").
 - `src/types/SaveGame.ts`: generated typings of the save JSON.
 - `public/assets/*`: static files served as-is.
   - `locations/`: every map's background as lossless WebP, 16 px per tile. Outdoor maps (the 8 farm types, Town, Beach...) come once per season: `Town_fall.webp`. They are drawn from the game's own maps by `node scripts/make-map-images.mjs <Stardew Valley folder>`, which reads the `.tbin` maps and tilesheets in `Content/` with `@xnb-js` and encodes with `sharp`. That script needs a local install of the game, so the images are committed, not built in CI.
@@ -188,7 +189,18 @@ Transitions use native **cross-document View Transitions**. There is no client r
 - `FarmMap.svelte` is used both for the full-page `/[lang]/map/` route and inside popups (`popupMode`).
 - Clicking an enterable building or a chest calls `openLocation()` / `openChest()`, which pushes another popup. That's how "farm → Greenhouse → its chest" nests.
 
-**Zoom.** Zoom and pan (the `use:panZoom` action) are **only active in popup mode**. The full-page map intentionally has no zoom controls.
+**Map viewer (`use:panZoom`, `src/lib/pan-zoom.ts`).** The full page and the popups share it.
+- Drag with mouse, finger or pen, with inertia (skipped under `prefers-reduced-motion`). Pinch with two fingers. Double-click zooms in; Shift + double-click zooms out. With the viewport focused, the arrows pan, `+`/`−` zoom and `0` refits.
+- The wheel zooms toward the cursor. On the full page it needs Ctrl/⌘ (`wheelNeedsModifier`), so plain scrolling still scrolls the page; a hint (`FARM_MAP.WHEEL_HINT`) explains it.
+- **No `will-change: transform` on the canvas.** With it, Chromium rasterizes the map once and stretches that texture with smoothing when zooming, so the pixel art blurs. Without it, the map is repainted crisply at each scale.
+- The map can never leave the viewport. When it fits on an axis it is centred; when it doesn't, its edges never pass the viewport's.
+- A drag past 5 px swallows the click that follows, so dragging never opens a chest or a building by accident.
+- `onChange` reports the view. `FarmMap` uses it for the zoom %, and for a minimap (the background with the visible rectangle; click or drag to jump) that shows only when zoomed in.
+- A plaque shows the tile under the cursor and the translated name of what is there: the `data-label` attribute, built from `VisualEntity.label`, which is the English name.
+- The full-screen button calls `requestFullscreen` on the map frame.
+- Coming from the item search (`tileX`/`tileY`), the view centres on the chest at 4× once the background is measured (`controls.focus`).
+- The location menu is a `<details>`: closed in popups so the map is visible, open on the page.
+- **Exits.** `src/lib/map-warps.ts` is **generated** by `node scripts/make-map-warps.mjs <Stardew Valley folder>`. It reads each rendered map's `Warp` property (the edges, clamped onto the map) and the door tiles: `Action` on `Buildings`, `TouchAction` on `Back`. It handles `Warp`, `LockedDoorWarp`, `MagicWarp`, and the fixed doors such as `WarpCommunityCenter` and `EnterSewer`. Adjacent tiles with the same target are merged into one rectangle. Exits the game handles in code rather than in the map go in `EXTRA_WARPS` in the script: the Forest sewer pipe (93-95 × 97-99) and the Sewer ladder up to Town (16 × 8-10). `MOVED_WARPS` replaces a generated exit with a more intuitive spot. The Bus Stop → Backwoods exit, which the map places among the trees at column 11, sits at the start of the road on the left edge (0-1 × 6-9). `locationExits(name)` in `save-game.ts` keeps the exits whose target exists in the save. `FarmMap` draws them as invisible buttons (`.map-exit`, z 9000) that glow on hover or focus; clicking one switches the map, and on the page `history.replaceState` keeps `?location=` in sync. Stair warps (`TouchAction`) sit on the last, almost black step, so they are extended two tiles up to cover the drawn stairs. The tBIN reader shared by the map scripts is `scripts/lib/tbin.mjs`. It also holds `COMPOSITE_MAPS`, the maps the game builds with `ApplyMapOverride`: `FarmHouse3` (the house at upgrade level 3) is `FarmHouse2` plus the `FarmHouse_Cellar` patch, which adds the cellar stairs at 19-20 × 33-35. Both the background and the warps use the composite, and `mapForLocation` returns `FarmHouse3` for level 3.
 
 ## i18n
 

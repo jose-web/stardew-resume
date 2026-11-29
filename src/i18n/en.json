@@ -222,7 +222,15 @@
       "Caldera": "Volcano caldera",
       "QiNutRoom": "Qi's Walnut Room",
       "LeoTreeHouse": "Leo's treehouse"
-    }
+    },
+    "VIEWPORT_ROLE": "map",
+    "VIEWPORT": "Map of {{name}}",
+    "FULLSCREEN": "Full screen",
+    "FULLSCREEN_EXIT": "Exit full screen",
+    "MINIMAP": "Minimap: click or drag to go there",
+    "WHEEL_HINT": "Use Ctrl + scroll (⌘ on Mac) to zoom",
+    "HELP": "Drag to move · double-click to zoom in (Shift to zoom out) · Ctrl + scroll or pinch to zoom · with the map selected: arrows, + / − and 0",
+    "EXIT_TO": "Go to {{name}}"
   },
   "CHEST": {
     "TITLE": "Chest",

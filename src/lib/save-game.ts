@@ -4,6 +4,7 @@ import {
 } from './golden-walnut-data';
 import { FURNITURE_FRONT, FURNITURE_SHEET, FURNITURE_SHEET_SIZE } from './furniture-sheets';
 import { itemSpriteFile } from './item-names';
+import { MAP_WARPS } from './map-warps';
 import { asset } from './paths';
 
 export interface VisualEntity {
@@ -12,6 +13,8 @@ export interface VisualEntity {
   tileY: number;
   width: number;
   entryLocation?: string;
+  /** Nombre interno (inglés) de lo que es, para enseñarlo al pasar el cursor. */
+  label?: string;
   /** Dibujado en espejo (los árboles guardan `flipped`). */
   flip?: boolean;
   /** Recorte de 16×32 de una hoja (los cultivos), en vez de un PNG suelto. */
@@ -518,6 +521,7 @@ export function getLocationVisual(name: string): LocationVisual {
       tileY: Number(building.tileY) + Number(building.tilesHigh) - 1,
       width: Number(building.tilesWide),
       entryLocation: building.indoors?.uniqueName ?? getBuildingEntryLocation(spriteType),
+      label: String(building.buildingType ?? ''),
     });
   }
 
@@ -535,7 +539,7 @@ export function getLocationVisual(name: string): LocationVisual {
       if (isChest || isGrabber) {
         visual.chests.push(chestVisual(obj, isGrabber ? obj.heldObject : obj, tileX, tileY));
       } else {
-        visual.items.push({ spriteType: 'item/' + spriteName(obj.name ?? obj.Name), tileX, tileY, width: 1 });
+        visual.items.push({ spriteType: 'item/' + spriteName(obj.name ?? obj.Name), tileX, tileY, width: 1, label: obj.name ?? obj.Name });
         // Maceta (IndoorPot): su cultivo se dibuja encima, subido 3/8 de casilla (Crop.drawWithOffset).
         const potCrop = obj.hoeDirt?.crop;
         const frame = potCrop && typeof potCrop === 'object' ? cropFrame(potCrop, tileX, tileY) : null;
@@ -660,6 +664,7 @@ function furnitureVisuals(furniture: any): VisualEntity[] {
   const tileY = (by + bh) / 64 - 1;
   const out: VisualEntity[] = [{
     spriteType: 'furniture/' + sheet,
+    label: furniture.name ?? furniture.Name,
     tileX: bx / 64,
     tileY,
     width: w / 16,
@@ -675,6 +680,7 @@ function furnitureVisuals(furniture: any): VisualEntity[] {
     const lift = furniture.drawHeldObjectLow === 'true' ? 32 : 85;
     out.push({
       spriteType: 'item/' + spriteName(heldName),
+      label: heldName,
       tileX: (bx + bw / 2 - 32) / 64,
       tileY: (by + bh / 2 - lift) / 64,
       width: 1,
@@ -704,6 +710,7 @@ function cactusVisual(furniture: any): VisualEntity[] {
   });
   return [{
     spriteType: 'furniture/FreeCactuses',
+    label: furniture.name ?? 'Cactus',
     tileX: bx / 64,
     tileY: (by + bh) / 64 - 1,
     width: 1,
@@ -790,7 +797,7 @@ function mapForLocation(name: string): string | null {
     const which = Number(save?.whichFarm ?? 0);
     return FARM_MAPS[which] ?? 'Farm';
   }
-  if (name === 'FarmHouse') return ['FarmHouse', 'FarmHouse1', 'FarmHouse2', 'FarmHouse2'][Math.min(3, houseUpgradeLevel())];
+  if (name === 'FarmHouse') return ['FarmHouse', 'FarmHouse1', 'FarmHouse2', 'FarmHouse3'][Math.min(3, houseUpgradeLevel())];
   if (name === 'CommunityCenter') {
     const mail = new Set(toArray<any>(save?.player?.mailReceived?.string).map(String));
     if (mail.has('JojaMember')) return 'CommunityCenter_Joja';
@@ -810,6 +817,28 @@ export function locationBackgroundUrl(name: string): string | null {
   const map = mapForLocation(name);
   if (!map) return null;
   return asset(`assets/locations/${map}${SEASONAL_MAPS.has(map) ? '_' + currentSeason() : ''}.webp`);
+}
+
+export interface LocationExit {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Ubicación de la partida a la que lleva. */
+  to: string;
+}
+
+/**
+ * Salidas pulsables de una ubicación (puertas y bordes del mapa, de map-warps.ts), solo las que
+ * llevan a una ubicación que existe en la partida.
+ */
+export function locationExits(name: string): LocationExit[] {
+  const map = mapForLocation(name);
+  if (!map) return [];
+  return (MAP_WARPS[map] ?? []).flatMap(([x, y, w, h, target]) => {
+    const to = resolveLocationName(target);
+    return to && to !== name ? [{ x, y, w, h, to }] : [];
+  });
 }
 
 /** Nivel de mejora de la casa (0-3): cada mejora añade habitaciones y cambia el fondo. */

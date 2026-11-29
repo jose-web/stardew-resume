@@ -4,13 +4,14 @@
 // mapas de exterior salen una vez por estación (<Mapa>_spring.webp...). Uso:
 //   node scripts/make-map-images.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 //   node scripts/make-map-images.mjs <juego> Town Farm_Fishing   (solo esos mapas)
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bufferToContents, setReaders } from '@xnb-js/core';
+import { setReaders } from '@xnb-js/core';
 import * as Readers from '@xnb-js/readers';
 import { PNG } from 'pngjs';
 import sharp from 'sharp';
+import { applyOverride, COMPOSITE_MAPS, parseTbin, unpackXnb } from './lib/tbin.mjs';
 
 const [gameDir, ...only] = process.argv.slice(2);
 if (!gameDir) {
@@ -31,11 +32,7 @@ const TILE = 16;
 const SKIP = /[()]|^(Town|Beach|Forest|Mountain)-|_(Add|Remove|Revert)$|Sign|Tiles|[Tt]ilesheet|tiles$|Derby|SquidFest|Obelisk|Greenhouse_Dirt|Bedroom|ChildBed|Crib|Cubby|CornerRoom|DiningRoom|FarUpperRoom|SouthernRoom|FarmHouse_Cellar|marriage|Dreamscape|Balloon|NightScene|SebastianRide|SebastianMountain|SamShow|TargetGame|FishingGame|Stadium|Darkroom|MenuTiles|characterSheet|^cave$|ElliottSea|Festivals|Bridge_|Island_House_|Island_N_Trader|Island_W_Obelisk|Mountain_Shortcuts|Forest_Raccoon|^spouse|MovieTheaterScreen|SkullCaveAltar|Backwoods_|_pirates$/;
 
 // --- XNB → bytes ---
-async function unpack(file) {
-  const buffer = readFileSync(file);
-  const { content } = bufferToContents(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength));
-  return new Uint8Array(await content.arrayBuffer());
-}
+const unpack = unpackXnb;
 
 const textures = new Map();
 async function texture(path) {
@@ -44,78 +41,6 @@ async function texture(path) {
     textures.set(path, existsSync(file) ? PNG.sync.read(Buffer.from(await unpack(file))) : null);
   }
   return textures.get(path);
-}
-
-// --- Formato tBIN (xTile) ---
-function parseTbin(bytes) {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let pos = 0;
-  const u8 = () => view.getUint8(pos++);
-  const i32 = () => { const v = view.getInt32(pos, true); pos += 4; return v; };
-  const f32 = () => { const v = view.getFloat32(pos, true); pos += 4; return v; };
-  const str = () => { const n = i32(); const s = new TextDecoder().decode(bytes.subarray(pos, pos + n)); pos += n; return s; };
-  const props = () => {
-    const out = {};
-    for (let n = i32(); n > 0; n--) {
-      const key = str();
-      const type = u8();
-      out[key] = type === 0 ? u8() !== 0 : type === 1 ? i32() : type === 2 ? f32() : str();
-    }
-    return out;
-  };
-
-  const magic = new TextDecoder().decode(bytes.subarray(0, 6));
-  if (magic !== 'tBIN10') throw new Error('No es un mapa tBIN10: ' + magic);
-  pos = 6;
-  str(); str(); props();
-
-  const sheets = new Map();
-  for (let n = i32(); n > 0; n--) {
-    const id = str(); str();
-    const image = str();
-    const sheet = { image, w: i32(), h: i32(), tw: i32(), th: i32(), mx: i32(), my: i32(), sx: i32(), sy: i32() };
-    props();
-    sheets.set(id, sheet);
-  }
-
-  const layers = [];
-  for (let n = i32(); n > 0; n--) {
-    const id = str();
-    const visible = u8() !== 0;
-    str();
-    const width = i32(), height = i32(), tw = i32(), th = i32();
-    props();
-    const tiles = [];
-    let sheet = null;
-    for (let y = 0; y < height; y++) {
-      let x = 0;
-      while (x < width) {
-        const c = String.fromCharCode(u8());
-        if (c === 'T') sheet = str();
-        else if (c === 'N') x += i32();
-        else if (c === 'S') {
-          const index = i32(); u8(); props();
-          tiles.push({ x, y, sheet, index });
-          x++;
-        } else if (c === 'A') {
-          i32();
-          const frames = i32();
-          let first = null;
-          for (let f = 0; f < frames;) {
-            const k = String.fromCharCode(u8());
-            if (k === 'T') sheet = str();
-            else if (k === 'S') { const index = i32(); u8(); props(); first ??= { sheet, index }; f++; }
-            else throw new Error('Marca de animación desconocida: ' + k);
-          }
-          props();
-          if (first) tiles.push({ x, y, ...first });
-          x++;
-        } else throw new Error(`Marca desconocida "${c}" en la capa ${id}`);
-      }
-    }
-    layers.push({ id, visible, width, height, tw, th, tiles });
-  }
-  return { sheets, layers };
 }
 
 // --- Dibujo ---
@@ -169,18 +94,28 @@ function blend(src, dst, sx, sy, w, h, dx, dy) {
 }
 
 // --- Todos los mapas ---
-const names = only.length ? only : readdirSync(MAPS)
+const names = only.length ? only.filter(n => !COMPOSITE_MAPS[n]) : readdirSync(MAPS)
   .filter(f => f.endsWith('.xnb') && !/\.[a-z]{2}-[A-Z]{2}\.xnb$/.test(f))
   .map(f => f.slice(0, -4))
   .filter(name => !SKIP.test(name));
+
+const load = async name => parseTbin(await unpack(join(MAPS, name + '.xnb')));
+
+// Mapas compuestos (la casa con bodega): base + parche, con su propio nombre.
+for (const name of Object.keys(COMPOSITE_MAPS)) if (!only.length || only.includes(name)) names.push(name);
 
 let written = 0;
 for (const name of names) {
   let map;
   try {
-    const bytes = await unpack(join(MAPS, name + '.xnb'));
-    if (new TextDecoder().decode(bytes.subarray(0, 4)) !== 'tBIN') continue; // es una textura
-    map = parseTbin(bytes);
+    const composite = COMPOSITE_MAPS[name];
+    if (composite) {
+      map = applyOverride(await load(composite.base), await load(composite.patch));
+    } else {
+      const bytes = await unpack(join(MAPS, name + '.xnb'));
+      if (new TextDecoder().decode(bytes.subarray(0, 4)) !== 'tBIN') continue; // es una textura
+      map = parseTbin(bytes);
+    }
   } catch (error) {
     console.warn(`  ${name}: ${error.message}`);
     continue;

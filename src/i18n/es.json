@@ -222,7 +222,15 @@
       "Caldera": "Caldera del volcán",
       "QiNutRoom": "Sala de nueces de Qi",
       "LeoTreeHouse": "Casa del árbol de Leo"
-    }
+    },
+    "VIEWPORT_ROLE": "mapa",
+    "VIEWPORT": "Mapa de {{name}}",
+    "FULLSCREEN": "Pantalla completa",
+    "FULLSCREEN_EXIT": "Salir de pantalla completa",
+    "MINIMAP": "Minimapa: haz clic o arrastra para ir a esa zona",
+    "WHEEL_HINT": "Usa Ctrl + rueda (⌘ en Mac) para acercar o alejar",
+    "HELP": "Arrastra para moverte · doble clic para acercar (Mayús para alejar) · Ctrl + rueda o pellizca para el zoom · con el mapa seleccionado: flechas, + / − y 0",
+    "EXIT_TO": "Ir a {{name}}"
   },
   "CHEST": {
     "TITLE": "Cofre",

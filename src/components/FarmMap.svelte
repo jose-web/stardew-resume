@@ -4,17 +4,18 @@
   import { hideBrokenImage, itemDisplayName } from '../lib/item-names';
   import ChestSprite from './ChestSprite.svelte';
   import TintFilter, { tintFilterId } from './TintFilter.svelte';
-  import { groupByZone, locationLabel } from '../lib/locations';
-  import { panZoom, type PanZoomControls } from '../lib/pan-zoom';
+  import { groupByZone, locationLabel, locationZone } from '../lib/locations';
+  import { panZoom, type PanZoomControls, type PanZoomOptions, type PanZoomView } from '../lib/pan-zoom';
   import { asset, pageUrl } from '../lib/paths';
   import { openChest, openLocation } from '../lib/popups.svelte';
   import {
-    getLocationNames, getLocationVisual, locationBackgroundUrl, type ChestVisual, type SheetSprite, type VisualEntity,
+    getLocationNames, getLocationVisual, locationBackgroundUrl, locationExits, type ChestVisual, type SheetSprite, type VisualEntity,
   } from '../lib/save-game';
 
   /**
    * Mapa de una ubicación. Se usa a página completa (/map/) y dentro de las ventanas emergentes
-   * (`popupMode`), que es lo único que tiene zoom y arrastre.
+   * (`popupMode`). Los dos tienen el mismo visor (pan-zoom.ts): arrastre, zoom, minimapa, cartel con
+   * lo que hay bajo el cursor y pantalla completa. En la página, la rueda necesita Ctrl/⌘.
    */
   interface Props {
     locationName?: string;
@@ -46,9 +47,13 @@
 
   // Fondo dibujado del mapa del juego: tipo de granja, estación, nivel de la casa, tipo de establo...
   const backgroundUrl = $derived(locationBackgroundUrl(visual.name));
+  /** Puertas y bordes del mapa que llevan a otra ubicación. */
+  const exits = $derived(locationExits(visual.name));
 
   async function selectLocation(name: string) {
     current = name;
+    // En la página, la URL sigue a la ubicación (se puede compartir o recargar).
+    if (!popupMode) history.replaceState(history.state, '', pageUrl(lang, 'map', { location: name }));
     highlight = { x: undefined, y: undefined };
     measured = null;
     backgroundFailed = false;
@@ -113,12 +118,107 @@
   const floorStyle = $derived(
     `background-image:url(${asset('assets/floor/0.png')}); background-repeat:repeat; background-size:${widthPct(1)}% ${heightPct(1)}%;`,
   );
+
+  // --- Visor: zoom, arrastre, minimapa, cartel de lo que hay bajo el cursor, pantalla completa ---
+
+  let view = $state<PanZoomView | null>(null);
+  let frameEl = $state<HTMLElement>();
+  let fullscreen = $state(false);
+  let wheelHint = $state(false);
+  let wheelHintTimer: ReturnType<typeof setTimeout> | undefined;
+  let hover = $state<{ x: number; y: number; label: string } | null>(null);
+
+  const zoomPercent = $derived(view ? Math.round((100 * view.scale) / view.fitScale) : 100);
+
+  /** Parte visible del mapa, en fracciones (para el rectángulo del minimapa). */
+  const visibleRect = $derived.by(() => {
+    if (!view || !view.contentW || !view.contentH) return null;
+    const w = view.contentW * view.scale;
+    const h = view.contentH * view.scale;
+    const left = Math.max(0, -view.x / w);
+    const top = Math.max(0, -view.y / h);
+    return { left, top, width: Math.min(1, view.viewportW / w) , height: Math.min(1, view.viewportH / h) };
+  });
+  const zoomedIn = $derived(!!visibleRect && (visibleRect.width < 0.98 || visibleRect.height < 0.98));
+
+  function showWheelHint() {
+    wheelHint = true;
+    clearTimeout(wheelHintTimer);
+    wheelHintTimer = setTimeout(() => (wheelHint = false), 1600);
+  }
+
+  const panZoomOptions: PanZoomOptions = {
+    onReady: c => (controls = c),
+    onChange: v => (view = v),
+    wheelNeedsModifier: !popupMode,
+    onWheelHint: showWheelHint,
+  };
+
+  /** Nombre traducido de una cosa del mapa (data-label) para el cartel. */
+  function labelFor(kind: 'building' | 'item' | 'chest', name: string | undefined): string {
+    if (!name) return '';
+    if (kind === 'building') return locationLabel(name, t);
+    if (name === 'Fridge') return t('CHEST.FRIDGE');
+    return itemDisplayName(name, lang);
+  }
+
+  function onCanvasPointerMove(event: PointerEvent) {
+    const section = event.currentTarget as HTMLElement;
+    const r = section.getBoundingClientRect();
+    const x = Math.floor(((event.clientX - r.left) / r.width) * canvas.w);
+    const y = Math.floor(((event.clientY - r.top) / r.height) * canvas.h);
+    const label = (event.target as HTMLElement).closest<HTMLElement>('[data-label]')?.dataset.label ?? '';
+    if (hover?.x !== x || hover?.y !== y || hover?.label !== label) hover = { x, y, label };
+  }
+
+  /** Clic o arrastre en el minimapa: lleva la vista a ese punto. */
+  function onMinimapPointer(event: PointerEvent) {
+    if (event.type === 'pointermove' && !(event.buttons & 1)) return;
+    const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const fx = Math.min(1, Math.max(0, (event.clientX - r.left) / r.width));
+    const fy = Math.min(1, Math.max(0, (event.clientY - r.top) / r.height));
+    controls?.focus(fx, fy, view ? Math.max(2, view.scale / view.fitScale) : 2);
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else frameEl?.requestFullscreen?.();
+  }
+
+  $effect(() => {
+    const onChange = () => (fullscreen = document.fullscreenElement === frameEl && !!frameEl);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  });
+
+  /** Viniendo de la búsqueda de objetos: acerca la vista al cofre resaltado. */
+  let focusedHighlight = false;
+  $effect(() => {
+    const ready = measured || backgroundFailed || !backgroundUrl;
+    if (focusedHighlight || !ready || !view || highlight.x === undefined || highlight.y === undefined) return;
+    focusedHighlight = true;
+    const { x, y } = highlight as { x: number; y: number };
+    requestAnimationFrame(() => controls?.focus((x + 0.5) / canvas.w, (y + 0.5) / canvas.h, 4));
+  });
 </script>
+
+<style>
+  /* La salida solo se nota al pasar por encima o al enfocarla con el teclado: un brillo amarillo. */
+  .map-exit {
+    transition: background-color 0.15s, box-shadow 0.15s;
+  }
+  .map-exit:hover,
+  .map-exit:focus-visible {
+    background-color: rgba(255, 236, 140, 0.4);
+    box-shadow: 0 0 0 1px rgba(255, 244, 190, 0.9), 0 0 10px 3px rgba(255, 220, 90, 0.75);
+  }
+</style>
 
 <!-- Z-index rule: stacking is always z-index = tileY, set with style:z-index (never a built class name).
      Floored: the big trees sit half a tile down (tileY + 0.5) and CSS ignores a fractional z-index. -->
 {#snippet mapCanvas()}
-  <section class="relative bg-ink overflow-hidden">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <section class="relative bg-ink overflow-hidden" onpointermove={onCanvasPointerMove} onpointerleave={() => (hover = null)}>
     <div class="relative w-full pixelated" style="aspect-ratio:{canvas.w}/{canvas.h}">
       <!-- Suelo esquemático solo sin fondo dibujado; con fondo, lo que queda fuera del mapa es negro, como en el juego. -->
       {#if !measured}
@@ -135,7 +235,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class={building.entryLocation ? 'absolute cursor-pointer hover:brightness-110' : 'absolute'}
         style={position(building.width, building.tileX, building.tileY)} style:z-index={Math.floor(building.tileY)}
-        onclick={() => onBuildingClick(building)}>
+        data-label={labelFor('building', building.label)} onclick={() => onBuildingClick(building)}>
         <img loading="lazy" src={asset(`assets/${building.spriteType}.png`)} alt={building.spriteType}
           onerror={hideBrokenImage} class="absolute w-full h-auto pixelated bottom-0">
       </div>
@@ -143,7 +243,8 @@
 
     <!-- ITEMS -->
     {#each visual.items as item, i (i)}
-      <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={Math.floor(item.z ?? item.tileY)}>
+      <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={Math.floor(item.z ?? item.tileY)}
+        data-label={labelFor('item', item.label)}>
         {#if item.layers}
           <!-- Mueble: recortes de su hoja, apoyados en la casilla de abajo y sobresaliendo hacia arriba. -->
           <div class="absolute bottom-0 w-full" style="aspect-ratio:{item.aspect ?? item.layers[0].w / item.layers[0].h}; {item.flip ? 'transform:scaleX(-1);' : ''}">
@@ -167,7 +268,7 @@
           ? 'absolute cursor-pointer hover:brightness-110 ring-4 ring-yellow-300 animate-pulse'
           : 'absolute cursor-pointer hover:brightness-110'}
         style={position(chest.width, chest.tileX, chest.tileY)} style:z-index={Math.floor(chest.tileY)}
-        title={chestTitle(chest.items)} onclick={() => onChestClick(chest)}>
+        title={chestTitle(chest.items)} data-label={labelFor('chest', chest.kind)} onclick={() => onChestClick(chest)}>
         {#if chest.drawn !== false}
           <ChestSprite {chest} class="absolute w-full bottom-0" />
         {/if}
@@ -196,6 +297,14 @@
         {/if}
       </div>
     {/each}
+
+    <!-- SALIDAS: invisibles hasta pasar por encima; al pulsar se va a esa ubicación. Por encima de todo (z 9000). -->
+    {#each exits as exit, i (i)}
+      <button type="button" class="map-exit absolute z-[9000] p-0 border-0 bg-transparent cursor-pointer outline-none"
+        style="left:{widthPct(exit.x)}%; top:{heightPct(exit.y)}%; width:{widthPct(exit.w)}%; height:{heightPct(exit.h)}%;"
+        aria-label={t('FARM_MAP.EXIT_TO', { name: locationLabel(exit.to, t) })} data-label={t('FARM_MAP.EXIT_TO', { name: locationLabel(exit.to, t) })}
+        onclick={() => selectLocation(exit.to)}></button>
+    {/each}
   </section>
 {/snippet}
 
@@ -210,9 +319,15 @@
     {/if}
   </div>
 
-  <nav class="note px-[18px] py-4 flex flex-col gap-3" aria-label={t('FARM_MAP.ZONES')}>
-    <h2 class="m-0 font-label text-[13px]">{t('FARM_MAP.EXITS')}</h2>
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-5 gap-y-3">
+  <!-- Menú de ubicaciones plegable: cerrado en las ventanas para que se vea el mapa, abierto en la página. -->
+  <nav class="note px-[18px] py-4" aria-label={t('FARM_MAP.ZONES')}>
+    <details class="group" open={!popupMode}>
+    <summary class="flex items-center gap-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+      <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">▶</span>
+      <h2 class="m-0 font-label text-[13px]">{t('FARM_MAP.EXITS')}</h2>
+      <span class="text-sm text-muted">· {t('FARM_MAP.ZONE.' + locationZone(visual.name))}: {locationLabel(visual.name, t)}</span>
+    </summary>
+    <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-5 gap-y-3">
       {#each zones as group (group.zone)}
         <section class="flex flex-col gap-1.5" aria-labelledby="zone-{group.zone}{popupMode ? '-popup' : ''}">
           <h3 id="zone-{group.zone}{popupMode ? '-popup' : ''}"
@@ -228,25 +343,62 @@
         </section>
       {/each}
     </div>
+    </details>
   </nav>
 
-  {#if popupMode}
-    <div class="relative overflow-hidden border-[10px] border-plank" style="height:min(65vh, 600px); box-shadow: inset 0 0 0 3px #3B1A05">
-      <div class="absolute top-2 right-2 z-50 flex flex-col gap-1">
-        <button type="button" class="w-9 h-9 bg-ink text-orange font-label hover:brightness-125" onclick={() => controls?.zoomIn()} aria-label={t('FARM_MAP.ZOOM_IN')}>+</button>
-        <button type="button" class="w-9 h-9 bg-ink text-orange font-label hover:brightness-125" onclick={() => controls?.zoomOut()} aria-label={t('FARM_MAP.ZOOM_OUT')}>−</button>
-        <button type="button" class="w-9 h-9 bg-ink text-orange font-label text-xs hover:brightness-125" onclick={() => controls?.reset()} aria-label={t('FARM_MAP.ZOOM_RESET')}>⟲</button>
+  <div bind:this={frameEl}
+    class={fullscreen ? 'relative flex flex-col bg-ink h-full' : 'relative flex flex-col bg-ink border-[10px] border-plank'}
+    style={fullscreen ? '' : 'box-shadow: inset 0 0 0 3px #3B1A05, 0 10px 0 rgba(0,0,0,.3)'}>
+    <!-- Visor: se arrastra con el ratón o el dedo, rueda (con Ctrl/⌘ en la página) para el zoom, flechas con él enfocado. -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="map-viewport relative overflow-hidden touch-none select-none outline-none focus-visible:ring-4 focus-visible:ring-orange cursor-grab data-[dragging]:cursor-grabbing"
+      style="height:{fullscreen ? '100vh' : popupMode ? 'min(65vh, 600px)' : 'min(78vh, 860px)'}"
+      tabindex="0" role="region" aria-roledescription={t('FARM_MAP.VIEWPORT_ROLE')} aria-label={t('FARM_MAP.VIEWPORT', { name: locationLabel(visual.name, t) })}
+      ondragstart={event => event.preventDefault()}>
+      <div use:panZoom={panZoomOptions} class="w-full">
+        {@render mapCanvas()}
       </div>
-      <div class="w-full h-full overflow-hidden touch-none cursor-grab">
-        <div use:panZoom={c => (controls = c)} class="origin-center w-full h-full">
-          {@render mapCanvas()}
+
+      <!-- Botones -->
+      <div class="absolute top-2 right-2 z-[60] flex flex-col items-center gap-1">
+        <button type="button" class="w-9 h-9 bg-ink text-orange font-label hover:brightness-125" onclick={() => controls?.zoomIn()} aria-label={t('FARM_MAP.ZOOM_IN')} title={t('FARM_MAP.ZOOM_IN')}>+</button>
+        <span class="w-9 py-0.5 bg-ink/80 text-orange font-label text-[9px] text-center" aria-live="polite">{zoomPercent}%</span>
+        <button type="button" class="w-9 h-9 bg-ink text-orange font-label hover:brightness-125" onclick={() => controls?.zoomOut()} aria-label={t('FARM_MAP.ZOOM_OUT')} title={t('FARM_MAP.ZOOM_OUT')}>−</button>
+        <button type="button" class="w-9 h-9 bg-ink text-orange font-label text-xs hover:brightness-125" onclick={() => controls?.reset()} aria-label={t('FARM_MAP.ZOOM_RESET')} title={t('FARM_MAP.ZOOM_RESET')}>⟲</button>
+        <button type="button" class="w-9 h-9 bg-ink text-orange font-label text-sm hover:brightness-125" onclick={toggleFullscreen}
+          aria-label={fullscreen ? t('FARM_MAP.FULLSCREEN_EXIT') : t('FARM_MAP.FULLSCREEN')} title={fullscreen ? t('FARM_MAP.FULLSCREEN_EXIT') : t('FARM_MAP.FULLSCREEN')}
+          aria-pressed={fullscreen}>{fullscreen ? '✕' : '⛶'}</button>
+      </div>
+
+      <!-- Cartel: casilla y nombre de lo que hay bajo el cursor -->
+      {#if hover}
+        <div class="absolute bottom-2 left-2 z-[60] max-w-[60%] px-2.5 py-1 bg-ink/85 text-orange font-label text-[11px] pointer-events-none truncate" aria-hidden="true">
+          ({hover.x}, {hover.y}){hover.label ? ' · ' + hover.label : ''}
         </div>
-      </div>
+      {/if}
+
+      <!-- Minimapa: el fondo en pequeño y la parte visible; clic o arrastre para ir a otra zona. -->
+      {#if backgroundUrl && measured && zoomedIn && visibleRect}
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="absolute bottom-2 right-2 z-[60] w-[min(32%,180px)] border-[3px] border-ink bg-ink shadow-lg cursor-pointer touch-none"
+          style="aspect-ratio:{canvas.w}/{canvas.h}" title={t('FARM_MAP.MINIMAP')} aria-hidden="true"
+          onpointerdown={onMinimapPointer} onpointermove={onMinimapPointer}>
+          <img src={backgroundUrl} alt="" class="w-full h-full pixelated opacity-90" draggable="false">
+          <div class="absolute border-2 border-yellow-300 bg-yellow-300/15 pointer-events-none"
+            style="left:{100 * visibleRect.left}%; top:{100 * visibleRect.top}%; width:{100 * visibleRect.width}%; height:{100 * visibleRect.height}%"></div>
+        </div>
+      {/if}
+
+      <!-- Aviso de la rueda en la página completa -->
+      {#if wheelHint}
+        <div class="absolute inset-0 z-[70] flex items-center justify-center bg-black/40 pointer-events-none" aria-hidden="true">
+          <p class="m-0 px-4 py-2 bg-ink text-orange font-label text-sm">{t('FARM_MAP.WHEEL_HINT')}</p>
+        </div>
+      {/if}
     </div>
-  {:else}
-    <div class="border-[10px] border-plank bg-ink" style="box-shadow: inset 0 0 0 3px #3B1A05, 0 10px 0 rgba(0,0,0,.3)">
-      {@render mapCanvas()}
-    </div>
+  </div>
+  {#if !popupMode}
+    <p class="m-0 text-center text-sm text-muted">{t('FARM_MAP.HELP')}</p>
   {/if}
 {/snippet}
 
