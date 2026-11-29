@@ -13,6 +13,6 @@ const t = translator(lang);
 <Layout lang={lang} page="items" titleKey="NAV.ITEMS">
   <section class="corkboard" aria-labelledby="items-title">
     <h1 id="items-title" class="board-title">{t('ITEM_SEARCH.TITLE')}</h1>
-    <ItemSearch client:only="svelte" lang={lang} messages={pickMessages(lang, 'ITEM_SEARCH', 'CONTAINER')} />
+    <ItemSearch client:only="svelte" lang={lang} messages={pickMessages(lang, 'ITEM_SEARCH', 'CONTAINER', 'FARM_MAP.PLACE')} />
   </section>
 </Layout>

@@ -13,6 +13,6 @@ const t = translator(lang);
 <Layout lang={lang} page="farmer" titleKey="NAV.FARMER">
   <section class="corkboard !gap-[30px]" aria-labelledby="farmer-title">
     <h1 id="farmer-title" class="board-title">{t('FARMER.TITLE')}</h1>
-    <Farmer client:only="svelte" lang={lang} messages={pickMessages(lang, 'FARMER', 'SEASON')} />
+    <Farmer client:only="svelte" lang={lang} messages={pickMessages(lang, 'FARMER', 'SEASON', 'CONTAINER', 'FARM_MAP.PLACE')} />
   </section>
 </Layout>

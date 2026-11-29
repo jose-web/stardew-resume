@@ -2,8 +2,9 @@
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
   import { formatNumber } from '../lib/format';
+  import { locationLabel } from '../lib/locations';
   import { ITEM_NAMES_ES, normalizeSearch } from '../lib/item-names-es';
-  import { hideBrokenImage, itemDisplayName } from '../lib/item-names';
+  import { hideBrokenImage, hideSpriteFallback, itemDisplayName, itemSpriteUrl } from '../lib/item-names';
   import { asset, pageUrl } from '../lib/paths';
   import { searchItem, type ItemHit } from '../lib/save-game';
 
@@ -27,7 +28,7 @@
   const places = $derived.by(() => {
     const totals = new Map<string, number>();
     for (const hit of result.hits) {
-      const place = hit.locationName || t('CONTAINER.' + hit.container);
+      const place = hit.locationName ? locationLabel(hit.locationName, t) : t('CONTAINER.' + hit.container);
       totals.set(place, (totals.get(place) ?? 0) + hit.quantity);
     }
     const sorted = [...totals.entries()].sort((a, b) => b[1] - a[1]);
@@ -49,7 +50,6 @@
     return label;
   }
 
-  const spriteUrl = (name: string) => asset(`assets/item/${name.replaceAll(' ', '_')}.png`);
 </script>
 
 <div class="note px-[22px] pt-[26px] pb-5 flex flex-col gap-2.5">
@@ -74,7 +74,8 @@
       <article class="bg-paper border-[3px] border-ink flex items-center gap-3 px-3 py-2.5" style="box-shadow: 0 4px 0 rgba(60,25,5,.3)">
         <div class="relative w-12 h-12 shrink-0 bg-tan border-[3px] border-sign flex items-center justify-center font-label text-muted">
           <span aria-hidden="true">?</span>
-          <img loading="lazy" class="absolute inset-1 w-9 h-9 pixelated" alt="" src={spriteUrl(hit.name)} onerror={hideBrokenImage}>
+          <img loading="lazy" class="absolute inset-1 w-9 h-9 object-contain pixelated" alt="" src={itemSpriteUrl(hit.name)}
+            onload={hideSpriteFallback} onerror={hideBrokenImage}>
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex justify-between gap-2">
@@ -87,7 +88,7 @@
           <p class="m-0 text-[15px]">
             {#if hit.locationName && hit.container !== 'Inventario'}
               <a href={pageUrl(lang, 'map', { location: hit.locationName, tileX: hit.tileX, tileY: hit.tileY })}>
-                {hit.locationName} · {containerLabel(hit)}
+                {locationLabel(hit.locationName, t)} · {containerLabel(hit)}
               </a>
             {:else}
               {containerLabel(hit)}

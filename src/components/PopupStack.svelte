@@ -1,11 +1,10 @@
 <script lang="ts">
   import { useI18n } from '../i18n/context';
-  import { hideBrokenImage, itemDisplayName } from '../lib/item-names';
+  import { hideBrokenImage, hideSpriteFallback, itemDisplayName, itemSpriteUrl } from '../lib/item-names';
   import { asset } from '../lib/paths';
   import { fade } from 'svelte/transition';
   import { chestPop, dropSign, fallAway, motionDuration, staggerIn } from '../lib/motion';
   import { closePopup, popups, type PopupEntry } from '../lib/popups.svelte';
-  import { itemSpriteName } from '../lib/save-game';
   import FarmMap from './FarmMap.svelte';
 
   /** Ventanas del mapa apiladas, la más reciente encima. Se monta una vez por página. */
@@ -46,8 +45,8 @@
             <li class="flex items-center gap-2.5 border-2 border-cork px-2 py-1.5" in:staggerIn|global={{ index: i, delay: 220 }}>
               <span class="relative w-8 h-8 shrink-0 bg-tan flex items-center justify-center font-label text-muted">
                 <span aria-hidden="true">?</span>
-                <img loading="lazy" class="absolute inset-0 w-8 h-8 pixelated" src={asset(`assets/item/${itemSpriteName(item.name)}.png`)} alt=""
-                  onerror={hideBrokenImage}>
+                <img loading="lazy" class="absolute inset-0 w-8 h-8 object-contain pixelated" src={itemSpriteUrl(item.name)} alt=""
+                  onload={hideSpriteFallback} onerror={hideBrokenImage}>
               </span>
               <span class="flex-1 truncate">{itemDisplayName(item.name, lang)}</span>
               <strong class="font-label text-sm">×{item.quantity}</strong>

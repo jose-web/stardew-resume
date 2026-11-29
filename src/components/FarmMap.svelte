@@ -2,11 +2,12 @@
   import { tick } from 'svelte';
   import { useI18n } from '../i18n/context';
   import { hideBrokenImage } from '../lib/item-names';
+  import { groupByZone, locationLabel } from '../lib/locations';
   import { panZoom, type PanZoomControls } from '../lib/pan-zoom';
   import { asset, pageUrl } from '../lib/paths';
   import { openChest, openLocation } from '../lib/popups.svelte';
   import {
-    getLocationNames, getLocationVisual, getSave, houseUpgradeLevel, type ChestVisual, type VisualEntity,
+    getLocationNames, getLocationVisual, locationBackgroundUrl, type ChestVisual, type VisualEntity,
   } from '../lib/save-game';
 
   /**
@@ -24,8 +25,7 @@
   let { locationName = 'Farm', popupMode = false, highlightX, highlightY }: Props = $props();
 
   const { t, lang } = useI18n();
-  const locationNames = getLocationNames();
-  const FARM_TYPES = ['default'];
+  const zones = groupByZone(getLocationNames(), t);
 
   let current = $state(locationName);
   let highlight = $state({ x: highlightX, y: highlightY });
@@ -37,29 +37,13 @@
   const visual = $derived(getLocationVisual(current));
 
   const canvas = $derived.by(() => {
-    if (visual.isFarm) return { w: 80, h: 65 };
     if (measured) return measured;
+    if (visual.isFarm) return { w: 80, h: 65 };
     return { w: Math.max(visual.maxX + 2, 10), h: Math.max(visual.maxY + 2, 8) };
   });
 
-  const farmImage = $derived.by(() => {
-    const save = getSave();
-    if (!save) return '';
-    const farm = FARM_TYPES[Number(save.whichFarm)];
-    const season = String(save.currentSeason ?? '').toLowerCase();
-    return asset(`assets/farm/${farm}/farm_${farm}_${season}.png`);
-  });
-
-  // FarmHouse gains a room each time the player upgrades it (player.houseUpgradeLevel),
-  // so the picture has to match that real upgrade level instead of a single fixed image.
-  const backgroundUrl = $derived.by(() => {
-    let file = visual.name;
-    if (file === 'FarmHouse') {
-      const level = houseUpgradeLevel();
-      if (level >= 1 && level <= 3) file = 'FarmHouse_' + level;
-    }
-    return asset(`assets/locations/${file}.png`);
-  });
+  // Fondo dibujado del mapa del juego: tipo de granja, estación, nivel de la casa, tipo de establo...
+  const backgroundUrl = $derived(locationBackgroundUrl(visual.name));
 
   async function selectLocation(name: string) {
     current = name;
@@ -119,17 +103,16 @@
 <!-- Z-index rule: stacking is always z-index = tileY, set with style:z-index (never a built class name). -->
 {#snippet mapCanvas()}
   <section class="relative bg-ink overflow-hidden">
-    {#if visual.isFarm}
-      <img loading="lazy" src={farmImage} class="relative w-full h-auto pixelated" alt={visual.name}>
-    {:else}
-      <div class="relative w-full pixelated" style="aspect-ratio:{canvas.w}/{canvas.h}">
+    <div class="relative w-full pixelated" style="aspect-ratio:{canvas.w}/{canvas.h}">
+      <!-- Suelo esquemático solo sin fondo dibujado; con fondo, lo que queda fuera del mapa es negro, como en el juego. -->
+      {#if !measured}
         <div class="absolute inset-0" style={floorStyle}></div>
-        {#if !backgroundFailed}
-          <img loading="lazy" class="absolute inset-0 w-full h-full pixelated" src={backgroundUrl} alt={visual.name}
-            onload={onBackgroundLoad} onerror={() => (backgroundFailed = true)}>
-        {/if}
-      </div>
-    {/if}
+      {/if}
+      {#if backgroundUrl && !backgroundFailed}
+        <img loading="lazy" class="absolute inset-0 w-full h-full pixelated" src={backgroundUrl} alt={visual.name}
+          onload={onBackgroundLoad} onerror={() => (backgroundFailed = true)}>
+      {/if}
+    </div>
 
     <!-- BUILDINGS -->
     {#each visual.buildings as building, i (i)}
@@ -179,7 +162,7 @@
 
 {#snippet mapContent()}
   <div class={popupMode ? 'flex flex-wrap items-center justify-center gap-3.5 pr-10' : 'flex flex-wrap items-center justify-center gap-3.5'}>
-    <h1 class="board-title">{t('FARM_MAP.TITLE', { name: visual.displayName })}</h1>
+    <h1 class="board-title">{t('FARM_MAP.TITLE', { name: locationLabel(visual.name, t) })}</h1>
     {#if popupMode}
       <a href={pageUrl(lang, 'map', { location: visual.name })}
         class="inline-flex items-center min-h-11 px-3.5 bg-paper border-[3px] border-ink no-underline font-label text-[13px] text-ink hover:text-ink hover:bg-parch">
@@ -188,17 +171,25 @@
     {/if}
   </div>
 
-  <div class="note px-[18px] py-4 flex flex-col gap-2.5">
+  <nav class="note px-[18px] py-4 flex flex-col gap-3" aria-label={t('FARM_MAP.ZONES')}>
     <h2 class="m-0 font-label text-[13px]">{t('FARM_MAP.EXITS')}</h2>
-    <div class="flex flex-wrap gap-1.5">
-      {#each locationNames as location (location)}
-        <button type="button" onclick={() => selectLocation(location)} aria-pressed={location === visual.name}
-          class={location === visual.name ? 'chip bg-ink text-orange' : 'chip bg-parch text-ink hover:bg-paper'}>
-          {location}
-        </button>
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-5 gap-y-3">
+      {#each zones as group (group.zone)}
+        <section class="flex flex-col gap-1.5" aria-labelledby="zone-{group.zone}{popupMode ? '-popup' : ''}">
+          <h3 id="zone-{group.zone}{popupMode ? '-popup' : ''}"
+            class="m-0 font-label text-xs text-rust border-b-2 border-dotted border-cork pb-0.5">{t('FARM_MAP.ZONE.' + group.zone)}</h3>
+          <div class="flex flex-wrap gap-1.5">
+            {#each group.names as location (location)}
+              <button type="button" onclick={() => selectLocation(location)} aria-pressed={location === visual.name}
+                class={location === visual.name ? 'chip !font-pixel !text-[13px] bg-ink text-orange' : 'chip !font-pixel !text-[13px] bg-parch text-ink hover:bg-paper'}>
+                {locationLabel(location, t)}
+              </button>
+            {/each}
+          </div>
+        </section>
       {/each}
     </div>
-  </div>
+  </nav>
 
   {#if popupMode}
     <div class="relative overflow-hidden border-[10px] border-plank" style="height:min(65vh, 600px); box-shadow: inset 0 0 0 3px #3B1A05">

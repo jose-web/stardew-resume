@@ -3,10 +3,11 @@
  * Plantilla: integrations/pwa.mjs la copia a dist/sw.js al compilar, sustituyendo
  * __VERSION__ y __PRECACHE__ por la versión del build y la lista de ficheros a precargar.
  *
- * - Precarga (instalación): todas las páginas, el CSS/JS, el manifiesto, los iconos y los datos.
+ * - Precarga (instalación): todas las páginas, el CSS/JS, el manifiesto, los iconos, los datos
+ *   y los retratos de los vecinos.
  * - Páginas: red primero (para tener siempre la última versión) y, sin conexión, la copia guardada.
  * - Sprites y fondos de mapa (assets/): caché primero; se guardan la primera vez que se ven.
- * - Retratos de vecinos y fuentes de Google: caché primero, con actualización en segundo plano.
+ * - Fuentes de Google: caché primero, con actualización en segundo plano.
  * - API de GitHub y partida de ejemplo: solo red (no tiene sentido servirlas viejas).
  */
 const VERSION = '__VERSION__';
@@ -62,7 +63,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.hostname === 'upload.farm' || url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
+  if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

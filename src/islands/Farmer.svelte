@@ -4,7 +4,7 @@
   import FarmerTodo from '../components/FarmerTodo.svelte';
   import { getFarmerReport, type InventorySlot, type ItemKind } from '../lib/farmer';
   import { formatNumber } from '../lib/format';
-  import { hideBrokenImage, itemDisplayName } from '../lib/item-names';
+  import { hideBrokenImage, hideSpriteFallback, itemDisplayName, itemSpriteUrl } from '../lib/item-names';
   import { asset } from '../lib/paths';
 
   let { lang, messages }: { lang: Lang; messages: Messages } = $props();
@@ -20,14 +20,7 @@
   const QUALITY_BORDER: Record<number, string> = { 0: '#b8692e', 1: '#a8b4c0', 2: '#e2b000', 4: '#a56bd8' };
   const STAT_COLORS = ['#3b1a05', '#b8692e', '#4c8a2f', '#2f6fae', '#d8304a', '#b07214', '#7a4aa0', '#c04a8a', '#9a5a1c'];
 
-  const sprite = (name: string) => asset(`assets/item/${name.replaceAll(' ', '_')}.png`);
   const abbr = (name: string) => name.slice(0, 2).toUpperCase();
-
-  /** Muchos objetos no tienen sprite en assets/item/: el texto se ve hasta que la imagen carga de verdad. */
-  function hideLabel(event: Event) {
-    const label = (event.currentTarget as HTMLElement).previousElementSibling as HTMLElement | null;
-    if (label) label.style.visibility = 'hidden';
-  }
 
   let selected = $state(report?.inventory.findIndex(Boolean) ?? 0);
   const selectedItem = $derived(report?.inventory[selected] ?? null);
@@ -99,8 +92,8 @@
           <span class="relative w-10 h-10 shrink-0 bg-tan border-[3px] border-sign flex items-center justify-center font-label text-xs text-muted">
             <span aria-hidden="true">{slot.name ? abbr(itemDisplayName(slot.name, lang)) : '–'}</span>
             {#if slot.name}
-              <img loading="lazy" class="absolute inset-0 w-full h-full object-contain pixelated" alt="" src={sprite(slot.name)}
-                onload={hideLabel} onerror={hideBrokenImage}>
+              <img loading="lazy" class="absolute inset-0 w-full h-full object-contain pixelated" alt="" src={itemSpriteUrl(slot.name)}
+                onload={hideSpriteFallback} onerror={hideBrokenImage}>
             {/if}
           </span>
           <div class="min-w-0">
@@ -226,7 +219,7 @@
             {#if item}
               <span aria-hidden="true" class="break-words">{itemDisplayName(item.name, lang)}</span>
               <img loading="lazy" class="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] object-contain pixelated"
-                alt="" src={sprite(item.name)} onload={hideLabel} onerror={hideBrokenImage}>
+                alt="" src={itemSpriteUrl(item.name)} onload={hideSpriteFallback} onerror={hideBrokenImage}>
               <span aria-hidden="true" class="absolute left-[3px] top-[2px] w-[7px] h-[7px]" style:background={KIND_COLOR[item.kind]}></span>
               {#if item.quantity > 1}
                 <span aria-hidden="true" class="absolute right-[3px] bottom-px font-label text-[10px]" style="text-shadow: 1px 1px 0 #fff8e1">{item.quantity}</span>

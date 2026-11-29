@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { npcPortraitUrl } from '../lib/npc';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
   import { getSave, toArray } from '../lib/save-game';
@@ -20,7 +21,7 @@
       <span class="pin"></span>
       <div class="flex items-center gap-2 min-h-5">
         {#if quest.target}
-          <img class="w-8 h-8 pixelated shrink-0" src="https://upload.farm/static/assets/npc_icon/{quest.target}.png" alt="" loading="lazy">
+          <img class="w-8 h-8 pixelated shrink-0" src={npcPortraitUrl(quest.target)} alt="" loading="lazy">
           <span class="font-label text-xs text-rust">{quest.target}</span>
         {/if}
       </div>

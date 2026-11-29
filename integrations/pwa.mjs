@@ -14,6 +14,7 @@ const PRECACHE_PATTERNS = [
   /^favicon\.(ico|svg)$/,
   /^icons\//,
   /^assets\/data\//,
+  /^assets\/npc\//,
   /^assets\/logo\.png$/,
 ];
 

@@ -2,6 +2,8 @@ import {
   ISLAND_UPGRADES, type IslandUpgrade, JOJA_PARROT_COST_PER_WALNUT, TOTAL_GOLDEN_WALNUTS,
   WALNUT_SOURCES, type WalnutSource,
 } from './golden-walnut-data';
+import { itemSpriteFile } from './item-names';
+import { asset } from './paths';
 
 export interface VisualEntity {
   spriteType: string;
@@ -312,11 +314,7 @@ export function getLocationNames(): string[] {
 }
 
 function spriteName(name: string): string {
-  return name.replaceAll(' ', '_').replace('Rarecrow', 'Scarecrow');
-}
-
-export function itemSpriteName(name: string): string {
-  return spriteName(name);
+  return itemSpriteFile(name).slice(0, -4).replace('Rarecrow', 'Scarecrow');
 }
 
 export function getLocationVisual(name: string): LocationVisual {
@@ -349,8 +347,9 @@ export function getLocationVisual(name: string): LocationVisual {
       visual.terrains.push({ spriteType: 'floor/' + feature.whichFloor, tileX, tileY, width: 1 });
     } else if (feature.crop) {
       visual.terrains.push({ spriteType: 'terrain/tilled-land', tileX, tileY, width: 1 });
-    } else if (feature.treeType && feature.health === '10') {
-      visual.terrains.push({ spriteType: 'tree/' + feature.treeType, tileX: tileX - 1, tileY: tileY + 0.5, width: 3 });
+    } else if ((feature.treeType || feature.treeId) && feature.stump !== 'true') {
+      const tree = treeVisual(feature, treeSeason(location.name));
+      if (tree) visual.terrains.push({ ...tree, tileX: tileX + tree.tileX, tileY: tileY + tree.tileY });
     }
   }
 
@@ -401,6 +400,112 @@ export function getLocationVisual(name: string): LocationVisual {
   }
 
   return visual;
+}
+
+// ---------------------------------------------------------------------------
+// Árboles (sprites de public/assets/tree/, generados por scripts/make-tree-sprites.mjs)
+// ---------------------------------------------------------------------------
+
+/** treeType de los árboles silvestres → sprite. 10-12 son los de la lluvia verde. */
+const WILD_TREES: Record<string, string> = {
+  '1': 'oak', '2': 'maple', '3': 'pine', '6': 'palm', '7': 'mushroom', '8': 'mahogany', '9': 'palm',
+  '10': 'oak', '11': 'maple', '12': 'pine', '13': 'mystic',
+};
+/** treeId de los frutales → sprite. */
+const FRUIT_TREES: Record<string, string> = {
+  '628': 'cherry', '629': 'apricot', '630': 'orange', '631': 'peach', '632': 'pomegranate', '633': 'apple',
+  '69': 'banana', '835': 'mango',
+};
+const SEASONAL_TREES = new Set(['oak', 'maple', 'pine', 'mahogany', ...Object.values(FRUIT_TREES)]);
+const SEASONS = ['spring', 'summer', 'fall', 'winter'];
+
+/** El invernadero y la isla no tienen estaciones: sus árboles se ven como en verano. */
+function treeSeason(locationName: string): string {
+  return /^(Greenhouse|Island|Desert)/.test(locationName ?? '') ? 'summer' : currentSeason();
+}
+
+/**
+ * Sprite y colocación de un árbol según su fase. tileX/tileY son desplazamientos respecto a su
+ * casilla: los adultos ocupan 3 casillas de ancho centradas en ella y bajan media casilla (el tronco).
+ */
+function treeVisual(feature: any, season: string): Omit<VisualEntity, 'entryLocation'> | null {
+  const stage = Number(feature.growthStage ?? 0);
+  const big = (sprite: string) => ({ spriteType: 'tree/' + sprite, tileX: -1, tileY: 0.5, width: 3 });
+  const small = (sprite: string, width = 1) => ({ spriteType: 'tree/' + sprite, tileX: (1 - width) / 2, tileY: 0, width });
+
+  const fruit = FRUIT_TREES[String(feature.treeId ?? '')];
+  if (fruit) {
+    // Los frutales usan el mismo lienzo en todas las fases: el plantón ya va abajo y centrado.
+    if (stage < 4) return big(`${fruit}-${stage + 1}`);
+    const hasFruit = Number(feature.fruitsOnTree ?? 0) > 0 && season !== 'winter';
+    return big(hasFruit ? `${fruit}-fruit` : `${fruit}-${season}`);
+  }
+
+  const wild = WILD_TREES[String(feature.treeType ?? '')];
+  if (!wild) return null;
+  if (wild === 'palm') {
+    if (stage >= 5) return big('palm');
+    return small(stage === 0 ? 'palm-1' : 'palm-2', 0.75);
+  }
+  if (stage >= 5) return big(SEASONAL_TREES.has(wild) ? `${wild}-${season}` : wild);
+  // 0 semilla, 1 brote, 2 plantón, 3-4 arbusto (este ya sobresale un poco).
+  const sprite = `${wild}-${Math.min(stage, 3) + 1}`;
+  return stage >= 3 ? small(sprite, 1.25) : small(sprite);
+}
+
+// ---------------------------------------------------------------------------
+// Fondos de mapa (public/assets/locations/, generados por scripts/make-map-images.mjs)
+// ---------------------------------------------------------------------------
+
+/** whichFarm → mapa. El 7 es una granja «mod»; la única del juego base es Meadowlands (Farm_Ranching). */
+const FARM_MAPS = ['Farm', 'Farm_Fishing', 'Farm_Foraging', 'Farm_Mining', 'Farm_Combat', 'Farm_FourCorners', 'Farm_Island', 'Farm_Ranching'];
+/** Mapas que cambian con la estación (hay uno por estación: <mapa>_spring.webp...). */
+const SEASONAL_MAPS = new Set([...FARM_MAPS, 'Backwoods', 'Beach', 'BusStop', 'Forest', 'Mountain', 'Railroad', 'Summit', 'Town', 'Tunnel', 'Woods']);
+/** Ubicación de la partida → mapa, cuando no se llaman igual. */
+const LOCATION_MAPS: Record<string, string> = {
+  IslandWest: 'Island_W', IslandEast: 'Island_E', IslandNorth: 'Island_N', IslandSouth: 'Island_S',
+  IslandSouthEast: 'Island_SE', IslandShrine: 'Island_Shrine', IslandFieldOffice: 'Island_FieldOffice',
+  IslandHut: 'Island_Hut', IslandFarmCave: 'Island_FarmCave', IslandSecret: 'Island_Secret', CaptainRoom: 'Island_CaptainRoom',
+  DesertFestival: 'Desert-Festival', BeachNightMarket: 'Beach', Trailer_Big: 'Trailer_big',
+};
+/** Interiores de edificios de la granja (Building.buildingType → mapa). */
+const BUILDING_MAPS: Record<string, string> = {
+  Barn: 'Barn', 'Big Barn': 'Barn2', 'Deluxe Barn': 'Barn3', Coop: 'Coop', 'Big Coop': 'Coop2', 'Deluxe Coop': 'Coop3',
+  Shed: 'Shed', 'Big Shed': 'Shed2', 'Slime Hutch': 'SlimeHutch',
+};
+
+function currentSeason(): string {
+  const save = getSave();
+  const season = String(save?.currentSeason ?? SEASONS[Number(save?.player?.seasonForSaveGame ?? 0)] ?? 'spring').toLowerCase();
+  return SEASONS.includes(season) ? season : 'spring';
+}
+
+function mapForLocation(name: string): string | null {
+  const save = getSave();
+  if (name === 'Farm') {
+    const which = Number(save?.whichFarm ?? 0);
+    return FARM_MAPS[which] ?? 'Farm';
+  }
+  if (name === 'FarmHouse') return ['FarmHouse', 'FarmHouse1', 'FarmHouse2', 'FarmHouse2'][Math.min(3, houseUpgradeLevel())];
+  if (name === 'CommunityCenter') {
+    const mail = new Set(toArray<any>(save?.player?.mailReceived?.string).map(String));
+    if (mail.has('JojaMember')) return 'CommunityCenter_Joja';
+    return mail.has('ccIsComplete') ? 'CommunityCenter_Refurbished' : 'CommunityCenter_Ruins';
+  }
+  if (/^Cellar\d*$/.test(name)) return 'Cellar';
+  for (const location of getLocations()) {
+    for (const building of toArray<any>(location.buildings?.Building)) {
+      if (building.indoors?.uniqueName === name) return BUILDING_MAPS[building.buildingType] ?? null;
+    }
+  }
+  return LOCATION_MAPS[name] ?? name;
+}
+
+/** URL del fondo de una ubicación, en la estación de la partida. Puede no existir: el mapa usa el suelo esquemático. */
+export function locationBackgroundUrl(name: string): string | null {
+  const map = mapForLocation(name);
+  if (!map) return null;
+  return asset(`assets/locations/${map}${SEASONAL_MAPS.has(map) ? '_' + currentSeason() : ''}.webp`);
 }
 
 /** Nivel de mejora de la casa (0-3): cada mejora añade habitaciones y cambia el fondo. */

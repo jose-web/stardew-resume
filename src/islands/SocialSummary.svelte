@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { npcPortraitUrl } from '../lib/npc';
   import Hearts from '../components/Hearts.svelte';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
@@ -30,7 +31,7 @@
   {#each friends as friend (friend.name)}
     <div class="flex items-center gap-2.5 p-2 border-b-2 border-dotted border-cork">
       <img class="w-10 h-10 pixelated shrink-0 border-[3px] border-ink bg-tan"
-        src="https://upload.farm/static/assets/npc_icon/{friend.name}.png" alt="" loading="lazy">
+        src={npcPortraitUrl(friend.name)} alt="" loading="lazy">
       <div class="flex-1 min-w-0 flex flex-col gap-1">
         <div class="flex justify-between gap-2">
           <span class="font-medium truncate">{friend.name}</span>

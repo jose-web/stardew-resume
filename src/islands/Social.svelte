@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { npcPortraitUrl } from '../lib/npc';
   import { tick } from 'svelte';
   import { flip } from 'svelte/animate';
   import { fade } from 'svelte/transition';
@@ -123,7 +124,7 @@
       <span class="pin {PIN_CLASSES[i % PIN_CLASSES.length]}"></span>
       <span class="flex items-center gap-2.5">
         <img class="w-10 h-10 pixelated shrink-0 border-[3px] border-ink bg-tan"
-          src="https://upload.farm/static/assets/npc_icon/{villager.name}.png" alt="" loading="lazy">
+          src={npcPortraitUrl(villager.name)} alt="" loading="lazy">
         <span class="min-w-0">
           <span class="block text-xl font-bold truncate">{villager.name}</span>
           {#if villager.status}
@@ -150,7 +151,7 @@
       class="panel relative w-[min(92vw,780px)] max-h-[88vh] flex flex-col !rounded-none">
       <div class="flex items-center gap-3 px-4 py-3 bg-orange border-b-4 border-bark">
         <img class="w-12 h-12 pixelated shrink-0 border-[3px] border-ink bg-tan"
-          src="https://upload.farm/static/assets/npc_icon/{villager.name}.png" alt="" loading="lazy">
+          src={npcPortraitUrl(villager.name)} alt="" loading="lazy">
         <div class="flex-1 min-w-0">
           <h2 id="gifts-title" class="m-0 font-label text-lg">{t('SOCIAL.GIFTS.TITLE', { name: villager.name })}</h2>
           <Hearts value={villager.hearts} size={12} />

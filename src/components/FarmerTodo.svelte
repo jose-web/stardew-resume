@@ -5,6 +5,7 @@
   import type { DishIngredient, DishState, DishTodo, FarmerReport } from '../lib/farmer';
   import type { RecipeSource } from '../lib/farmer-data';
   import { itemDisplayName } from '../lib/item-names';
+  import { locationLabel } from '../lib/locations';
   import { motionDuration } from '../lib/motion';
 
   let { report, lang }: { report: FarmerReport; lang: Lang } = $props();
@@ -47,8 +48,11 @@
     return i.anyOf ? t('FARMER.ANY.' + i.anyOf) : name(i.name);
   }
 
+  /** «Inventario» es la mochila; el resto, nombres internos de ubicación. */
+  const placeLabel = (place: string) => (place === 'Inventario' ? t('CONTAINER.Inventario') : locationLabel(place, t));
+
   function ingredientWhere(i: DishIngredient): string {
-    if (i.have >= i.quantity) return t('FARMER.HAVE_IN', { n: i.have, places: i.places.slice(0, 2).join(', ') });
+    if (i.have >= i.quantity) return t('FARMER.HAVE_IN', { n: i.have, places: i.places.slice(0, 2).map(placeLabel).join(', ') });
     return i.have > 0 ? t('FARMER.HAVE_ONLY', { n: i.have }) : t('FARMER.HAVE_NONE');
   }
 
