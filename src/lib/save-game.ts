@@ -2,6 +2,7 @@ import {
   ISLAND_UPGRADES, type IslandUpgrade, JOJA_PARROT_COST_PER_WALNUT, TOTAL_GOLDEN_WALNUTS,
   WALNUT_SOURCES, type WalnutSource,
 } from './golden-walnut-data';
+import { MUSEUM_ARTIFACTS, MUSEUM_MINERALS } from './farmer-data';
 import { FURNITURE_FRONT, FURNITURE_SHEET, FURNITURE_SHEET_SIZE } from './furniture-sheets';
 import { itemSpriteFile } from './item-names';
 import { MAP_WARPS } from './map-warps';
@@ -548,6 +549,18 @@ export function getLocationVisual(name: string): LocationVisual {
     }
   }
 
+  // Museo: cada pieza donada (artefacto o mineral) en su pedestal. museumPieces es casilla → id.
+  for (const entry of toArray<any>(location.museumPieces?.item)) {
+    const name = museumPieceName(entry?.value?.string ?? entry?.value?.int);
+    const at = entry?.key?.Vector2;
+    if (!name || !at) continue;
+    // LibraryMuseum.draw sube la pieza 12 px (de 64): asoma sobre el pedestal.
+    visual.items.push({
+      spriteType: 'item/' + spriteName(name), label: name, width: 1,
+      tileX: Number(at.X), tileY: Number(at.Y) - 12 / 64, z: Number(at.Y),
+    });
+  }
+
   for (const furniture of toArray<any>(location.furniture?.Furniture)) {
     visual.items.push(...furnitureVisuals(furniture));
     // furniture_type 4 = cómoda; vacía no trae heldItems.
@@ -626,6 +639,13 @@ function treeVisual(feature: any, season: string): Omit<VisualEntity, 'entryLoca
   // 0 semilla, 1 brote, 2 plantón, 3-4 arbusto (este ya sobresale un poco).
   const sprite = `${wild}-${Math.min(stage, 3) + 1}`;
   return stage >= 3 ? small(sprite, 1.25) : small(sprite);
+}
+
+/** Id de una pieza del museo → nombre (artefactos y minerales de farmer-data). */
+let museumNames: Map<string, string> | undefined;
+function museumPieceName(id: unknown): string | undefined {
+  museumNames ??= new Map([...MUSEUM_ARTIFACTS, ...MUSEUM_MINERALS].map(p => [p.id, p.name]));
+  return museumNames.get(String(id ?? ''));
 }
 
 /** furniture_type: 0 silla, 1 banco, 2 sofá, 3 sillón (con parte delantera), 12 alfombra, 15 cama. */
