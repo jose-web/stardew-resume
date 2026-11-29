@@ -1,0 +1,1 @@
+import{G as e,J as t,P as n}from"./client.CyHCMV_5.js";import{E as r}from"./save-game.CXFunCc8.js";n(),typeof window<`u`&&((globalThis.__svelte??={}).v??=new Set).add(`5`);var i=Symbol(`i18n`);function a(e,n){let a={lang:e,t:r(n)};return t(i,a),a}function o(){return e(i)}export{o as n,a as t};
