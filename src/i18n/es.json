@@ -383,7 +383,8 @@
   },
   "FOOTER": {
     "MADE_BY": "Hecho por jose-web con ♥",
-    "CODE": "Código en GitHub"
+    "CODE": "Código en GitHub",
+    "DISCLAIMER": "Proyecto de fans sin ánimo de lucro. No está afiliado, patrocinado ni respaldado por ConcernedApe LLC. Stardew Valley y todos sus gráficos, nombres y demás contenido son propiedad de ConcernedApe LLC; todos los derechos reservados a su dueño."
   },
   "PERFECTION": {
     "TITLE": "Perfección",
@@ -491,7 +492,9 @@
       "CF_Fish": "Pescador maestro",
       "museumComplete": "Museo completo"
     },
-    "NO_SAVE": "Carga una partida para ver tu perfección."
+    "NO_SAVE": "Carga una partida para ver tu perfección.",
+    "MISSING_LIST": "Te faltan {{n}}:",
+    "LEFT_N": "faltan {{n}}"
   },
   "MONSTER_GOAL": {
     "Slimes": "Limos {{done}}/{{target}}",
@@ -804,6 +807,66 @@
       "MysteryBoxesOpened": "Cajas misteriosas abiertas",
       "achievements": "Logros",
       "eventsSeen": "Eventos vistos"
+    },
+    "PREVIEW": "{{name}}, tal como va vestido en la partida",
+    "ALMANAC": {
+      "TITLE": "Hoy y esta semana",
+      "DATE": "Hoy es",
+      "YEAR": "año {{n}}",
+      "WEEKDAY": {
+        "0": "Lunes",
+        "1": "Martes",
+        "2": "Miércoles",
+        "3": "Jueves",
+        "4": "Viernes",
+        "5": "Sábado",
+        "6": "Domingo"
+      },
+      "LUCK": "Suerte del día",
+      "LUCK_LEVEL": {
+        "great": "Los espíritus están muy contentos",
+        "good": "Los espíritus están de buen humor",
+        "neutral": "Los espíritus están neutrales",
+        "bad": "Los espíritus están algo molestos",
+        "awful": "Los espíritus están muy enfadados"
+      },
+      "LUCK_TIP": {
+        "great": "Gran día para la Caverna Calavera, las geodas y buscar tesoros.",
+        "good": "Buen día para minar y abrir geodas.",
+        "neutral": "Un día normal: nada especial que aprovechar.",
+        "bad": "Mejor dedicarte a la granja que a minar.",
+        "awful": "Evita las minas: hoy toca regar y recolectar."
+      },
+      "WEATHER_TOMORROW": "Tiempo de mañana",
+      "WEATHER": {
+        "Sun": "Soleado",
+        "Rain": "Lluvia",
+        "Storm": "Tormenta",
+        "Snow": "Nieve",
+        "Wind": "Viento",
+        "Festival": "Festival",
+        "Wedding": "Boda",
+        "GreenRain": "Lluvia verde"
+      },
+      "WEATHER_TIP": {
+        "Sun": "Toca regar los cultivos.",
+        "Rain": "No hace falta regar: buen día para pescar.",
+        "Storm": "No hace falta regar; los pararrayos cargan baterías.",
+        "Snow": "Invierno: busca bajo la nieve y en las minas.",
+        "Wind": "Hoy se ven más semillas y hojas volando.",
+        "Festival": "Mañana hay festival en el pueblo.",
+        "Wedding": "¡Mañana es tu boda!",
+        "GreenRain": "Lluvia verde: crece mucho la maleza y aparece musgo."
+      },
+      "MONEY": "Dinero",
+      "PER_DAY": "{{n}} g ganados de media al día",
+      "BIRTHDAYS": "Cumpleaños de los próximos 7 días",
+      "NO_BIRTHDAYS": "Nadie cumple años esta semana.",
+      "TODAY": "¡Hoy!",
+      "TOMORROW": "Mañana",
+      "IN_DAYS": "En {{n}} días",
+      "HEARTS": "Amistad: {{n}} corazones · el regalo de cumpleaños vale 8 veces más",
+      "LOVES": "Le encanta:"
     }
   }
 }

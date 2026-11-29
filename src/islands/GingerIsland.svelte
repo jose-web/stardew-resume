@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { asset } from '../lib/paths';
   import { slide } from 'svelte/transition';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
@@ -49,7 +50,7 @@
 </script>
 
 {#snippet walnut(size: number, cls = '')}
-  <svg class={cls} width={size} height={size} viewBox="0 0 10 10" aria-hidden="true"><ellipse cx="5" cy="5.4" rx="3.6" ry="3.2" fill="#D9A441" stroke="#7A4A10" stroke-width=".6"></ellipse></svg>
+  <img src={asset('assets/ui/walnut.png')} alt="" width={size} height={size} class={'pixelated ' + cls}>
 {/snippet}
 
 {#if !report}
@@ -65,10 +66,7 @@
     <article class="note -rotate-1 px-[22px] pt-[30px] pb-[22px] flex flex-col gap-4" aria-labelledby="walnuts-title">
       <span class="pin"></span>
       <h2 id="walnuts-title" class="m-0 flex items-center gap-2.5 font-label text-xl">
-        <svg width="24" height="24" viewBox="0 0 10 10" aria-hidden="true">
-          <ellipse cx="5" cy="5.4" rx="3.6" ry="3.2" fill="#D9A441" stroke="#7A4A10" stroke-width=".6"></ellipse>
-          <path d="M5 2.4v6" stroke="#7A4A10" stroke-width=".6"></path>
-        </svg>
+        {@render walnut(32)}
         {t('GINGER_ISLAND.WALNUTS_TITLE')}
       </h2>
       <div class="grid grid-cols-3 gap-2.5 text-center">
@@ -161,7 +159,7 @@
           <span class="flex-1 min-w-0 text-base">{t('GINGER_ISLAND.UPGRADE.' + upgrade.id)}</span>
           <span class="inline-flex items-center gap-1 shrink-0 font-bold">
             {upgrade.cost}
-            {@render walnut(14)}
+            {@render walnut(16)}
           </span>
         </div>
       {/each}
@@ -199,7 +197,7 @@
                 {#if source.missing === 0}
                   <svg class="shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F7D3A" stroke-width="3.2" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>
                 {:else}
-                  {@render walnut(14, 'shrink-0 mt-[3px]')}
+                  {@render walnut(16, 'shrink-0 mt-[3px]')}
                 {/if}
                 <div class="flex-1 min-w-0">
                   <p class="m-0">{t('WALNUTS.HINT.' + source.hint, { x: source.x, y: source.y })}</p>

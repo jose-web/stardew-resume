@@ -14,8 +14,10 @@ const PRECACHE_PATTERNS = [
   /^favicon\.(ico|svg)$/,
   /^icons\//,
   /^assets\/data\//,
-  /^assets\/npc\//,
   /^assets\/logo\.png$/,
+  // Las hojas de iconos de objetos, vecinos y mascotas (~350 KB): todos los iconos funcionan sin
+  // conexión. La de árboles no: solo la usa el mapa, como los fondos, y se guarda al verla.
+  /^assets\/atlas\/(?!trees\.png$)/,
 ];
 
 function walk(dir) {

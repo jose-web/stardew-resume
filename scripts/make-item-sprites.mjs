@@ -1,20 +1,20 @@
-// Copia a public/assets/item/ un sprite por objeto, sacado del paquete npm `stardew-valley-data` (MIT).
-// No sobrescribe los que ya hay: algunos están hechos a medida para el mapa (Chest, Weeds, Artifact_Spot...).
-// Uso:
+// Copia a <carpeta> un sprite por objeto, sacado del paquete npm `stardew-valley-data` (MIT), con
+// el nombre que usan las hojas de iconos (<clave>.png). make-item-atlas.mjs mete en atlas/extra.png
+// los que el juego no tiene como icono de inventario (herramientas, armas, recetas...). Uso:
 //   npm pack stardew-valley-data@1.1.1 && tar xzf stardew-valley-data-1.1.1.tgz
-//   node scripts/make-item-sprites.mjs ruta/a/package
-import { copyFileSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+//   node scripts/make-item-sprites.mjs ruta/a/package <carpeta>
+//   node scripts/make-item-atlas.mjs <carpeta de Stardew Valley> <carpeta>
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const pkg = process.argv[2];
-if (!pkg) {
-  console.error('Uso: node scripts/make-item-sprites.mjs <carpeta del paquete stardew-valley-data>');
+const [pkg, outDir] = process.argv.slice(2);
+if (!pkg || !outDir) {
+  console.error('Uso: node scripts/make-item-sprites.mjs <carpeta del paquete stardew-valley-data> <carpeta de salida>');
   process.exit(1);
 }
-const outDir = fileURLToPath(new URL('../public/assets/item/', import.meta.url));
+mkdirSync(outDir, { recursive: true });
 
-/** Igual que itemSpriteFile() en src/lib/item-names.ts. */
+/** Igual que spriteKey() en src/lib/item-names.ts, con «.png». */
 const spriteFile = name => name.replaceAll(' ', '_').replace(/[:?"*<>|/\\]/g, '') + '.png';
 
 // Carpetas que no son objetos de inventario (edificios, mapas, retratos, monstruos...).
@@ -85,15 +85,3 @@ for (const [name, image] of sprites) {
 }
 console.log(`${copied} sprites copiados, ${kept} ya existían (no se tocan)`);
 
-// Suelos y caminos colocados (whichFloor de la partida → assets/floor/<id>.png). El icono del objeto
-// es la propia baldosa. El 0 (madera) ya existe y además es el fondo del mapa esquemático.
-const FLOORS = [
-  'Wood Floor', 'Stone Floor', 'Weathered Floor', 'Crystal Floor', 'Straw Floor', 'Gravel Path', 'Wood Path',
-  'Crystal Path', 'Cobblestone Path', 'Stepping Stone Path', 'Brick Floor', 'Rustic Plank Floor', 'Stone Walkway Floor',
-];
-const floorDir = fileURLToPath(new URL('../public/assets/floor/', import.meta.url));
-FLOORS.forEach((name, id) => {
-  const target = join(floorDir, id + '.png');
-  const source = join(outDir, spriteFile(name));
-  if (!existsSync(target) && existsSync(source)) copyFileSync(source, target);
-});

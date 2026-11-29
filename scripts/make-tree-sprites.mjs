@@ -1,22 +1,20 @@
-// Genera public/assets/tree/ a partir del paquete npm `stardew-valley-data` (MIT): una imagen por
-// árbol y fase de crecimiento, y para los árboles adultos una por estación (el paquete las trae en
-// una tira de 4; aquí se cortan). Uso:
+// Genera la hoja de árboles public/assets/atlas/trees.png (y src/lib/tree-sheet.ts) a partir del
+// paquete npm `stardew-valley-data` (MIT): un dibujo por árbol y fase de crecimiento, y para los
+// árboles adultos uno por estación (el paquete las trae en una tira de 4; aquí se cortan). Uso:
 //   npm pack stardew-valley-data@1.1.1 && tar xzf stardew-valley-data-1.1.1.tgz
 //   node scripts/make-tree-sprites.mjs ruta/a/package
-// Nombres: <árbol>-<fase>.png (fases 1-4 o 1-2 en las palmeras), <árbol>-<estación>.png del adulto
-// y <frutal>-fruit.png del frutal con fruta. Los lee treeSprite() en src/lib/save-game.ts.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Claves: <árbol>-<fase> (fases 1-4 o 1-2 en las palmeras), <árbol>-<estación> del adulto y
+// <frutal>-fruit del frutal con fruta. Las elige treeVisual() en src/lib/save-game.ts.
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { packSheet } from './lib/pack-sheet.mjs';
 
 const pkg = process.argv[2];
 if (!pkg) {
   console.error('Uso: node scripts/make-tree-sprites.mjs <carpeta del paquete stardew-valley-data>');
   process.exit(1);
 }
-const outDir = fileURLToPath(new URL('../public/assets/tree/', import.meta.url));
-mkdirSync(outDir, { recursive: true });
 const src = (tree, file) => join(pkg, 'images/trees', tree, file);
 
 const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -45,33 +43,31 @@ function splitSeasons(file) {
   return frames.map(([from, to]) => {
     const frame = new PNG({ width: frameWidth, height });
     PNG.bitblt(png, frame, from, 0, to - from, height, Math.floor((frameWidth - (to - from)) / 2), 0);
-    return PNG.sync.write(frame);
+    return frame;
   });
 }
 
-let count = 0;
-const copy = (from, name) => {
-  if (!existsSync(from)) return;
-  copyFileSync(from, join(outDir, name));
-  count++;
+const sprites = [];
+const copy = (from, key) => {
+  if (existsSync(from)) sprites.push({ key, png: PNG.sync.read(readFileSync(from)) });
 };
 
 for (const tree of SEASONAL) {
-  for (let stage = 1; stage <= 4; stage++) copy(src(tree, `stage-${stage}.png`), `${tree}-${stage}.png`);
-  splitSeasons(src(tree, 'stage-5.png')).forEach((frame, i) => {
-    writeFileSync(join(outDir, `${tree}-${SEASONS[i]}.png`), frame);
-    count++;
-  });
+  for (let stage = 1; stage <= 4; stage++) copy(src(tree, `stage-${stage}.png`), `${tree}-${stage}`);
+  splitSeasons(src(tree, 'stage-5.png')).forEach((png, i) => sprites.push({ key: `${tree}-${SEASONS[i]}`, png }));
 }
-for (const tree of FRUIT) copy(src(tree, 'harvest.png'), `${tree}-fruit.png`);
+for (const tree of FRUIT) copy(src(tree, 'harvest.png'), `${tree}-fruit`);
 
 // Sin estaciones: la palmera tiene 3 fases y la seta y el místico, 5.
-copy(src('palm', 'stage-1.png'), 'palm-1.png');
-copy(src('palm', 'stage-2.png'), 'palm-2.png');
-copy(src('palm', 'stage-3.png'), 'palm.png');
+copy(src('palm', 'stage-1.png'), 'palm-1');
+copy(src('palm', 'stage-2.png'), 'palm-2');
+copy(src('palm', 'stage-3.png'), 'palm');
 for (const tree of ['mushroom', 'mystic']) {
-  for (let stage = 1; stage <= 4; stage++) copy(src(tree, `stage-${stage}.png`), `${tree}-${stage}.png`);
-  copy(src(tree, 'stage-5.png'), `${tree}.png`);
+  for (let stage = 1; stage <= 4; stage++) copy(src(tree, `stage-${stage}.png`), `${tree}-${stage}`);
+  copy(src(tree, 'stage-5.png'), tree);
 }
 
-console.log(`${count} sprites de árboles en public/assets/tree/`);
+await packSheet(sprites, {
+  file: 'trees.png', ts: 'src/lib/tree-sheet.ts', name: 'TREE_SHEET', width: 1024,
+  comment: 'Árboles por fase y, los adultos, por estación o con fruta (scripts/make-tree-sprites.mjs).',
+});

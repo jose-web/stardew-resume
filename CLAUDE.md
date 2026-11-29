@@ -36,17 +36,19 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
 - `src/pages/[lang]/*.astro`: one page per section, generated for `es` and `en` through `getStaticPaths = langStaticPaths`.
   - `src/pages/index.astro` redirects to the stored language, or to `es`.
   - `404.astro` sends unknown URLs home.
-- `src/layouts/Layout.astro`: `<head>`, the top bar, the hanging sign, nav, the upload dropzone and the footer. All of it is static, with no islands (see "Header without islands" below).
+- `src/layouts/Layout.astro`: `<head>`, the top bar, the hanging sign, nav, the upload dropzone and the footer. All of it is static, with no islands (see "Header without islands" below). The footer ends with the notice that this is an unofficial fan project and that Stardew Valley belongs to ConcernedApe (`FOOTER.DISCLAIMER`).
 - `src/islands/*.svelte`: root components hydrated by Astro. Each one receives `lang` and `messages` and calls `provideI18n()`.
 - `src/components/*.svelte`: shared Svelte components used inside islands: `FarmMap`, `PopupStack`, `Hearts`.
 - `src/lib/*`: plain TypeScript.
   - `save-game.ts`: loads and parses the save and queries it.
   - `progress.ts`: Perfection and Skull Cavern reports. It also exports the readers (`readStat`, `readCountMap`, ...) shared with `farmer.ts`.
-  - `farmer.ts`: the farmer page report.
+  - `farmer.ts`: the farmer page report and `getAlmanac()`.
+  - `farmer-sprite.ts`: the farmer preview (see "Farmer page extras").
+  - `map-export.ts`: «Guardar como imagen» on the map page.
   - Data tables: `golden-walnut-data.ts`, `perfection-data.ts`, `item-names-es.ts`, `farmer-data.ts`.
   - `item-names-es.ts` is **generated** with the official Spanish names (~1,900) by `node scripts/make-item-names.mjs <Stardew Valley folder>`. It reads each item's `[LocalizedText ...]` token from the game data and resolves it in `Strings/*.es-ES`. Don't edit it by hand.
   - `gift-taste-names.ts`: `giftTasteLabel()` translates the gift-taste entries. Items get their official name. Categories such as `All Fish (except Carp & Snail)` become «Todos los peces (excepto carpa y caracol)», with the right gender. A new category goes in `CATEGORIES_ES`.
-  - `farmer-data.ts` is **generated**: don't edit it by hand. Run `node scripts/make-farmer-data.mjs <unpacked stardew-valley-data package>`. It writes the recipes, fish, power books and museum lists, and copies the book and pet sprites to `public/assets/{book,pet}/`.
+  - `farmer-data.ts` is **generated**: don't edit it by hand. Run `node scripts/make-farmer-data.mjs <unpacked stardew-valley-data package>`. It writes the recipes, fish, power books and museum lists, and packs the pet portraits into `atlas/pets.png` (+ `src/lib/pet-sheet.ts`; key `<Dog|Cat>_<breed 0-4>`). Power book icons come from the item atlas, by name.
   - `paths.ts`: `asset()` and `pageUrl()`.
   - `popups.svelte.ts`: the popup stack state.
   - `pan-zoom.ts`: the map viewer action (see "Popup map system").
@@ -55,23 +57,27 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
   - `locations/`: every map's background as lossless WebP, 16 px per tile. Outdoor maps (the 8 farm types, Town, Beach...) come once per season: `Town_fall.webp`. They are drawn from the game's own maps by `node scripts/make-map-images.mjs <Stardew Valley folder>`, which reads the `.tbin` maps and tilesheets in `Content/` with `@xnb-js` and encodes with `sharp`. That script needs a local install of the game, so the images are committed, not built in CI.
     - `locationBackgroundUrl(name)` in `save-game.ts` picks the file. It resolves the farm type from `whichFarm`, the house from its upgrade level, the Community Center from the Joja/completion mail, animal buildings from their `buildingType`, `Cellar2..8` → `Cellar`, and the island names through `LOCATION_MAPS`.
     - With a background, `FarmMap` sizes the canvas from the image and leaves the outside black. Without one, it falls back to the schematic floor.
-  - `{building,item,terrain,tree,floor,farm}/`: sprite sheets, named after the in-game type with spaces turned into underscores (see `spriteName()` in `save-game.ts`).
-  - `npc/`: 16×16 head icons in the upload.farm style: the top of each character's first front-facing pose, made by `node scripts/make-npc-icons.mjs <Stardew Valley folder>` (Leo's sheet is `ParrotBoy`). `child-{baby,boy,girl}[-dark].png` are the farmer's children. Always build portrait URLs with `npcPortraitUrl(name)` from `src/lib/npc.ts`. It recognises children by their `whichKidIsThis`/`daysOld` fields, because xml2json loses `xsi:type="Child"`. The icons are precached.
-  - `ui/`: pieces of the game's menus for the chest window (menu frame as a 9-slice, its fill, the inventory slot, quality stars, the tiny stack digits, and the grey chest that gets tinted). Made by `node scripts/make-ui-sprites.mjs <Stardew Valley folder>`. The same script overwrites `building/Shipping_Bin.png` (`Buildings/Shipping Bin` is the open box; rows 5-19 are its mouth seen from above, and the closed lid with its handle (Cursors 134, 236, 30×15) is painted over them at (1, 5)) and `item/Mini-Shipping_Bin.png` (Craftables 248) with the game's own drawings.
-  - `floor/<whichFloor>.png`: placed floors and paths (0-12), copied from their item icons by `make-item-sprites.mjs`.
-  - `tree/`: every tree by growth stage, and mature ones by season (`oak-fall.png`, `cherry-fruit.png`...). They are generated by `node scripts/make-tree-sprites.mjs <unpacked stardew-valley-data package>`, which slices the package's 4-season strips with `pngjs`. `treeVisual()` in `save-game.ts` picks the sprite from `treeType`/`treeId`, `growthStage`, the save's season and the fruit on the tree. The greenhouse, the island and the desert always look like summer. Fruit is read from the 1.6 `<fruit>` items (older saves: `fruitsOnTree`), and `flipped` trees are mirrored.
-  - `terrain/`: `crops.png` is the game's crop sheet as-is, and `grass-<row>-<n>.png` are 1-4 grass tufts per season or grass type. Both are made by `node scripts/make-terrain-sprites.mjs <Stardew Valley folder>`. `cropFrame()` in `save-game.ts` picks the 16×32 frame like `Crop.getSourceRect`: phase, regrowth, dead crops, and the flower petals tinted with `tintColor` through `TintFilter`. `FarmMap` cuts the frame with CSS background percentages (`VisualEntity.frame`). `grassSprite()` picks the row from `grassType` and the season.
+  - **Sprite sheets first.** Whatever is shown many at a time is packed into one image and cut with CSS background percentages, so a page makes one request instead of dozens: item icons (`atlas/items.png`, `furniture.png`, `extra.png`), NPC faces (`atlas/npc.png`), grass tufts (`terrain/grass.png`), trees (`atlas/trees.png`), pets (`atlas/pets.png`), the crop sheet and the furniture sheets. Only buildings, the tilled soil, the chest UI pieces and the location backgrounds stay loose. Sheets of loose sprites (trees, pets) are packed by `scripts/lib/pack-sheet.mjs`, which writes the PNG and a `SpriteSheet` table (`src/lib/sprite-sheet.ts`, cut with `sheetSprite()`); the item and NPC sheets have their own scripts. Each generated sheet leaves a gap of transparent pixels around each sprite so the neighbour never bleeds in when scaled. After running a sprite script, run `node scripts/optimize-pngs.mjs --write`: it recompresses every PNG in `public/` losslessly with `sharp` and keeps only smaller, pixel-identical files (pngjs writes unoptimised PNGs).
+  - `{building,terrain}/`: loose sprites, named after the in-game type with spaces turned into underscores (see `spriteName()` in `save-game.ts`).
+  - **NPC faces** (`atlas/npc.png` + `src/lib/npc-icons.ts`, both generated by `node scripts/make-npc-icons.mjs <Stardew Valley folder>`): 16×16 head icons in the upload.farm style, the top of each character's first front-facing pose (Leo's sheet is `ParrotBoy`), in 18×18 cells. `child-{baby,boy,girl}[-dark]` are the farmer's children. Draw them with **`<NpcIcon name={...} class="w-10 h-10" />`** (`src/components/NpcIcon.svelte`); the class may add a border and a background colour, because `npcIconStyle()` in `src/lib/npc.ts` sets only the `background-image/size/position/repeat` longhands. It recognises children by their `whichKidIsThis`/`daysOld` fields, because xml2json loses `xsi:type="Child"`.
+  - `ui/`: pieces of the game's menus for the chest window (menu frame as a 9-slice, its fill, the inventory slot, quality stars, the tiny stack digits, and the grey chest that gets tinted). Made by `node scripts/make-ui-sprites.mjs <Stardew Valley folder>`. The same script overwrites `building/Shipping_Bin.png` (`Buildings/Shipping Bin` is the open box; rows 5-19 are its mouth seen from above, and the closed lid with its handle (Cursors 134, 236, 30×15) is painted over them at (1, 5)). `ui/schematic-floor.png` is a fixed asset: the wood tile repeated under maps that have no drawn background.
+  - **Trees** (`atlas/trees.png` + `src/lib/tree-sheet.ts`): every tree by growth stage, and mature ones by season (`oak-fall`, `cherry-fruit`...). Generated by `node scripts/make-tree-sprites.mjs <unpacked stardew-valley-data package>`, which slices the package's 4-season strips with `pngjs`. Only the map uses it, so it is not precached. `treeVisual()` in `save-game.ts` picks the sprite from `treeType`/`treeId`, `growthStage`, the save's season and the fruit on the tree. The greenhouse, the island and the desert always look like summer. Fruit is read from the 1.6 `<fruit>` items (older saves: `fruitsOnTree`), and `flipped` trees are mirrored.
+  - `terrain/`: `crops.png` is the game's crop sheet as-is, and `grass.png` holds the grass tufts: column n-1 = n tufts (1-4) in 26×30 cells, one row per entry of `GRASS_ROWS` (`src/lib/map-sprites.ts`, same order as the script). Both are made by `node scripts/make-terrain-sprites.mjs <Stardew Valley folder>`. `cropFrame()` in `save-game.ts` picks the 16×32 frame like `Crop.getSourceRect`: phase, regrowth, dead crops, and the flower petals tinted with `tintColor` through `TintFilter`. `FarmMap` cuts the frame with CSS background percentages (`VisualEntity.frame`). `grassSprite()` picks the row from `grassType` and the season.
   - `furniture/`: the game's furniture sheets (`furniture`, `furniture_2`, `joja_furniture`...) and their `Front` parts, copied by `node scripts/make-furniture-sprites.mjs <Stardew Valley folder>`. It also generates `src/lib/furniture-sheets.ts` (which sheet each `itemId` uses, from field 9 of `Data/Furniture`, and the sheet sizes); don't edit it by hand. `furnitureVisuals()` in `save-game.ts` reads `location.furniture`. The save already holds the visible `sourceRect` (rotation applied) and the `boundingBox` on the floor, so the sprite stands on the bottom of that box. Beds add their blanket (the next rect), seats add their `Front` layer, rugs get `z: 0`, and a table's `heldObject` is drawn on top. `FarmMap` cuts the layers with `sheetStyle()`. The random cactus (`RandomizedPlantFurniture`, `FreeCactus`) has no usable `sourceRect`. `cactusVisual()` stacks three 16×16 pieces from `FreeCactuses.png`: `topIndex` counted from row 0, `middleIndex` from row 3 (+24) and `bottomIndex` from row 6 (+48). The body sinks 6 px into the pot. Each layer is placed with `band`.
-  - `item/` has a sprite for every object (~2,000). Most come from the `stardew-valley-data` package (`node scripts/make-item-sprites.mjs <unpacked package>`). The rest (clothes, hats, furniture, big craftables, 1.6 objects) are cut from the game textures by `node scripts/make-game-item-sprites.mjs <Stardew Valley folder>`, which reads `Data/Objects`, `BigCraftables`, `Shirts`, `Pants`, `Furniture`, `hats` and `Boots` to know each sprite. Shirts and pants are tinted with their default colour.
-    - `scripts/lib/game-data-readers.mjs` teaches `@xnb-js` the 1.6 data classes (`ObjectData`, `ShirtData`...). Each reader lists the fields in the game's declaration order; if the game changes a class, the reader throws an error naming the field where it got misaligned. The script never overwrites existing files: some (`Chest`, `Weeds`, `Twig`, `Artifact_Spot`) are tuned for the map.
-  - Build item sprite URLs with `itemSpriteUrl(name)` from `src/lib/item-names.ts`. It strips characters Windows doesn't allow in file names and maps flavored artisan goods («Melon Jelly», «Pickled Tomato») to their generic sprite. Pair it with `onload={hideSpriteFallback}` and `onerror={hideBrokenImage}`, so the text fallback shows until the image really loads.
+  - **Item icons** live only in the atlas (there is no `item/` folder any more): `atlas/items.png` (objects, big craftables, boots, hats, shirts, pants), `atlas/furniture.png` and `atlas/extra.png`, every inventory icon at its game size, packed in shelves with 1 px transparent padding. `node scripts/make-item-atlas.mjs <Stardew Valley folder> [<extras folder>]` makes them and generates `src/lib/item-atlas.ts` (key → `[sheet, x, y, w, h]`; don't edit it by hand). The sheets are precached (~350 KB with the NPC one).
+    - `items.png` and `furniture.png` are cut from the game textures by `scripts/lib/game-icons.mjs`, which reads `Data/Objects`, `BigCraftables`, `Shirts`, `Pants`, `Furniture`, `hats` and `Boots` to know each sprite. Shirts and pants are tinted with their default colour. Ground litter (`Type: "Litter"`: mine rocks, weeds, twigs) goes last, because many of those objects are also called «Stone»/«Weeds» and must not win over the real item (stone 390). `make-item-names.mjs` uses the same order, so «Stone» is «Piedra» and not «Piedra de diamantes».
+    - `extra.png` holds what the game has no inventory icon for (tools, weapons, recipes, mine nodes...), from the `stardew-valley-data` package: `node scripts/make-item-sprites.mjs <unpacked package> <folder>` writes them named by key, and the atlas script takes that folder, skips what the game already has and shrinks the 3× sprites back to 1× when every 3×3 block is one colour. Without the folder it rebuilds `extra.png` from itself (the crops in `item-atlas.ts`), so the game sheets can be regenerated without the package.
+    - `scripts/lib/game-data-readers.mjs` teaches `@xnb-js` the 1.6 data classes (`ObjectData`, `ShirtData`...). Each reader lists the fields in the game's declaration order; if the game changes a class, the reader throws an error naming the field where it got misaligned.
+    - In the UI, draw icons with **`<ItemIcon name={...} class="w-6 h-6" fallback="?" />`** (`src/components/ItemIcon.svelte`). It crops the sheet (`atlasIcon()` in `src/lib/item-icons.ts`), fits non-square icons (16×32 machines, 20×20 hats) without stretching, and shows `fallback` for items with no icon. The key is `itemIconKey(name)` from `src/lib/item-names.ts`: `spriteKey()` (spaces to underscores, no characters Windows forbids in file names) after mapping flavored artisan goods («Melon Jelly», «Pickled Tomato») to their generic icon.
+    - `item-icons.ts` is kept apart from `item-names.ts` so only the islands that draw icons download the table. Static `.astro` pages can call `atlasSprite()`/`sheetBackground()` in the frontmatter (the Stone Junimo on the info page): it runs at build time and ships no JavaScript.
+    - **On the map**, `src/lib/map-sprites.ts` turns a `spriteType` into sheet crops: `item/<key>` → its atlas icon, `floor/<whichFloor>` → the icon of that floor item (`FLOORS`: the placed tile is its icon), `terrain/grass-<row>-<n>` → its cell in `grass.png`, `tree/<key>` → its crop in `trees.png`. `Weeds`, `Twig` and `Artifact_Spot` are not drawn (the map background already shows the ground). `entityLayers()` is used by `FarmMap`, `map-export.ts` and `ChestSprite`; anything else (`building/`, `terrain/tilled-land`) is still a loose PNG. The farmer preview cuts the hat from the atlas too.
   - `data/gift-tastes.json`: fetched on demand.
 
 ## URLs and the base path
 
 The site is deployed to GitHub Pages under `/stardew-resume/`: `base` in `astro.config.mjs`, with `trailingSlash: 'always'`.
 
-- **Never hardcode `/assets/...` or page paths.** Use `asset('assets/item/Chest.png')` and `pageUrl(lang, 'social')` from `src/lib/paths.ts`.
+- **Never hardcode `/assets/...` or page paths.** Use `asset('assets/atlas/items.png')` and `pageUrl(lang, 'social')` from `src/lib/paths.ts`.
 - The map's location is data from the save, so it goes in the query string, not the path: `pageUrl(lang, 'map', { location, tileX, tileY })` produces `/es/map/?location=Greenhouse`.
 
 ## Save-game domain model (`src/lib/save-game.ts`)
@@ -161,6 +167,31 @@ Transitions use native **cross-document View Transitions**. There is no client r
 - Every duration goes through `motionDuration()`, which returns 0 under `prefers-reduced-motion`.
 - Svelte 5 transitions are local: one nested inside a block that is created together with its parent (e.g. the dialog inside `{#each popups.stack}` → `{#if}`) needs `|global`, or it won't play.
 
+## Farmer page extras
+
+- **Farmer preview** (`FarmerPreview.svelte` + `src/lib/farmer-sprite.ts`). The player is drawn facing down, like `FarmerRenderer`, from the textures in `public/assets/farmer/` (`node scripts/make-farmer-preview.mjs <Stardew Valley folder>`). The layers, in order:
+  1. The base body, frame 0, with its palette swapped: skin from `skinColors` row `skin`, the iris to `newEyeColor`, boots from `shoeColors` row `shoes`.
+  2. Pants (192×688 blocks, tinted).
+  3. The 8×8 shirt, with the `+128` dye mask tinted when `dyeable`.
+  4. Arms (+96 px), with the sleeves recoloured from the shirt's three most used colours.
+  5. The accessory (beards tinted with the hair colour).
+  6. The tinted hairstyle, skipped when the hat's `hairDrawType` is 2.
+  7. The hat, from its 20×20 item icon (some icons are 3× and get scaled down).
+- **«Hoy y esta semana»** (`FarmerAlmanac.svelte`, `getAlmanac()` in `farmer.ts`):
+  - the date and weekday (day 1 of each season is a Monday);
+  - the daily luck as the fortune teller words it, with a tip;
+  - tomorrow's weather with a tip;
+  - money now and the average earned per day;
+  - birthdays in the next 7 days (`birthday_Season`/`birthday_Day` on each NPC) with hearts and their top loved gifts, fetched on demand from `data/gift-tastes.json`.
+- **Icons.** `ui/coin.png` (Cursors 193, 373) and `ui/walnut.png` (springobjects 73, 16×16) replace the hand-drawn SVGs in the header and on the island page. Use them at whole-number scales.
+
+## Perfection lists
+
+`progress.ts` lists what is missing, not just how many:
+- Shipped, cooking and fish come from `src/lib/object-ids.ts` (**generated**: object id → internal name, `node scripts/make-object-ids.mjs <Stardew Valley folder>`). It names the generic flavored goods by id (`DriedFruit` → «Dried Fruit»…).
+- Crafting uses its recipe names.
+- `PerfectionDetail` can carry `item` (shown with its sprite and translated name), `npc` (shown with the head icon) or `left` (walnuts missing per island area, from `getGoldenWalnutReport()`).
+
 ## Location names and zones (`src/lib/locations.ts`)
 
 - The map menu groups locations by zone: farm, Pelican Town, mountain, Cindersap Forest, beach, Calico Desert, Ginger Island, other. `ZONE_OF` maps each location; cellars and `Island*` are matched by pattern.
@@ -233,8 +264,8 @@ The site is an installable PWA that works offline.
 - **Service worker:**
   - The source is the template `src/pwa/sw.js`.
   - The `integrations/pwa.mjs` Astro integration writes `dist/sw.js` on `astro:build:done`.
-  - It fills in `VERSION` (a hash of the precached files) and `PRECACHE`: every HTML page, `_astro/`, icons, the manifest, `assets/data/`, `assets/npc/` (the NPC icons, a few KB) and `assets/logo.png`.
-  - **Don't precache sprites or location backgrounds.** They are >10 MB and get cached at runtime instead.
+  - It fills in `VERSION` (a hash of the precached files) and `PRECACHE`: every HTML page, `_astro/`, icons, the manifest, `assets/data/`, `assets/atlas/` except `trees.png` (the item, NPC and pet sheets, ~350 KB) and `assets/logo.png`.
+  - **Don't precache sprites or location backgrounds.** They are >10 MB and get cached at runtime instead. The exception is `assets/atlas/` (the icon sheets), minus the tree sheet.
 
 **Caching strategy.**
 

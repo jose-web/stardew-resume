@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { npcPortraitUrl } from '../lib/npc';
+  import NpcIcon from '../components/NpcIcon.svelte';
   import Hearts from '../components/Hearts.svelte';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
@@ -30,8 +30,7 @@
 <div data-stagger class="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5 max-h-[34rem] overflow-y-auto">
   {#each friends as friend (friend.name)}
     <div class="flex items-center gap-2.5 p-2 border-b-2 border-dotted border-cork">
-      <img class="w-10 h-10 pixelated shrink-0 border-[3px] border-ink bg-tan"
-        src={npcPortraitUrl(friend.name)} alt="" loading="lazy">
+      <NpcIcon name={friend.name} class="w-10 h-10 border-[3px] border-ink bg-tan" />
       <div class="flex-1 min-w-0 flex flex-col gap-1">
         <div class="flex justify-between gap-2">
           <span class="font-medium truncate">{friend.name}</span>

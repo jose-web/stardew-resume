@@ -1,4 +1,5 @@
-import { friendshipHearts, getSave, toArray } from './save-game';
+import { OBJECT_NAMES } from './object-ids';
+import { friendshipHearts, getGoldenWalnutReport, getSave, toArray } from './save-game';
 import {
   MONSTER_GOALS, OBELISK_TYPES, PERFECTION_COOKING_IDS, PERFECTION_CRAFTING_NAMES, PERFECTION_FISH_IDS,
   PERFECTION_SHIPPED_IDS, PERFECTION_VILLAGERS, SKILL_LEVEL_KEYS, STARDROP_FLAGS,
@@ -14,6 +15,20 @@ export interface PerfectionDetail {
   raw?: boolean;
   params?: Record<string, string | number>;
   done: boolean;
+  /** Si la línea es un objeto: su nombre interno (para el icono y el nombre traducido). */
+  item?: string;
+  /** Si la línea es un vecino: su nombre (para su cara). */
+  npc?: string;
+  /** Cuántos faltan en esa línea (las nueces por zona). */
+  left?: number;
+}
+
+/** Lo que falta de una lista de ids de objeto, como líneas con su icono. */
+function missingObjects(ids: readonly string[], has: (id: string) => boolean): PerfectionDetail[] {
+  return ids.filter(id => !has(id)).map(id => {
+    const name = OBJECT_NAMES[id] ?? id;
+    return { key: name, raw: true, item: name, done: false };
+  });
 }
 
 export interface PerfectionCategory {
@@ -105,7 +120,7 @@ export function getPerfection(): PerfectionReport | null {
       id: 'shipped',
       count: PERFECTION_SHIPPED_IDS.filter(id => shipped.has(id)).length,
       total: PERFECTION_SHIPPED_IDS.length,
-      details: [],
+      details: missingObjects(PERFECTION_SHIPPED_IDS, id => shipped.has(id)),
     },
     {
       id: 'obelisks',
@@ -135,7 +150,7 @@ export function getPerfection(): PerfectionReport | null {
         .filter(([name, max]) => (friendship.get(name) ?? 0) < max * 250)
         .map(([name, max]) => ({ name, max, hearts: Math.floor((friendship.get(name) ?? 0) / 250) }))
         .sort((a, b) => (b.hearts / b.max) - (a.hearts / a.max))
-        .map(v => ({ key: `${v.name} ${v.hearts}/${v.max}`, raw: true, done: false })),
+        .map(v => ({ key: `${v.name} ${v.hearts}/${v.max}`, raw: true, done: false, npc: v.name })),
     },
     {
       id: 'farmerLevel',
@@ -155,25 +170,26 @@ export function getPerfection(): PerfectionReport | null {
       id: 'cooking',
       count: PERFECTION_COOKING_IDS.filter(id => (cooked.get(id) ?? 0) > 0).length,
       total: PERFECTION_COOKING_IDS.length,
-      details: [],
+      details: missingObjects(PERFECTION_COOKING_IDS, id => (cooked.get(id) ?? 0) > 0),
     },
     {
       id: 'crafting',
       count: PERFECTION_CRAFTING_NAMES.filter(name => (crafted.get(name) ?? 0) > 0).length,
       total: PERFECTION_CRAFTING_NAMES.length,
-      details: [],
+      details: PERFECTION_CRAFTING_NAMES.filter(name => !((crafted.get(name) ?? 0) > 0))
+        .map(name => ({ key: name, raw: true, item: name, done: false })),
     },
     {
       id: 'fish',
       count: PERFECTION_FISH_IDS.filter(id => fish.has(id)).length,
       total: PERFECTION_FISH_IDS.length,
-      details: [],
+      details: missingObjects(PERFECTION_FISH_IDS, id => fish.has(id)),
     },
     {
       id: 'walnuts',
       count: Math.min(walnuts, TOTAL_GOLDEN_WALNUTS),
       total: TOTAL_GOLDEN_WALNUTS,
-      details: [],
+      details: walnutDetails(),
     },
   ];
 
@@ -189,6 +205,18 @@ export function getPerfection(): PerfectionReport | null {
   const waivers = Number(save.perfectionWaivers ?? 0);
   const total = Math.min(100, full.reduce((sum, c) => sum + c.earned, 0) + waivers);
   return { categories: full, waivers, total };
+}
+
+/** Nueces que faltan, por zona de la isla (el detalle de cada una está en la página de la isla). */
+function walnutDetails(): PerfectionDetail[] {
+  const report = getGoldenWalnutReport();
+  if (!report || report.remaining <= 0) return [];
+  const byArea = new Map<string, number>();
+  for (const source of report.sources) {
+    if (source.missing > 0) byArea.set(source.area, (byArea.get(source.area) ?? 0) + source.missing);
+  }
+  return [...byArea.entries()].sort((a, b) => b[1] - a[1])
+    .map(([area, left]) => ({ key: 'WALNUTS.AREA.' + area, left, done: false }));
 }
 
 export function getSkullCavern(): SkullCavernReport | null {

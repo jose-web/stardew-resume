@@ -4,7 +4,7 @@ import {
 } from './golden-walnut-data';
 import { MUSEUM_ARTIFACTS, MUSEUM_MINERALS } from './farmer-data';
 import { FURNITURE_FRONT, FURNITURE_SHEET, FURNITURE_SHEET_SIZE } from './furniture-sheets';
-import { itemSpriteFile } from './item-names';
+import { spriteKey } from './item-names';
 import { MAP_WARPS } from './map-warps';
 import { asset } from './paths';
 
@@ -470,7 +470,7 @@ export function getLocationNames(): string[] {
 }
 
 function spriteName(name: string): string {
-  return itemSpriteFile(name).slice(0, -4).replace('Rarecrow', 'Scarecrow');
+  return spriteKey(name).replace('Rarecrow', 'Scarecrow');
 }
 
 export function getLocationVisual(name: string): LocationVisual {
@@ -589,7 +589,7 @@ export function getLocationVisual(name: string): LocationVisual {
 }
 
 // ---------------------------------------------------------------------------
-// Árboles (sprites de public/assets/tree/, generados por scripts/make-tree-sprites.mjs)
+// Árboles (en la hoja atlas/trees.png, generada por scripts/make-tree-sprites.mjs; ver map-sprites.ts)
 // ---------------------------------------------------------------------------
 
 /** treeType de los árboles silvestres → sprite. 10-12 son los de la lluvia verde. */

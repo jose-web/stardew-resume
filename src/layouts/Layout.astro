@@ -100,16 +100,12 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
         <div class="vt-topbar bg-ink text-[#FFD894] flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5">
           <div class="flex flex-wrap items-center gap-x-[22px] gap-y-1">
             <span class="inline-flex items-center gap-2">
-              <svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true">
-                <path d="M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1z" fill="#F2C14E" stroke="#8A5A00" stroke-width=".6"></path>
-              </svg>
+              <!-- Iconos del juego: la moneda de oro (Cursors) y la nuez dorada. -->
+              <img src={asset('assets/ui/coin.png')} alt="" width="18" height="20" class="pixelated">
               <strong><span data-summary="money">0</span> g</strong>
             </span>
             <span class="inline-flex items-center gap-2">
-              <svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true">
-                <ellipse cx="5" cy="5.4" rx="3.6" ry="3.2" fill="#D9A441" stroke="#7A4A10" stroke-width=".6"></ellipse>
-                <path d="M5 2.4v6" stroke="#7A4A10" stroke-width=".6"></path>
-              </svg>
+              <img src={asset('assets/ui/walnut.png')} alt="" width="16" height="16" class="pixelated">
               <span><strong data-summary="walnuts">0</strong> {t('HEADER.WALNUTS')}</span>
             </span>
           </div>
@@ -348,6 +344,10 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
           <span>{t('FOOTER.MADE_BY')}</span>
           <a href="https://github.com/jose-web/stardew-resume" target="_blank" rel="noopener noreferrer" class="text-orange hover:text-orange">{t('FOOTER.CODE')}</a>
         </div>
+        <!-- Aviso legal: proyecto de fans, sin relación con el dueño del juego. -->
+        <p class="m-0 bg-ink border-t-2 border-[#4A2006] text-[#c9a777] px-6 pb-4 pt-3 text-center text-sm leading-snug">
+          {t('FOOTER.DISCLAIMER')}
+        </p>
       </footer>
     </div>
 

@@ -1,9 +1,11 @@
 // Cultivos y hierba del mapa (public/assets/terrain/), sacados de TU instalación de Stardew Valley:
 //   crops.png                TileSheets/crops tal cual: el mapa recorta cada fase con CSS
-//   grass-<fila>-<n>.png     n matas (1-4) de hierba de TerrainFeatures/grass, colocadas como las
-//                            dibuja Grass.draw. <fila> es el desplazamiento vertical en la hoja: 0, 20,
-//                            40, 80 la hierba normal en primavera, verano, otoño e invierno; 60 cueva,
-//                            100 lava, 120 cueva 2; 160-220 la hierba azul por estación.
+//   grass.png                hoja con las matas de hierba de TerrainFeatures/grass, colocadas como
+//                            las dibuja Grass.draw: columna n-1 = n matas (1-4), de 24×28 en celdas de 26×30;
+//                            una fila por cada <fila> de GRASS_ROWS (src/lib/map-sprites.ts), que es el
+//                            desplazamiento vertical en la textura: 0, 20, 40, 80 la hierba normal en
+//                            primavera, verano, otoño e invierno; 60 cueva, 100 lava, 120 cueva 2;
+//                            160-220 la hierba azul por estación.
 // Uso:
 //   node scripts/make-terrain-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,6 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bufferToContents, setReaders } from '@xnb-js/core';
 import * as Readers from '@xnb-js/readers';
+import sharp from 'sharp';
 import { PNG } from 'pngjs';
 
 const gameDir = process.argv[2];
@@ -49,12 +52,15 @@ function over(src, dst, sx, sy, w, h, dx, dy) {
 const grass = PNG.sync.read(await texture('TerrainFeatures/grass'));
 const TUFTS = [[0, 0], [8, 0], [0, 8], [8, 8]];
 const WEED = [0, 1, 2, 1];
+// El mismo orden que GRASS_ROWS en src/lib/map-sprites.ts.
 const ROWS = [0, 20, 40, 60, 80, 100, 120, 160, 180, 200, 220];
-for (const row of ROWS) {
+// Cada casilla de 24×28 va en una celda de 26×30, con 1 px transparente alrededor para que al
+// escalar no asome la vecina.
+const sheet = new PNG({ width: 4 * 26, height: ROWS.length * 30 });
+ROWS.forEach((row, r) => {
   for (let n = 1; n <= 4; n++) {
-    const out = new PNG({ width: 24, height: 28 });
-    for (let i = 0; i < n; i++) over(grass, out, WEED[i] * 15, row, 15, 20, TUFTS[i][0], TUFTS[i][1]);
-    writeFileSync(join(OUT, `grass-${row}-${n}.png`), PNG.sync.write(out));
+    for (let i = 0; i < n; i++) over(grass, sheet, WEED[i] * 15, row, 15, 20, (n - 1) * 26 + 1 + TUFTS[i][0], r * 30 + 1 + TUFTS[i][1]);
   }
-}
+});
+await sharp(PNG.sync.write(sheet)).png({ compressionLevel: 9, effort: 10 }).toFile(join(OUT, 'grass.png'));
 console.log('Cultivos y hierba en public/assets/terrain/');

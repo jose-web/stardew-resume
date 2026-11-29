@@ -3,7 +3,7 @@ import type { Lang } from '../i18n/translate';
 /** Base del sitio sin barra final ('' en la raíz, '/stardew-resume' en GitHub Pages). */
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-/** URL de un fichero de public/, p. ej. asset('assets/item/Chest.png'). */
+/** URL de un fichero de public/, p. ej. asset('assets/atlas/items.png'). */
 export function asset(path: string): string {
   return `${BASE}/${path.replace(/^\//, '')}`;
 }

@@ -4,6 +4,7 @@ import {
 } from './farmer-data';
 import { PERFECTION_COOKING_IDS, PERFECTION_CRAFTING_NAMES, PERFECTION_FISH_IDS } from './perfection-data';
 import { readCountMap, readIdSet, readItems, readMail, readStat } from './progress';
+import { readFarmerLook, type FarmerLook } from './farmer-sprite';
 import { getSave, searchItem, toArray } from './save-game';
 
 export type SkillId = 'farming' | 'fishing' | 'foraging' | 'mining' | 'combat';
@@ -106,6 +107,8 @@ export interface FarmerReport {
     minerals: { done: number; total: number; missing: MuseumPiece[] };
   };
   stats: { key: string; value: number }[];
+  /** Aspecto para la vista previa (farmer-sprite.ts). */
+  look: FarmerLook | null;
 }
 
 /** Orden de la partida en experiencePoints y en el número de profesión (id / 6). */
@@ -287,6 +290,7 @@ export function getFarmerReport(): FarmerReport | null {
       { key: 'achievements', value: toArray(player.achievements?.int).length },
       { key: 'eventsSeen', value: toArray(player.eventsSeen?.int ?? player.eventsSeen?.string).length },
     ],
+    look: readFarmerLook(player),
   };
 }
 
@@ -331,4 +335,77 @@ function readPet(mail: Set<string>): PetStatus | null {
     }
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------
+// Hoy y esta semana: fecha, suerte, tiempo de mañana, cumpleaños y dinero
+// ---------------------------------------------------------------------------
+
+export interface UpcomingBirthday {
+  name: string;
+  day: number;
+  season: string;
+  /** Días que faltan (0 = hoy). */
+  inDays: number;
+  hearts: number;
+}
+
+export interface Almanac {
+  day: number;
+  season: string;
+  year: number;
+  /** 0 lunes … 6 domingo (el día 1 de cada estación es lunes). */
+  weekday: number;
+  rainingToday: boolean;
+  /** Tiempo de mañana tal como lo guarda la partida (Sun, Rain, Storm, Snow, Wind, Festival...). */
+  tomorrow: string;
+  /** Suerte del día: -0.1 … 0.1 (lo que dice el canal de la adivina). */
+  luck: number;
+  birthdays: UpcomingBirthday[];
+  money: { current: number; earned: number; perDay: number };
+}
+
+const SEASON_ORDER = ['spring', 'summer', 'fall', 'winter'];
+
+/** Lo que conviene saber hoy para planear el día y la semana. */
+export function getAlmanac(): Almanac | null {
+  const save = getSave();
+  if (!save?.player) return null;
+  const player = save.player;
+  const day = Number(save.dayOfMonth ?? player.dayOfMonthForSaveGame ?? 1);
+  const season = String(save.currentSeason ?? 'spring').toLowerCase();
+  const year = Number(save.year ?? player.yearForSaveGame ?? 1);
+  const seasonIndex = Math.max(0, SEASON_ORDER.indexOf(season));
+  const today = seasonIndex * 28 + day;
+
+  const points = new Map(readItems(player.friendshipData).map(item =>
+    [String(item?.key?.string ?? ''), Number(item?.value?.Friendship?.Points ?? 0)]));
+
+  const seen = new Set<string>();
+  const birthdays: UpcomingBirthday[] = [];
+  for (const location of toArray<any>(save.locations?.GameLocation)) {
+    for (const npc of toArray<any>(location?.characters?.NPC)) {
+      const name = String(npc?.name ?? '');
+      const bDay = Number(npc?.birthday_Day ?? 0);
+      const bSeason = String(npc?.birthday_Season ?? '').toLowerCase();
+      if (!name || !bDay || !SEASON_ORDER.includes(bSeason) || seen.has(name) || !points.has(name)) continue;
+      seen.add(name);
+      const when = SEASON_ORDER.indexOf(bSeason) * 28 + bDay;
+      const inDays = (when - today + 112) % 112;
+      if (inDays <= 7) birthdays.push({ name, day: bDay, season: bSeason, inDays, hearts: Math.floor((points.get(name) ?? 0) / 250) });
+    }
+  }
+  birthdays.sort((a, b) => a.inDays - b.inDays);
+
+  const daysPlayed = Math.max(1, readStat(player, 'daysPlayed'));
+  const earned = Number(player.totalMoneyEarned ?? 0);
+  return {
+    day, season, year,
+    weekday: (day - 1) % 7,
+    rainingToday: save.isRaining === 'true',
+    tomorrow: String(save.weatherForTomorrow ?? 'Sun'),
+    luck: Number(save.dailyLuck ?? 0),
+    birthdays,
+    money: { current: Number(player.money ?? 0), earned, perDay: Math.round(earned / daysPlayed) },
+  };
 }

@@ -1,3 +1,4 @@
+import { entityLayers, layersAspect } from './map-sprites';
 import { asset } from './paths';
 import type { ChestVisual, LocationVisual, SheetSprite, VisualEntity } from './save-game';
 
@@ -65,10 +66,11 @@ async function spriteJob(e: VisualEntity, url: string): Promise<Draw | null> {
 }
 
 async function layersJob(e: VisualEntity, layers: SheetSprite[]): Promise<Draw | null> {
+  if (layers.length === 0) return null;
   const loaded = await Promise.all(layers.map(l => load(l.url)));
   return ctx => {
     const w = e.width * T;
-    const boxH = w / (e.aspect ?? layers[0].w / layers[0].h);
+    const boxH = w / layersAspect(e, layers);
     const x = e.tileX * T;
     const top = (e.tileY + 1) * T - boxH;
     mirrored(ctx, e.flip, x, w, () => layers.forEach((l, i) => {
@@ -113,7 +115,13 @@ async function chestJob(chest: ChestVisual): Promise<Draw | null> {
       if (overlay) ctx.drawImage(overlay, x, y, w, h);
     };
   }
-  return spriteJob(chest, asset(`assets/${chest.spriteType}.png`));
+  return layersJob(chest, entityLayers(chest) ?? []);
+}
+
+/** Una cosa del mapa: recortada de una hoja si la tiene, si no su PNG suelto. */
+function entityJob(e: VisualEntity): Promise<Draw | null> {
+  const layers = entityLayers(e);
+  return layers ? layersJob(e, layers) : spriteJob(e, asset(`assets/${e.spriteType}.png`));
 }
 
 /**
@@ -131,7 +139,7 @@ export async function renderMapImage(visual: LocationVisual, size: { w: number; 
   if (background) {
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
   } else {
-    const floor = await load(asset('assets/floor/0.png'));
+    const floor = await load(asset('assets/ui/schematic-floor.png'));
     if (floor) {
       // El suelo esquemático: la baldosa repetida a una casilla.
       for (let y = 0; y < size.h; y++) for (let x = 0; x < size.w; x++) ctx.drawImage(floor, x * T, y * T, T, T);
@@ -146,10 +154,10 @@ export async function renderMapImage(visual: LocationVisual, size: { w: number; 
     if (draw) jobs.push({ z: Math.floor(e.z ?? e.tileY), order: mine, draw });
   };
   const pending: Promise<void>[] = [];
-  for (const b of visual.buildings) pending.push(add(b, spriteJob(b, asset(`assets/${b.spriteType}.png`))));
-  for (const i of visual.items) pending.push(add(i, i.layers ? layersJob(i, i.layers) : spriteJob(i, asset(`assets/${i.spriteType}.png`))));
+  for (const b of visual.buildings) pending.push(add(b, entityJob(b)));
+  for (const i of visual.items) pending.push(add(i, entityJob(i)));
   for (const c of visual.chests) pending.push(add(c, chestJob(c)));
-  for (const t of visual.terrains) pending.push(add(t, t.frame ? cropJob(t) : spriteJob(t, asset(`assets/${t.spriteType}.png`))));
+  for (const t of visual.terrains) pending.push(add(t, t.frame ? cropJob(t) : entityJob(t)));
   await Promise.all(pending);
 
   jobs.sort((a, b) => a.z - b.z || a.order - b.order);

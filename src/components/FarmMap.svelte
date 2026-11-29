@@ -3,6 +3,7 @@
   import { useI18n } from '../i18n/context';
   import { hideBrokenImage, itemDisplayName } from '../lib/item-names';
   import ChestSprite from './ChestSprite.svelte';
+  import { entityLayers, layersAspect } from '../lib/map-sprites';
   import TintFilter, { tintFilterId } from './TintFilter.svelte';
   import { groupByZone, locationLabel, locationZone } from '../lib/locations';
   import { panZoom, type PanZoomControls, type PanZoomOptions, type PanZoomView } from '../lib/pan-zoom';
@@ -116,7 +117,7 @@
   }
 
   const floorStyle = $derived(
-    `background-image:url(${asset('assets/floor/0.png')}); background-repeat:repeat; background-size:${widthPct(1)}% ${heightPct(1)}%;`,
+    `background-image:url(${asset('assets/ui/schematic-floor.png')}); background-repeat:repeat; background-size:${widthPct(1)}% ${heightPct(1)}%;`,
   );
 
   // --- Visor: zoom, arrastre, minimapa, cartel de lo que hay bajo el cursor, pantalla completa ---
@@ -260,12 +261,14 @@
 
     <!-- ITEMS -->
     {#each visual.items as item, i (i)}
+      {@const layers = entityLayers(item)}
       <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={Math.floor(item.z ?? item.tileY)}
         data-label={labelFor('item', item.label)}>
-        {#if item.layers}
-          <!-- Mueble: recortes de su hoja, apoyados en la casilla de abajo y sobresaliendo hacia arriba. -->
-          <div class="absolute bottom-0 w-full" style="aspect-ratio:{item.aspect ?? item.layers[0].w / item.layers[0].h}; {item.flip ? 'transform:scaleX(-1);' : ''}">
-            {#each item.layers as layer, l (l)}
+        {#if layers}
+          <!-- Recortes de una hoja (el icono del objeto o las piezas del mueble), apoyados en la casilla de
+               abajo y sobresaliendo hacia arriba. -->
+          <div class="absolute bottom-0 w-full" style="aspect-ratio:{layersAspect(item, layers)}; {item.flip ? 'transform:scaleX(-1);' : ''}">
+            {#each layers as layer, l (l)}
               <div class={layer.band ? 'absolute inset-x-0' : 'absolute inset-0'}
                 style="{sheetStyle(layer)} {layer.band ? `top:${100 * layer.band.top}%; height:${100 * layer.band.height}%;` : ''}"></div>
             {/each}
@@ -307,6 +310,14 @@
               <div class="absolute inset-0" style={cropFrameStyle(terrain.frame.tint.x, terrain.frame.y)}
                 style:filter="url(#{tintFilterId(terrain.frame.tint.color)})"></div>
             {/if}
+          </div>
+        {:else if entityLayers(terrain)}
+          {@const layers = entityLayers(terrain)!}
+          <!-- Suelo colocado o matas de hierba: recortes de una hoja. -->
+          <div class="absolute bottom-0 w-full" style="aspect-ratio:{layersAspect(terrain, layers)}; {terrain.flip ? 'transform:scaleX(-1);' : ''}">
+            {#each layers as layer, l (l)}
+              <div class="absolute inset-0" style={sheetStyle(layer)}></div>
+            {/each}
           </div>
         {:else}
           <img loading="lazy" src={asset(`assets/${terrain.spriteType}.png`)} alt={terrain.spriteType}

@@ -4,6 +4,9 @@
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
   import { formatNumber } from '../lib/format';
+  import ItemIcon from '../components/ItemIcon.svelte';
+  import { itemDisplayName } from '../lib/item-names';
+  import NpcIcon from '../components/NpcIcon.svelte';
   import { getPerfection, type PerfectionCategory, type PerfectionCategoryId } from '../lib/progress';
 
   let { lang, messages }: { lang: Lang; messages: Messages } = $props();
@@ -123,10 +126,26 @@
 
         {#if open === category.id && category.details.length > 0}
           <ul id="perfection-{category.id}" transition:slide={{ duration: 250 }} class="m-0 px-[18px] pt-3 pb-4 list-none flex flex-wrap gap-1.5 border-t-2 border-dashed border-qi-line">
+            {#if category.details.some(d => d.item)}
+              <li class="w-full m-0 text-sm text-qi-gold">{t('PERFECTION.MISSING_LIST', { n: category.details.length })}</li>
+            {/if}
             {#each category.details as detail, i (i)}
-              <li class={detail.done ? 'px-2.5 py-0.5 border-2 text-[15px] border-qi-cyan text-qi-text' : 'px-2.5 py-0.5 border-2 text-[15px] border-qi-line text-qi-muted'}>
-                {detail.raw ? detail.key : t(detail.key, detail.params)}
-              </li>
+              {#if detail.item}
+                <!-- Objeto que falta: icono y nombre traducido (el inglés, al pasar por encima). -->
+                <li class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 border-2 text-[15px] border-qi-line text-qi-text" title={detail.item}>
+                  <ItemIcon name={detail.item} class="w-6 h-6" fallback="?" fallbackClass="text-[10px] text-qi-muted" />
+                  {itemDisplayName(detail.item, lang)}
+                </li>
+              {:else if detail.npc}
+                <li class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 border-2 text-[15px] border-qi-line text-qi-muted">
+                  <NpcIcon name={detail.npc} class="w-5 h-5" />
+                  {detail.key}
+                </li>
+              {:else}
+                <li class={detail.done ? 'px-2.5 py-0.5 border-2 text-[15px] border-qi-cyan text-qi-text' : 'px-2.5 py-0.5 border-2 text-[15px] border-qi-line text-qi-muted'}>
+                  {detail.raw ? detail.key : t(detail.key, detail.params)}{#if detail.left} · <strong class="text-qi-gold">{t('PERFECTION.LEFT_N', { n: detail.left })}</strong>{/if}
+                </li>
+              {/if}
             {/each}
           </ul>
         {/if}

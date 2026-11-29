@@ -383,7 +383,8 @@
   },
   "FOOTER": {
     "MADE_BY": "Made by jose-web with ♥",
-    "CODE": "Code on GitHub"
+    "CODE": "Code on GitHub",
+    "DISCLAIMER": "Non-profit fan project. It is not affiliated with, sponsored or endorsed by ConcernedApe LLC. Stardew Valley and all its art, names and other content are the property of ConcernedApe LLC; all rights reserved to their owner."
   },
   "PERFECTION": {
     "TITLE": "Perfection",
@@ -491,7 +492,9 @@
       "CF_Fish": "Master Angler",
       "museumComplete": "Museum complete"
     },
-    "NO_SAVE": "Load a save to see your perfection."
+    "NO_SAVE": "Load a save to see your perfection.",
+    "MISSING_LIST": "{{n}} still missing:",
+    "LEFT_N": "{{n}} left"
   },
   "MONSTER_GOAL": {
     "Slimes": "Slimes {{done}}/{{target}}",
@@ -804,6 +807,66 @@
       "MysteryBoxesOpened": "Mystery boxes opened",
       "achievements": "Achievements",
       "eventsSeen": "Events seen"
+    },
+    "PREVIEW": "{{name}}, dressed as in the save",
+    "ALMANAC": {
+      "TITLE": "Today and this week",
+      "DATE": "Today is",
+      "YEAR": "year {{n}}",
+      "WEEKDAY": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
+      },
+      "LUCK": "Daily luck",
+      "LUCK_LEVEL": {
+        "great": "The spirits are very happy",
+        "good": "The spirits are in good humor",
+        "neutral": "The spirits feel neutral",
+        "bad": "The spirits are somewhat annoyed",
+        "awful": "The spirits are very displeased"
+      },
+      "LUCK_TIP": {
+        "great": "Great day for Skull Cavern, geodes and treasure hunting.",
+        "good": "Good day for mining and cracking geodes.",
+        "neutral": "An ordinary day: nothing special to take advantage of.",
+        "bad": "Better tend the farm than go mining.",
+        "awful": "Avoid the mines: water and harvest today."
+      },
+      "WEATHER_TOMORROW": "Weather tomorrow",
+      "WEATHER": {
+        "Sun": "Sunny",
+        "Rain": "Rain",
+        "Storm": "Storm",
+        "Snow": "Snow",
+        "Wind": "Windy",
+        "Festival": "Festival",
+        "Wedding": "Wedding",
+        "GreenRain": "Green rain"
+      },
+      "WEATHER_TIP": {
+        "Sun": "You will need to water your crops.",
+        "Rain": "No watering needed: a good day to fish.",
+        "Storm": "No watering needed; lightning rods charge batteries.",
+        "Snow": "Winter: forage under the snow and head to the mines.",
+        "Wind": "More seeds and leaves blow around today.",
+        "Festival": "There is a festival in town tomorrow.",
+        "Wedding": "Tomorrow is your wedding!",
+        "GreenRain": "Green rain: weeds grow fast and moss appears."
+      },
+      "MONEY": "Money",
+      "PER_DAY": "{{n}} g earned per day on average",
+      "BIRTHDAYS": "Birthdays in the next 7 days",
+      "NO_BIRTHDAYS": "Nobody has a birthday this week.",
+      "TODAY": "Today!",
+      "TOMORROW": "Tomorrow",
+      "IN_DAYS": "In {{n}} days",
+      "HEARTS": "Friendship: {{n}} hearts · birthday gifts count 8 times",
+      "LOVES": "Loves:"
     }
   }
 }

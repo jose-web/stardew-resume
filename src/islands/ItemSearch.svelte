@@ -4,7 +4,8 @@
   import { formatNumber } from '../lib/format';
   import { locationLabel } from '../lib/locations';
   import { ITEM_NAMES_ES, normalizeSearch } from '../lib/item-names-es';
-  import { hideBrokenImage, hideSpriteFallback, itemDisplayName, itemSpriteUrl } from '../lib/item-names';
+  import ItemIcon from '../components/ItemIcon.svelte';
+  import { itemDisplayName } from '../lib/item-names';
   import { asset, pageUrl } from '../lib/paths';
   import { searchItem, type ItemHit } from '../lib/save-game';
 
@@ -73,9 +74,7 @@
     {#each visibleHits as hit, index (index)}
       <article class="bg-paper border-[3px] border-ink flex items-center gap-3 px-3 py-2.5" style="box-shadow: 0 4px 0 rgba(60,25,5,.3)">
         <div class="relative w-12 h-12 shrink-0 bg-tan border-[3px] border-sign flex items-center justify-center font-label text-muted">
-          <span aria-hidden="true">?</span>
-          <img loading="lazy" class="absolute inset-1 w-9 h-9 object-contain pixelated" alt="" src={itemSpriteUrl(hit.name)}
-            onload={hideSpriteFallback} onerror={hideBrokenImage}>
+          <ItemIcon name={hit.name} class="w-9 h-9" fallback="?" />
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex justify-between gap-2">

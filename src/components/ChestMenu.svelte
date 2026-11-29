@@ -1,6 +1,7 @@
 <script lang="ts">
   import { useI18n } from '../i18n/context';
-  import { hideBrokenImage, hideSpriteFallback, itemDisplayName, itemSpriteUrl } from '../lib/item-names';
+  import { itemDisplayName } from '../lib/item-names';
+  import ItemIcon from './ItemIcon.svelte';
   import { staggerIn } from '../lib/motion';
   import { asset } from '../lib/paths';
   import type { ChestContent, ChestVisual } from '../lib/save-game';
@@ -38,8 +39,7 @@
       {#if slot}
         <li class="slot" tabindex="0" aria-label={label(slot)} title={label(slot)}
           onmouseenter={() => (active = i)} onfocus={() => (active = i)} in:staggerIn|global={{ index: Math.min(i, 30), delay: 220 }}>
-          <span class="fallback" aria-hidden="true">?</span>
-          <img class="item" loading="lazy" src={itemSpriteUrl(slot.name)} alt="" onload={hideSpriteFallback} onerror={hideBrokenImage}>
+          <span class="item"><ItemIcon name={slot.name} class="w-full h-full" fallback="?" fallbackClass="text-[#8a5a2b]" /></span>
           {#if QUALITY_FILE[slot.quality]}
             <img class="quality" src={asset(`assets/ui/${QUALITY_FILE[slot.quality]}.png`)} alt="">
           {/if}
@@ -118,21 +118,13 @@
   .slot[tabindex]:focus-visible {
     box-shadow: inset 0 0 0 calc(4 * var(--u)) #b5482f;
   }
-  .fallback {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: calc(24 * var(--u));
-    color: #8a5a2b;
-  }
   .item {
     position: absolute;
     inset: calc(4 * var(--u));
+    display: flex;
     width: calc(56 * var(--u));
     height: calc(56 * var(--u));
-    object-fit: contain;
-    image-rendering: pixelated;
+    font-size: calc(24 * var(--u));
     transition: scale 0.1s;
   }
   .quality {

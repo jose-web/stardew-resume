@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { npcPortraitUrl } from '../lib/npc';
+  import NpcIcon from '../components/NpcIcon.svelte';
   import { tick } from 'svelte';
   import { flip } from 'svelte/animate';
   import { fade } from 'svelte/transition';
@@ -9,6 +9,8 @@
   import type { Lang, Messages } from '../i18n/translate';
   import { GIFT_TASTE_KEYS, loadGiftTastes, type GiftTasteData } from '../lib/gift-tastes';
   import { giftTasteLabel } from '../lib/gift-taste-names';
+  import ItemIcon from '../components/ItemIcon.svelte';
+  import { atlasIcon } from '../lib/item-icons';
   import { friendshipHearts, getSave, toArray } from '../lib/save-game';
   import type { FriendshipDataItem } from '../types/SaveGame';
 
@@ -95,6 +97,12 @@
   const giftName = (name: string) => giftTasteLabel(name, lang);
 </script>
 
+<!-- Regalo: su icono y su nombre. Las categorías («Todos los huevos»...) no tienen icono: queda solo el nombre. -->
+{#snippet giftChip(gift: string, size: string)}
+  {#if atlasIcon(gift)}<ItemIcon name={gift} class={size} />{/if}
+  <span>{giftName(gift)}</span>
+{/snippet}
+
 <div class="flex flex-wrap items-center justify-between gap-4">
   <div class="flex flex-wrap gap-3">
     <span class="bg-paper border-[3px] border-ink px-3 py-1.5 -rotate-1">{t('SOCIAL.VILLAGERS', { n: total })}</span>
@@ -123,8 +131,7 @@
       class="note px-3.5 pt-6 pb-3.5 flex flex-col gap-2 text-left text-ink cursor-pointer transition-transform hover:!-translate-y-1 focus-visible:outline focus-visible:outline-4 focus-visible:outline-ink">
       <span class="pin {PIN_CLASSES[i % PIN_CLASSES.length]}"></span>
       <span class="flex items-center gap-2.5">
-        <img class="w-10 h-10 pixelated shrink-0 border-[3px] border-ink bg-tan"
-          src={npcPortraitUrl(villager.name)} alt="" loading="lazy">
+        <NpcIcon name={villager.name} class="w-10 h-10 border-[3px] border-ink bg-tan" />
         <span class="min-w-0">
           <span class="block text-xl font-bold truncate">{villager.name}</span>
           {#if villager.status}
@@ -150,8 +157,7 @@
       onclick={event => event.stopPropagation()} onkeydown={event => event.key === 'Escape' && closeGifts()}
       class="panel relative w-[min(92vw,780px)] max-h-[88vh] flex flex-col !rounded-none">
       <div class="flex items-center gap-3 px-4 py-3 bg-orange border-b-4 border-bark">
-        <img class="w-12 h-12 pixelated shrink-0 border-[3px] border-ink bg-tan"
-          src={npcPortraitUrl(villager.name)} alt="" loading="lazy">
+        <NpcIcon name={villager.name} class="w-12 h-12 border-[3px] border-ink bg-tan" />
         <div class="flex-1 min-w-0">
           <h2 id="gifts-title" class="m-0 font-label text-lg">{t('SOCIAL.GIFTS.TITLE', { name: villager.name })}</h2>
           <Hearts value={villager.hearts} size={12} />
@@ -174,7 +180,7 @@
               {#if selectedTastes[key].length > 0}
                 <ul class="m-0 p-0 list-none flex flex-wrap gap-1.5">
                   {#each selectedTastes[key] as gift (gift)}
-                    <li class="px-2 py-0.5 border-2 bg-paper2 text-base taste-border-{key}">{giftName(gift)}</li>
+                    <li class="pl-1 pr-2 py-0.5 border-2 bg-paper2 text-base inline-flex items-center gap-1.5 taste-border-{key}">{@render giftChip(gift, 'w-6 h-6')}</li>
                   {/each}
                 </ul>
               {:else}
@@ -187,7 +193,7 @@
                   </summary>
                   <ul class="m-0 px-2 pb-2 pt-1 list-none flex flex-wrap gap-1.5">
                     {#each universalTastes[key] as gift (gift)}
-                      <li class="px-2 py-0.5 border-2 border-dashed bg-paper text-sm taste-border-{key}">{giftName(gift)}</li>
+                      <li class="pl-1 pr-2 py-0.5 border-2 border-dashed bg-paper text-sm inline-flex items-center gap-1.5 taste-border-{key}">{@render giftChip(gift, 'w-5 h-5')}</li>
                     {/each}
                   </ul>
                 </details>

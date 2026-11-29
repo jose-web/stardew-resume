@@ -5,11 +5,14 @@ import Quests from '../../islands/Quests.svelte';
 import SocialSummary from '../../islands/SocialSummary.svelte';
 import { pickMessages, translator } from '../../i18n/messages';
 import { langStaticPaths, type Lang } from '../../i18n/translate';
+import { atlasSprite, sheetBackground } from '../../lib/item-icons';
 import { asset } from '../../lib/paths';
 
 export const getStaticPaths = langStaticPaths;
 
 const lang = Astro.params.lang as Lang;
+// La Junimo de piedra, recortada de la hoja de iconos (se calcula al compilar: no lleva JavaScript).
+const junimo = atlasSprite('Stone_Junimo');
 const t = translator(lang);
 const REPO = 'https://github.com/jose-web/stardew-resume';
 ---
@@ -42,7 +45,7 @@ const REPO = 'https://github.com/jose-web/stardew-resume';
       <section class="note rotate-1 px-[26px] pt-[30px] flex flex-col gap-3" aria-labelledby="help-title">
         <span class="pin pin-green"></span>
         <span class="inline-flex items-center gap-2 font-label text-xs text-rust">
-          <img loading="lazy" class="pixelated w-[15px] h-8" src={asset('assets/item/Stone_Junimo.png')} alt="">
+          {junimo && <span aria-hidden="true" class="block w-4 h-8" style={sheetBackground(junimo)}></span>}
           {t('CONTRIBUTE.KICKER')}
         </span>
         <h2 id="help-title" class="m-0 text-[28px] font-bold">{t('CONTRIBUTE.TITLE')}</h2>

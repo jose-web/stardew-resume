@@ -46,7 +46,10 @@ const add = (name, es) => {
 };
 
 for (const file of ['Data/Objects', 'Data/BigCraftables', 'Data/Shirts', 'Data/Pants']) {
-  for (const item of Object.values(await data(file))) add(item.Name, await resolve(item.DisplayName));
+  // Las rocas y hierbas del suelo (tipo «Litter») van al final: muchas se llaman «Stone» como la
+  // piedra de verdad, y si no «Stone» acabaría traducido como «Piedra de diamantes».
+  const items = Object.values(await data(file)).sort((a, b) => Number(a.Type === 'Litter') - Number(b.Type === 'Litter'));
+  for (const item of items) add(item.Name, await resolve(item.DisplayName));
 }
 
 // Muebles: Nombre/tipo/tamaño/caja/rotaciones/precio/sitio/nombre visible/...

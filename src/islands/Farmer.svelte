@@ -1,17 +1,23 @@
 <script lang="ts">
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
+  import FarmerAlmanac from '../components/FarmerAlmanac.svelte';
+  import FarmerPreview from '../components/FarmerPreview.svelte';
   import FarmerTodo from '../components/FarmerTodo.svelte';
-  import { getFarmerReport, type InventorySlot, type ItemKind } from '../lib/farmer';
+  import { getAlmanac, getFarmerReport, type InventorySlot, type ItemKind } from '../lib/farmer';
   import { formatNumber } from '../lib/format';
-  import { hideBrokenImage, hideSpriteFallback, itemDisplayName, itemSpriteUrl } from '../lib/item-names';
-  import { asset } from '../lib/paths';
+  import ItemIcon from '../components/ItemIcon.svelte';
+  import { itemDisplayName } from '../lib/item-names';
+  import { sheetBackground } from '../lib/item-icons';
+  import { PET_SHEET } from '../lib/pet-sheet';
+  import { sheetSprite } from '../lib/sprite-sheet';
 
   let { lang, messages }: { lang: Lang; messages: Messages } = $props();
   const { t } = provideI18n(lang, messages);
   const fmt = (n: number) => formatNumber(n, lang);
 
   const report = getFarmerReport();
+  const almanac = getAlmanac();
 
   const KIND_COLOR: Record<ItemKind, string> = {
     tool: '#8a8a8a', weapon: '#7a4aa0', fish: '#2f6fae', crop: '#4c8a2f', mineral: '#c04a8a', craft: '#e3872d',
@@ -58,13 +64,23 @@
 </script>
 
 {#if report}
+  {#if almanac}<FarmerAlmanac {almanac} />{/if}
+
   <div class="flex flex-wrap gap-7 items-start">
     <!-- Perfil -->
     <article aria-labelledby="farmer-name" class="note -rotate-1 flex-[1_1_340px] px-6 pt-[30px] pb-[22px] flex flex-col gap-3.5">
       <span class="pin"></span>
-      <div>
-        <h2 id="farmer-name" class="m-0 font-label text-[34px] leading-[1.1] break-words">{report.name}</h2>
-        <p class="m-0 text-muted">{t('FARMER.FARMER_OF', { farm: report.farmName, year: report.year })}</p>
+      <div class="flex items-end gap-4">
+        <!-- El granjero tal como va vestido en la partida. -->
+        {#if report.look}
+          <div class="shrink-0 bg-[#cfe6a7] border-[3px] border-ink px-1 pt-1" style="box-shadow: inset 0 -10px 0 #9fc46a">
+            <FarmerPreview look={report.look} label={t('FARMER.PREVIEW', { name: report.name })} scale={4} />
+          </div>
+        {/if}
+        <div class="min-w-0">
+          <h2 id="farmer-name" class="m-0 font-label text-[34px] leading-[1.1] break-words">{report.name}</h2>
+          <p class="m-0 text-muted">{t('FARMER.FARMER_OF', { farm: report.farmName, year: report.year })}</p>
+        </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div class="border-[3px] border-ink px-2.5 py-2 flex items-center gap-2">
@@ -90,10 +106,10 @@
       {#each report.equipment as slot (slot.slot)}
         <div class="flex items-center gap-3 py-2 border-b-2 border-dotted border-cork">
           <span class="relative w-10 h-10 shrink-0 bg-tan border-[3px] border-sign flex items-center justify-center font-label text-xs text-muted">
-            <span aria-hidden="true">{slot.name ? abbr(itemDisplayName(slot.name, lang)) : '–'}</span>
             {#if slot.name}
-              <img loading="lazy" class="absolute inset-0 w-full h-full object-contain pixelated" alt="" src={itemSpriteUrl(slot.name)}
-                onload={hideSpriteFallback} onerror={hideBrokenImage}>
+              <ItemIcon name={slot.name} class="w-full h-full" fallback={abbr(itemDisplayName(slot.name, lang))} />
+            {:else}
+              <span aria-hidden="true">–</span>
             {/if}
           </span>
           <div class="min-w-0">
@@ -110,9 +126,12 @@
     <span class="pin pin-blue"></span>
     {#if report.pet}
       {@const pet = report.pet}
+      {@const portrait = sheetSprite(PET_SHEET, `${pet.type}_${pet.breed}`)}
       <div class="w-[136px] h-[136px] shrink-0 bg-tan border-4 border-ink flex items-end justify-center overflow-hidden">
-        <img class="h-[120px] pixelated" src={asset(`assets/pet/${pet.type}_${pet.breed}.png`)}
-          alt={t('FARMER.PET.PORTRAIT', { name: pet.name })} onerror={hideBrokenImage}>
+        {#if portrait}
+          <span role="img" aria-label={t('FARMER.PET.PORTRAIT', { name: pet.name })} class="block h-[120px]"
+            style="aspect-ratio:{portrait.w}/{portrait.h}; {sheetBackground(portrait)}"></span>
+        {/if}
       </div>
       <div class="flex-[1_1_260px] flex flex-col gap-2.5">
         <p class="m-0 font-label text-[13px] text-muted">{t('FARMER.PET.KICKER')}</p>
@@ -217,9 +236,7 @@
             style:background={item ? (selected === i ? '#ffe9bf' : '#fff8e1') : '#e9b97f'}
             style:box-shadow={selected === i ? '0 0 0 2px #ffe9bf' : 'none'}>
             {#if item}
-              <span aria-hidden="true" class="break-words">{itemDisplayName(item.name, lang)}</span>
-              <img loading="lazy" class="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] object-contain pixelated"
-                alt="" src={itemSpriteUrl(item.name)} onload={hideSpriteFallback} onerror={hideBrokenImage}>
+              <ItemIcon name={item.name} class="w-full h-full" fallback={itemDisplayName(item.name, lang)} fallbackClass="break-words" />
               <span aria-hidden="true" class="absolute left-[3px] top-[2px] w-[7px] h-[7px]" style:background={KIND_COLOR[item.kind]}></span>
               {#if item.quantity > 1}
                 <span aria-hidden="true" class="absolute right-[3px] bottom-px font-label text-[10px]" style="text-shadow: 1px 1px 0 #fff8e1">{item.quantity}</span>
@@ -271,8 +288,7 @@
         <div class={book.read
           ? 'flex items-center gap-3 border-[3px] border-solid border-ink bg-paper2 px-3 py-2'
           : 'flex items-center gap-3 border-[3px] border-dashed border-cork bg-paper px-3 py-2'}>
-          <img loading="lazy" class={book.read ? 'w-8 h-8 shrink-0 pixelated' : 'w-8 h-8 shrink-0 pixelated opacity-40 grayscale'}
-            src={asset(`assets/book/${book.id}.png`)} alt="" onerror={hideBrokenImage}>
+          <ItemIcon name={book.name} class={book.read ? 'w-8 h-8' : 'w-8 h-8 opacity-40 grayscale'} />
           <div class="min-w-0">
             <p lang="en" class={book.read ? 'm-0 text-base font-bold' : 'm-0 text-base font-bold text-muted'}>{book.name}</p>
             <p class="m-0 text-[13px] text-muted">{book.read ? t('FARMER.BOOK_READ') : t('FARMER.BOOK.' + book.id)}</p>

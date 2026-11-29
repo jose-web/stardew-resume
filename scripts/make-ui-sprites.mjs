@@ -5,9 +5,12 @@
 //   menu-slot.png    la casilla del inventario (MenuTiles, tile 10)
 //   quality-{1,2,4}.png  estrellas de plata, oro e iridio (LooseSprites/Cursors)
 //   digits.png       los dígitos diminutos de las cantidades, 0-9 de 5×7 (Cursors)
+//   coin.png         la moneda de oro del dinero (Cursors)
+//   walnut.png       la nuez dorada de 16×16 (springobjects 73)
 //   chest-tint.png / chest-tint-overlay.png  el cofre en gris que se tiñe con el color elegido y
 //                    sus remaches sin teñir (TileSheets/Craftables 168 y 176)
-// Y además building/Shipping_Bin.png (con la tapa cerrada) y item/Mini-Shipping_Bin.png.
+// (ui/schematic-floor.png, la baldosa del suelo de los mapas sin fondo, no sale de aquí: es fija.)
+// Y además building/Shipping_Bin.png (con la tapa cerrada).
 // Uso:
 //   node scripts/make-ui-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -61,6 +64,11 @@ save('quality-1.png', crop(cursors, 338, 400, 8, 8));
 save('quality-2.png', crop(cursors, 346, 400, 8, 8));
 save('quality-4.png', crop(cursors, 346, 392, 8, 8));
 save('digits.png', crop(cursors, 368, 56, 50, 7));
+// La moneda de oro del dinero (la del menú y la cartera).
+save('coin.png', crop(cursors, 193, 373, 9, 10));
+// La nuez dorada a su tamaño (Maps/springobjects, objeto 73), para escalarla a múltiplos exactos.
+const objects = await texture('Maps/springobjects');
+save('walnut.png', crop(objects, (73 % 24) * 16, Math.floor(73 / 24) * 16, 16, 16));
 
 const craftables = await texture('TileSheets/Craftables');
 const sprite = index => crop(craftables, (index % 8) * 16, Math.floor(index / 8) * 32, 16, 32);
@@ -83,6 +91,5 @@ for (let y = 0; y < lid.height; y++) {
   }
 }
 writeFileSync(join(ROOT, 'building', 'Shipping_Bin.png'), PNG.sync.write(bin));
-writeFileSync(join(ROOT, 'item', 'Mini-Shipping_Bin.png'), PNG.sync.write(sprite(248)));
 
 console.log('Piezas de interfaz en public/assets/ui/');

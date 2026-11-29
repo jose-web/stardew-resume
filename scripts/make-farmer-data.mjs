@@ -1,10 +1,12 @@
-// Genera src/lib/farmer-data.ts y copia los sprites de libros y mascotas a public/assets/
+// Genera src/lib/farmer-data.ts y la hoja de mascotas (public/assets/atlas/pets.png, src/lib/pet-sheet.ts)
 // a partir del paquete npm `stardew-valley-data` (MIT). Uso:
 //   npm pack stardew-valley-data@1.1.1 && tar xzf stardew-valley-data-1.1.1.tgz
 //   node scripts/make-farmer-data.mjs ruta/a/package
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
+import { packSheet } from './lib/pack-sheet.mjs';
 
 const pkg = process.argv[2];
 if (!pkg) {
@@ -39,7 +41,6 @@ const fish = Object.fromEntries(read('fish')
 const anyFish = read('fish').map(f => f.name);
 
 const books = read('special-items').filter(item => item.type === 'book').map(book => ({ id: book.id, name: book.name }));
-const bookImages = Object.fromEntries(read('special-items').filter(i => i.type === 'book').map(b => [b.id, b.image]));
 
 const firstPlace = list => (list ?? [])[0] ?? '';
 const artifacts = read('artifacts').map(a => ({ id: a.id, name: a.name, where: firstPlace(a.locations) }));
@@ -82,7 +83,7 @@ export const FISH_INFO: Readonly<Record<string, FishInfo>> = ${json(fish)};
 /** Nombres de todos los peces, para los ingredientes «cualquier pez». */
 export const ANY_FISH_NAMES: readonly string[] = ${json(anyFish)};
 
-/** Libros de poder. Leído si el stat \`Book_<id>\` es > 0. Sprite en assets/book/<id>.png. */
+/** Libros de poder. Leído si el stat \`Book_<id>\` es > 0. Su icono, por el nombre, en las hojas de iconos. */
 export const POWER_BOOKS: readonly { id: string; name: string }[] = ${json(books)};
 
 export interface MuseumPiece { id: string; name: string; where: string; }
@@ -92,14 +93,17 @@ export const MUSEUM_MINERALS: readonly MuseumPiece[] = ${json(minerals)};
 `;
 writeFileSync(join(root, 'src/lib/farmer-data.ts'), out);
 
-mkdirSync(join(root, 'public/assets/book'), { recursive: true });
-for (const [id, image] of Object.entries(bookImages)) copyFileSync(join(pkg, image), join(root, 'public/assets/book', id + '.png'));
 
-mkdirSync(join(root, 'public/assets/pet'), { recursive: true });
+// Retratos de las mascotas, en la hoja atlas/pets.png: <Dog|Cat>_<raza 0-4>.
+const pets = [];
 for (const type of ['Dog', 'Cat']) {
   for (let breed = 1; breed <= 5; breed++) {
-    copyFileSync(join(pkg, 'images/animals', `${type} ${breed}.png`), join(root, 'public/assets/pet', `${type}_${breed - 1}.png`));
+    pets.push({ key: `${type}_${breed - 1}`, png: PNG.sync.read(readFileSync(join(pkg, 'images/animals', `${type} ${breed}.png`))) });
   }
 }
+await packSheet(pets, {
+  file: 'pets.png', ts: 'src/lib/pet-sheet.ts', name: 'PET_SHEET', width: 256,
+  comment: 'Retratos de las mascotas: <Dog|Cat>_<raza 0-4> (scripts/make-farmer-data.mjs).',
+});
 
 console.log(`farmer-data.ts: ${cooking.length} recetas, ${Object.keys(fish).length} peces, ${books.length} libros, ${artifacts.length} artefactos, ${minerals.length} minerales`);

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { npcPortraitUrl } from '../lib/npc';
+  import NpcIcon from '../components/NpcIcon.svelte';
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
   import { getSave, toArray } from '../lib/save-game';
@@ -21,7 +21,7 @@
       <span class="pin"></span>
       <div class="flex items-center gap-2 min-h-5">
         {#if quest.target}
-          <img class="w-8 h-8 pixelated shrink-0" src={npcPortraitUrl(quest.target)} alt="" loading="lazy">
+          <NpcIcon name={quest.target} class="w-8 h-8" />
           <span class="font-label text-xs text-rust">{quest.target}</span>
         {/if}
       </div>
