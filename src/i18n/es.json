@@ -227,7 +227,13 @@
   "CHEST": {
     "TITLE": "Cofre",
     "EMPTY": "El cofre está vacío",
-    "CLOSE": "Cerrar"
+    "CLOSE": "Cerrar",
+    "SLOTS": "{{used}} de {{capacity}} huecos ocupados",
+    "QUALITY": {
+      "1": "calidad plata",
+      "2": "calidad oro",
+      "4": "calidad iridio"
+    }
   },
   "ITEM_SEARCH": {
     "TITLE": "Buscador de objetos",

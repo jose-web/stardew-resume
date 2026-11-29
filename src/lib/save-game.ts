@@ -20,7 +20,92 @@ export interface ChestContent {
 }
 
 export interface ChestVisual extends VisualEntity {
+  /** Objetos, sin los huecos vacíos. */
   items: ChestContent[];
+  /** Tipo de cofre, por su nombre interno en inglés: «Chest», «Big Stone Chest», «Mini-Fridge»... */
+  kind: string;
+  /** Huecos que tiene en el juego (36, 70 los grandes, 9 el cofre junimo...). */
+  capacity: number;
+  /** Casillas de la interfaz del juego por fila. */
+  columns: number;
+  /** Color elegido por el jugador («#rrggbb»), o null si no se ha pintado. */
+  color: string | null;
+  /** Los huecos en el orden del cofre; null es un hueco vacío. */
+  slots: (ChestContent | null)[];
+}
+
+/** Contenedores por itemId: nombre interno y huecos (Chest.GetActualCapacity). */
+const CHEST_KINDS: Record<string, { name: string; capacity: number }> = {
+  '130': { name: 'Chest', capacity: 36 },
+  '232': { name: 'Stone Chest', capacity: 36 },
+  BigChest: { name: 'Big Chest', capacity: 70 },
+  BigStoneChest: { name: 'Big Stone Chest', capacity: 70 },
+  '216': { name: 'Mini-Fridge', capacity: 36 },
+  '248': { name: 'Mini-Shipping Bin', capacity: 9 },
+  '256': { name: 'Junimo Chest', capacity: 9 },
+  '275': { name: 'Hopper', capacity: 36 },
+  '165': { name: 'Auto-Grabber', capacity: 36 },
+};
+
+/** Por si el itemId no está en la tabla (objetos de mods): la capacidad sale del tipo especial. */
+const SPECIAL_CAPACITY: Record<string, number> = { BigChest: 70, MiniShippingBin: 9, JunimoChest: 9, Enricher: 1 };
+
+function chestItem(item: any): ChestContent | null {
+  if (!item || typeof item !== 'object') return null; // <Item xsi:nil="true" /> llega como ""
+  const name = item.Name ?? item.name;
+  if (typeof name !== 'string') return null;
+  return {
+    name,
+    quantity: Number(item.Stack ?? item.stack ?? 1),
+    quality: Number(item.quality ?? item.Quality ?? 0),
+  };
+}
+
+/** Color elegido: el negro es «sin pintar». El XML lo guarda como B, G, R. */
+function chestColor(color: any): string | null {
+  const [r, g, b] = [color?.R, color?.G, color?.B].map(Number);
+  if (![r, g, b].every(Number.isFinite) || r + g + b === 0) return null;
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+/** Los cofres junimo comparten un inventario global (por defecto, «JunimoChests»). */
+function globalInventory(id: string): any[] {
+  const entry = toArray<any>(getSave()?.globalInventories?.item).find(i => i?.key?.string === id);
+  return toArray<any>(entry?.value?.ArrayOfItem?.Item);
+}
+
+/**
+ * Un contenedor del mapa: `owner` es el objeto colocado (da tipo y posición) y `chest` el que guarda
+ * los objetos (el mismo, salvo en el recolector automático, que los guarda en su heldObject).
+ */
+function chestVisual(owner: any, chest: any, tileX: number, tileY: number): ChestVisual {
+  const itemId = String(owner.itemId ?? owner.parentSheetIndex ?? '130');
+  const special = String(chest.specialChestType ?? 'None');
+  const isFridge = chest.fridge === 'true' && itemId !== '216';
+  const kind = CHEST_KINDS[itemId] ?? (isFridge ? CHEST_KINDS['216'] : CHEST_KINDS['130']);
+  const capacity = CHEST_KINDS[itemId] ? kind.capacity : (SPECIAL_CAPACITY[special] ?? 36);
+
+  let raw = toArray<any>(chest.items?.Item);
+  if (special === 'JunimoChest' || itemId === '256') {
+    const id = typeof chest.globalInventoryId === 'string' && chest.globalInventoryId ? chest.globalInventoryId : 'JunimoChests';
+    raw = globalInventory(id);
+  }
+  const slots = raw.map(chestItem);
+  // Los huecos vacíos del final no se guardan: se rellenan hasta la capacidad.
+  while (slots.length < capacity) slots.push(null);
+
+  return {
+    spriteType: 'item/' + spriteName(kind.name),
+    tileX,
+    tileY,
+    width: 1,
+    kind: kind.name,
+    capacity,
+    columns: capacity >= 70 ? 14 : capacity <= 9 ? capacity : 12,
+    color: chestColor(chest.playerChoiceColor),
+    slots,
+    items: slots.filter((s): s is ChestContent => s !== null),
+  };
 }
 
 export interface LocationVisual {
@@ -372,19 +457,11 @@ export function getLocationVisual(name: string): LocationVisual {
       const tileX = Number(obj.tileLocation.X);
       const tileY = Number(obj.tileLocation.Y);
       const isChest = obj.items !== undefined || obj.chestType !== undefined;
+      // El recolector automático guarda lo recogido en un cofre interno (heldObject).
+      const isGrabber = !isChest && obj.heldObject?.items !== undefined;
 
-      if (isChest) {
-        visual.chests.push({
-          spriteType: 'item/Chest',
-          tileX,
-          tileY,
-          width: 1,
-          items: toArray<any>(obj.items?.Item).map(item => ({
-            name: item.Name ?? item.name,
-            quantity: Number(item.Stack ?? item.stack ?? 1),
-            quality: Number(item.quality ?? item.Quality ?? 0),
-          })),
-        });
+      if (isChest || isGrabber) {
+        visual.chests.push(chestVisual(obj, isGrabber ? obj.heldObject : obj, tileX, tileY));
       } else {
         visual.items.push({ spriteType: 'item/' + spriteName(obj.name ?? obj.Name), tileX, tileY, width: 1 });
       }

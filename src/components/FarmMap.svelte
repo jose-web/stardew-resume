@@ -1,7 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { useI18n } from '../i18n/context';
-  import { hideBrokenImage } from '../lib/item-names';
+  import { hideBrokenImage, itemDisplayName } from '../lib/item-names';
+  import ChestSprite from './ChestSprite.svelte';
   import { groupByZone, locationLabel } from '../lib/locations';
   import { panZoom, type PanZoomControls } from '../lib/pan-zoom';
   import { asset, pageUrl } from '../lib/paths';
@@ -85,7 +86,7 @@
 
   function chestTitle(items: { name: string; quantity: number }[]): string {
     if (items.length === 0) return t('CHEST.EMPTY');
-    return items.map(item => `${item.name} x${item.quantity}`).join(', ');
+    return items.map(item => `${itemDisplayName(item.name, lang)} ×${item.quantity}`).join(', ');
   }
 
   const widthPct = (width: number) => 100 * width / canvas.w;
@@ -142,8 +143,7 @@
           : 'absolute cursor-pointer hover:brightness-110'}
         style={position(chest.width, chest.tileX, chest.tileY)} style:z-index={chest.tileY}
         title={chestTitle(chest.items)} onclick={() => onChestClick(chest)}>
-        <img loading="lazy" src={asset(`assets/${chest.spriteType}.png`)} alt={chest.spriteType}
-          class="absolute w-full h-auto pixelated bottom-0">
+        <ChestSprite {chest} class="absolute w-full bottom-0" />
         {#if chest.items.length > 0}
           <span class="absolute -top-1 -right-1 bg-brown text-orange text-[8px] leading-none px-[2px] rounded-full">{chest.items.length}</span>
         {/if}

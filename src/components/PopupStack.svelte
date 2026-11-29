@@ -1,10 +1,11 @@
 <script lang="ts">
   import { useI18n } from '../i18n/context';
-  import { hideBrokenImage, hideSpriteFallback, itemDisplayName, itemSpriteUrl } from '../lib/item-names';
-  import { asset } from '../lib/paths';
+  import { itemDisplayName } from '../lib/item-names';
   import { fade } from 'svelte/transition';
-  import { chestPop, dropSign, fallAway, motionDuration, staggerIn } from '../lib/motion';
+  import { chestPop, dropSign, fallAway, motionDuration } from '../lib/motion';
   import { closePopup, popups, type PopupEntry } from '../lib/popups.svelte';
+  import ChestMenu from './ChestMenu.svelte';
+  import ChestSprite from './ChestSprite.svelte';
   import FarmMap from './FarmMap.svelte';
 
   /** Ventanas del mapa apiladas, la más reciente encima. Se monta una vez por página. */
@@ -30,31 +31,16 @@
       </div>
     {:else}
       <div role="dialog" aria-modal="true" aria-labelledby="chest-title" tabindex="-1" in:chestPop|global out:fallAway|global
-        class="panel relative w-[min(90vw,420px)] max-h-[80vh] flex flex-col !rounded-none" onclick={event => event.stopPropagation()}>
-        <div class="flex items-center gap-2.5 px-3 py-2.5 bg-orange border-b-4 border-bark">
-          <img loading="lazy" class="pixelated w-[18px] h-9" src={asset('assets/item/Chest.png')} alt="">
+        class="relative max-w-[96vw] max-h-[90vh] overflow-auto flex flex-col" onclick={event => event.stopPropagation()}>
+        <div class="flex items-center gap-2.5 px-3 py-2 bg-orange border-[3px] border-bark">
+          <ChestSprite chest={entry.chest} class="w-[18px] h-9" />
           <h2 id="chest-title" class="flex-1 m-0 font-label text-base">
-            {t('CHEST.TITLE')} ({entry.chest.tileX}, {entry.chest.tileY})
+            {itemDisplayName(entry.chest.kind, lang)} ({entry.chest.tileX}, {entry.chest.tileY})
           </h2>
           <button type="button" onclick={() => closePopup(index)} aria-label={t('CHEST.CLOSE')}
             class="w-10 h-10 bg-ink text-orange border-[3px] border-ink font-label hover:brightness-125">x</button>
         </div>
-
-        <ul class="m-0 p-2.5 list-none flex flex-col gap-1.5 overflow-y-auto">
-          {#each entry.chest.items as item, i (i)}
-            <li class="flex items-center gap-2.5 border-2 border-cork px-2 py-1.5" in:staggerIn|global={{ index: i, delay: 220 }}>
-              <span class="relative w-8 h-8 shrink-0 bg-tan flex items-center justify-center font-label text-muted">
-                <span aria-hidden="true">?</span>
-                <img loading="lazy" class="absolute inset-0 w-8 h-8 object-contain pixelated" src={itemSpriteUrl(item.name)} alt=""
-                  onload={hideSpriteFallback} onerror={hideBrokenImage}>
-              </span>
-              <span class="flex-1 truncate">{itemDisplayName(item.name, lang)}</span>
-              <strong class="font-label text-sm">×{item.quantity}</strong>
-            </li>
-          {:else}
-            <li class="text-center italic p-4">{t('CHEST.EMPTY')}</li>
-          {/each}
-        </ul>
+        <ChestMenu chest={entry.chest} />
       </div>
     {/if}
   </div>

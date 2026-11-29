@@ -227,7 +227,13 @@
   "CHEST": {
     "TITLE": "Chest",
     "EMPTY": "This chest is empty",
-    "CLOSE": "Close"
+    "CLOSE": "Close",
+    "SLOTS": "{{used}} of {{capacity}} slots used",
+    "QUALITY": {
+      "1": "silver quality",
+      "2": "gold quality",
+      "4": "iridium quality"
+    }
   },
   "ITEM_SEARCH": {
     "TITLE": "Item search",
