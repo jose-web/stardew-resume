@@ -7,6 +7,7 @@
 //   digits.png       los dígitos diminutos de las cantidades, 0-9 de 5×7 (Cursors)
 //   chest-tint.png / chest-tint-overlay.png  el cofre en gris que se tiñe con el color elegido y
 //                    sus remaches sin teñir (TileSheets/Craftables 168 y 176)
+// Y además building/Shipping_Bin.png (con la tapa cerrada) y item/Mini-Shipping_Bin.png.
 // Uso:
 //   node scripts/make-ui-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -65,5 +66,23 @@ const craftables = await texture('TileSheets/Craftables');
 const sprite = index => crop(craftables, (index % 8) * 16, Math.floor(index / 8) * 32, 16, 32);
 save('chest-tint.png', sprite(168));
 save('chest-tint-overlay.png', sprite(176));
+
+// Contenedores de envíos con los dibujos del juego (sobrescriben los del paquete de datos):
+// el grande es un edificio (Buildings/Shipping Bin, 2 casillas de ancho) y el pequeño un
+// objeto grande (Craftables 248).
+const ROOT = fileURLToPath(new URL('../public/assets/', import.meta.url));
+// La textura es la caja abierta: sus filas 5-19 son la boca vista desde arriba y las 20-31 el
+// frente. La tapa cerrada (Cursors 134, 236, 30×15, con el asa) mide justo eso y la tapa: va en (1, 5).
+const bin = await texture('Buildings/Shipping Bin');
+const lid = crop(cursors, 134, 236, 30, 15);
+for (let y = 0; y < lid.height; y++) {
+  for (let x = 0; x < lid.width; x++) {
+    const s = (y * lid.width + x) * 4;
+    if (lid.data[s + 3] === 0 || y + 5 >= bin.height) continue;
+    lid.data.copy(bin.data, ((y + 5) * bin.width + x + 1) * 4, s, s + 4);
+  }
+}
+writeFileSync(join(ROOT, 'building', 'Shipping_Bin.png'), PNG.sync.write(bin));
+writeFileSync(join(ROOT, 'item', 'Mini-Shipping_Bin.png'), PNG.sync.write(sprite(248)));
 
 console.log('Piezas de interfaz en public/assets/ui/');
