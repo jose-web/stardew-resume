@@ -233,7 +233,8 @@
       "1": "calidad plata",
       "2": "calidad oro",
       "4": "calidad iridio"
-    }
+    },
+    "FRIDGE": "Nevera"
   },
   "ITEM_SEARCH": {
     "TITLE": "Buscador de objetos",

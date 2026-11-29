@@ -2,6 +2,7 @@ import {
   ISLAND_UPGRADES, type IslandUpgrade, JOJA_PARROT_COST_PER_WALNUT, TOTAL_GOLDEN_WALNUTS,
   WALNUT_SOURCES, type WalnutSource,
 } from './golden-walnut-data';
+import { FURNITURE_FRONT, FURNITURE_SHEET, FURNITURE_SHEET_SIZE } from './furniture-sheets';
 import { itemSpriteFile } from './item-names';
 import { asset } from './paths';
 
@@ -15,6 +16,25 @@ export interface VisualEntity {
   flip?: boolean;
   /** Recorte de 16×32 de una hoja (los cultivos), en vez de un PNG suelto. */
   frame?: SheetFrame;
+  /** Capas recortadas de una hoja (los muebles: la pieza y, encima, su parte delantera). */
+  layers?: SheetSprite[];
+  /** z-index si no es tileY (las alfombras van debajo de todo). */
+  z?: number;
+  /** Proporción ancho/alto de la caja de las capas, si no es la del primer recorte. */
+  aspect?: number;
+}
+
+/** Recorte (x, y, w, h) de una hoja de sheetW×sheetH píxeles. */
+export interface SheetSprite {
+  url: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  sheetW: number;
+  sheetH: number;
+  /** Franja de la caja que ocupa (fracciones de alto); sin ella, la caja entera. */
+  band?: { top: number; height: number };
 }
 
 /** Fotograma de terrain/crops.png. `tint` es el pétalo de las flores, que se tiñe con su color. */
@@ -44,6 +64,8 @@ export interface ChestVisual extends VisualEntity {
   color: string | null;
   /** Los huecos en el orden del cofre; null es un hueco vacío. */
   slots: (ChestContent | null)[];
+  /** false si el mapa ya lo dibuja (la nevera de la casa va en el fondo; la cómoda, como mueble). */
+  drawn?: boolean;
 }
 
 /** Contenedores por itemId: nombre interno y huecos (Chest.GetActualCapacity). */
@@ -58,6 +80,37 @@ const CHEST_KINDS: Record<string, { name: string; capacity: number }> = {
   '275': { name: 'Hopper', capacity: 36 },
   '165': { name: 'Auto-Grabber', capacity: 36 },
 };
+
+const FRIDGE = { name: 'Fridge', capacity: 36 };
+
+/**
+ * Cómoda o armario (StorageFurniture): guarda la ropa en heldItems, sin límite de huecos. Se abre
+ * como un cofre de 12 columnas con tantas filas como haga falta (mínimo 3).
+ */
+function storageVisual(furniture: any): ChestVisual | null {
+  const box = furniture.boundingBox;
+  const [bx, by, bw, bh] = [box?.X, box?.Y, box?.Width, box?.Height].map(Number);
+  if (![bx, by, bw, bh].every(Number.isFinite)) return null;
+  // Cada prenda se guarda como su propio <heldItems xsi:type="Clothing">, sin envoltorio <Item>.
+  const held = furniture.heldItems;
+  const slots = toArray<any>(held && typeof held === 'object' && 'Item' in held ? held.Item : held).map(chestItem);
+  const capacity = Math.max(36, Math.ceil(slots.length / 12) * 12);
+  while (slots.length < capacity) slots.push(null);
+  const name = String(furniture.name ?? furniture.Name ?? 'Dresser');
+  return {
+    spriteType: 'item/' + spriteName(name),
+    tileX: bx / 64,
+    tileY: (by + bh) / 64 - 1,
+    width: bw / 64,
+    kind: name,
+    capacity,
+    columns: 12,
+    color: null,
+    slots,
+    items: slots.filter((s): s is ChestContent => s !== null),
+    drawn: false,
+  };
+}
 
 /** Por si el itemId no está en la tabla (objetos de mods): la capacidad sale del tipo especial. */
 const SPECIAL_CAPACITY: Record<string, number> = { BigChest: 70, MiniShippingBin: 9, JunimoChest: 9, Enricher: 1 };
@@ -93,9 +146,10 @@ function globalInventory(id: string): any[] {
 function chestVisual(owner: any, chest: any, tileX: number, tileY: number): ChestVisual {
   const itemId = String(owner.itemId ?? owner.parentSheetIndex ?? '130');
   const special = String(chest.specialChestType ?? 'None');
+  // La nevera de la casa es un cofre con fridge = true; la mininevera (216) es un objeto aparte.
   const isFridge = chest.fridge === 'true' && itemId !== '216';
-  const kind = CHEST_KINDS[itemId] ?? (isFridge ? CHEST_KINDS['216'] : CHEST_KINDS['130']);
-  const capacity = CHEST_KINDS[itemId] ? kind.capacity : (SPECIAL_CAPACITY[special] ?? 36);
+  const kind = isFridge ? FRIDGE : (CHEST_KINDS[itemId] ?? CHEST_KINDS['130']);
+  const capacity = isFridge || CHEST_KINDS[itemId] ? kind.capacity : (SPECIAL_CAPACITY[special] ?? 36);
 
   let raw = toArray<any>(chest.items?.Item);
   if (special === 'JunimoChest' || itemId === '256') {
@@ -107,11 +161,12 @@ function chestVisual(owner: any, chest: any, tileX: number, tileY: number): Ches
   while (slots.length < capacity) slots.push(null);
 
   return {
-    spriteType: 'item/' + spriteName(kind.name),
+    spriteType: 'item/' + spriteName(isFridge ? 'Mini-Fridge' : kind.name),
     tileX,
     tileY,
     width: 1,
     kind: kind.name,
+    drawn: !isFridge,
     capacity,
     columns: capacity >= 70 ? 14 : capacity <= 9 ? capacity : 12,
     color: chestColor(chest.playerChoiceColor),
@@ -481,8 +536,28 @@ export function getLocationVisual(name: string): LocationVisual {
         visual.chests.push(chestVisual(obj, isGrabber ? obj.heldObject : obj, tileX, tileY));
       } else {
         visual.items.push({ spriteType: 'item/' + spriteName(obj.name ?? obj.Name), tileX, tileY, width: 1 });
+        // Maceta (IndoorPot): su cultivo se dibuja encima, subido 3/8 de casilla (Crop.drawWithOffset).
+        const potCrop = obj.hoeDirt?.crop;
+        const frame = potCrop && typeof potCrop === 'object' ? cropFrame(potCrop, tileX, tileY) : null;
+        if (frame) visual.terrains.push({ spriteType: 'terrain/crops', tileX, tileY: tileY - 0.375, width: 1, frame, z: tileY });
       }
     }
+  }
+
+  for (const furniture of toArray<any>(location.furniture?.Furniture)) {
+    visual.items.push(...furnitureVisuals(furniture));
+    // furniture_type 4 = cómoda; vacía no trae heldItems.
+    if (furniture.heldItems !== undefined || furniture.furniture_type === '4') {
+      const storage = storageVisual(furniture);
+      if (storage) visual.chests.push(storage);
+    }
+  }
+
+  // La nevera de la casa: su sitio sale del mapa y la partida lo guarda en fridgePosition
+  // (0, 0 si aún no se ha calculado, como en la casa de la isla sin visitar).
+  const fridgeAt = location.fridgePosition;
+  if (location.fridge && typeof location.fridge === 'object' && fridgeAt && Number(fridgeAt.X) + Number(fridgeAt.Y) > 0) {
+    visual.chests.push(chestVisual(location.fridge, location.fridge, Number(fridgeAt.X), Number(fridgeAt.Y)));
   }
 
   const allTiles = [...visual.buildings, ...visual.items, ...visual.terrains, ...visual.chests];
@@ -547,6 +622,94 @@ function treeVisual(feature: any, season: string): Omit<VisualEntity, 'entryLoca
   // 0 semilla, 1 brote, 2 plantón, 3-4 arbusto (este ya sobresale un poco).
   const sprite = `${wild}-${Math.min(stage, 3) + 1}`;
   return stage >= 3 ? small(sprite, 1.25) : small(sprite);
+}
+
+/** furniture_type: 0 silla, 1 banco, 2 sofá, 3 sillón (con parte delantera), 12 alfombra, 15 cama. */
+const SEATS = new Set([0, 1, 2, 3]);
+const RUG = 12;
+const BED = 15;
+
+/**
+ * Un mueble colocado y lo que tenga encima. La partida guarda el recorte que se ve (sourceRect, ya
+ * girado) y la caja que ocupa en el suelo (boundingBox, en píxeles de 64 por casilla): el dibujo se
+ * apoya en el borde inferior de esa caja y sobresale hacia arriba, como en Furniture.draw.
+ */
+function furnitureVisuals(furniture: any): VisualEntity[] {
+  if (furniture.topIndex !== undefined) return cactusVisual(furniture);
+  const rect = furniture.sourceRect;
+  const box = furniture.boundingBox;
+  if (!rect || !box) return [];
+  const [x, y, w, h] = [rect.X, rect.Y, rect.Width, rect.Height].map(Number);
+  const [bx, by, bw, bh] = [box.X, box.Y, box.Width, box.Height].map(Number);
+  if (![x, y, w, h, bx, by, bw, bh].every(Number.isFinite) || w <= 0 || h <= 0) return [];
+
+  const type = Number(furniture.furniture_type);
+  const sheet = FURNITURE_SHEET[String(furniture.itemId ?? furniture.parentSheetIndex)] ?? 'furniture';
+  const layer = (name: string, sx: number): SheetSprite | null => {
+    const size = FURNITURE_SHEET_SIZE[name];
+    return size ? { url: asset(`assets/furniture/${name}.png`), x: sx, y, w, h, sheetW: size[0], sheetH: size[1] } : null;
+  };
+  const layers = [
+    layer(sheet, x),
+    // La cama tiene la manta en el recorte de al lado; los asientos, sus brazos en la hoja «Front».
+    type === BED ? layer(sheet, x + w) : null,
+    SEATS.has(type) && FURNITURE_FRONT.has(sheet) ? layer(sheet + 'Front', x) : null,
+  ].filter((l): l is SheetSprite => l !== null);
+  if (layers.length === 0) return [];
+
+  const tileY = (by + bh) / 64 - 1;
+  const out: VisualEntity[] = [{
+    spriteType: 'furniture/' + sheet,
+    tileX: bx / 64,
+    tileY,
+    width: w / 16,
+    layers,
+    flip: furniture.flipped === 'true',
+    z: type === RUG ? 0 : undefined,
+  }];
+
+  // Lo que hay encima de una mesa: centrado en la caja, 85 px por encima del centro (32 si va bajo).
+  const held = furniture.heldObject;
+  const heldName = held && typeof held === 'object' ? (held.name ?? held.Name) : null;
+  if (typeof heldName === 'string') {
+    const lift = furniture.drawHeldObjectLow === 'true' ? 32 : 85;
+    out.push({
+      spriteType: 'item/' + spriteName(heldName),
+      tileX: (bx + bw / 2 - 32) / 64,
+      tileY: (by + bh / 2 - lift) / 64,
+      width: 1,
+      z: Math.floor(tileY),
+    });
+  }
+  return out;
+}
+
+/**
+ * Cactus aleatorio (RandomizedPlantFurniture): tres piezas de 16×16 de FreeCactuses.png apiladas,
+ * cada una numerada desde su zona de la hoja (8 por fila): la punta desde la fila 0 (topIndex),
+ * el cuerpo desde la 3 (middleIndex) y la maceta desde la 6 (bottomIndex). La maceta va delante.
+ */
+function cactusVisual(furniture: any): VisualEntity[] {
+  const box = furniture.boundingBox;
+  const [bx, by, bh] = [box?.X, box?.Y, box?.Height].map(Number);
+  const size = FURNITURE_SHEET_SIZE.FreeCactuses;
+  if (![bx, by, bh].every(Number.isFinite) || !size) return [];
+  const index = (field: any) => Number(field?.int ?? field) || 0;
+  // El cuerpo se mete 6 px en la maceta (su borde empieza a media altura de la pieza): 42 px en total.
+  const HEIGHT = 42;
+  const piece = (i: number, top: number): SheetSprite => ({
+    url: asset('assets/furniture/FreeCactuses.png'),
+    x: (i % 8) * 16, y: Math.floor(i / 8) * 16, w: 16, h: 16, sheetW: size[0], sheetH: size[1],
+    band: { top: top / HEIGHT, height: 16 / HEIGHT },
+  });
+  return [{
+    spriteType: 'furniture/FreeCactuses',
+    tileX: bx / 64,
+    tileY: (by + bh) / 64 - 1,
+    width: 1,
+    aspect: 16 / HEIGHT,
+    layers: [piece(index(furniture.topIndex), 0), piece(24 + index(furniture.middleIndex), 16), piece(48 + index(furniture.bottomIndex), 26)],
+  }];
 }
 
 /**

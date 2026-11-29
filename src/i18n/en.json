@@ -233,7 +233,8 @@
       "1": "silver quality",
       "2": "gold quality",
       "4": "iridium quality"
-    }
+    },
+    "FRIDGE": "Fridge"
   },
   "ITEM_SEARCH": {
     "TITLE": "Item search",

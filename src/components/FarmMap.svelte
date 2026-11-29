@@ -9,7 +9,7 @@
   import { asset, pageUrl } from '../lib/paths';
   import { openChest, openLocation } from '../lib/popups.svelte';
   import {
-    getLocationNames, getLocationVisual, locationBackgroundUrl, type ChestVisual, type VisualEntity,
+    getLocationNames, getLocationVisual, locationBackgroundUrl, type ChestVisual, type SheetSprite, type VisualEntity,
   } from '../lib/save-game';
 
   /**
@@ -103,6 +103,13 @@
     return `background:url(${cropsSheet}) ${(100 * x) / (256 - 16)}% ${(100 * y) / (1024 - 32)}% / 1600% 3200% no-repeat; image-rendering:pixelated;`;
   }
 
+  /** Recorte de una hoja cualquiera escalado a su caja: el tamaño y la posición van en porcentajes. */
+  function sheetStyle(s: SheetSprite): string {
+    const px = s.sheetW === s.w ? 0 : (100 * s.x) / (s.sheetW - s.w);
+    const py = s.sheetH === s.h ? 0 : (100 * s.y) / (s.sheetH - s.h);
+    return `background:url(${s.url}) ${px}% ${py}% / ${(100 * s.sheetW) / s.w}% ${(100 * s.sheetH) / s.h}% no-repeat; image-rendering:pixelated;`;
+  }
+
   const floorStyle = $derived(
     `background-image:url(${asset('assets/floor/0.png')}); background-repeat:repeat; background-size:${widthPct(1)}% ${heightPct(1)}%;`,
   );
@@ -136,10 +143,20 @@
 
     <!-- ITEMS -->
     {#each visual.items as item, i (i)}
-      <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={Math.floor(item.tileY)}>
-        <div class="absolute inset-0 flex items-center justify-center text-[8px] text-brown">?</div>
-        <img loading="lazy" src={asset(`assets/${item.spriteType}.png`)} alt={item.spriteType}
-          onerror={hideBrokenImage} class="absolute w-full h-auto pixelated bottom-0">
+      <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={Math.floor(item.z ?? item.tileY)}>
+        {#if item.layers}
+          <!-- Mueble: recortes de su hoja, apoyados en la casilla de abajo y sobresaliendo hacia arriba. -->
+          <div class="absolute bottom-0 w-full" style="aspect-ratio:{item.aspect ?? item.layers[0].w / item.layers[0].h}; {item.flip ? 'transform:scaleX(-1);' : ''}">
+            {#each item.layers as layer, l (l)}
+              <div class={layer.band ? 'absolute inset-x-0' : 'absolute inset-0'}
+                style="{sheetStyle(layer)} {layer.band ? `top:${100 * layer.band.top}%; height:${100 * layer.band.height}%;` : ''}"></div>
+            {/each}
+          </div>
+        {:else}
+          <div class="absolute inset-0 flex items-center justify-center text-[8px] text-brown">?</div>
+          <img loading="lazy" src={asset(`assets/${item.spriteType}.png`)} alt={item.spriteType}
+            onerror={hideBrokenImage} class="absolute w-full h-auto pixelated bottom-0">
+        {/if}
       </div>
     {/each}
 
@@ -151,7 +168,9 @@
           : 'absolute cursor-pointer hover:brightness-110'}
         style={position(chest.width, chest.tileX, chest.tileY)} style:z-index={Math.floor(chest.tileY)}
         title={chestTitle(chest.items)} onclick={() => onChestClick(chest)}>
-        <ChestSprite {chest} class="absolute w-full bottom-0" />
+        {#if chest.drawn !== false}
+          <ChestSprite {chest} class="absolute w-full bottom-0" />
+        {/if}
         {#if chest.items.length > 0}
           <span class="absolute -top-1 -right-1 bg-brown text-orange text-[8px] leading-none px-[2px] rounded-full">{chest.items.length}</span>
         {/if}
@@ -160,7 +179,7 @@
 
     <!-- TERRAIN -->
     {#each visual.terrains as terrain, i (i)}
-      <div class="absolute" style={position(terrain.width, terrain.tileX, terrain.tileY)} style:z-index={Math.floor(terrain.tileY)}>
+      <div class="absolute" style={position(terrain.width, terrain.tileX, terrain.tileY)} style:z-index={Math.floor(terrain.z ?? terrain.tileY)}>
         {#if terrain.frame}
           <!-- Fotograma de 16×32 de crops.png (256×1024): un cultivo asoma una casilla por encima de la suya. -->
           <div class="absolute bottom-0 w-full pixelated" style="aspect-ratio:1/2; {terrain.frame.flip ? 'transform:scaleX(-1);' : ''}">

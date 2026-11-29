@@ -23,5 +23,5 @@
     </span>
   </span>
 {:else}
-  <img loading="lazy" src={asset(`assets/${chest.spriteType}.png`)} alt="" onerror={hideBrokenImage} class="pixelated {className}">
+  <img loading="lazy" src={asset(`assets/${chest.spriteType}.png`)} alt="" onerror={hideBrokenImage} class="pixelated object-contain object-bottom {className}">
 {/if}

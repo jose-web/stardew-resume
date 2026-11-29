@@ -35,7 +35,7 @@
         <div class="flex items-center gap-2.5 px-3 py-2 bg-orange border-[3px] border-bark">
           <ChestSprite chest={entry.chest} class="w-[18px] h-9" />
           <h2 id="chest-title" class="flex-1 m-0 font-label text-base">
-            {itemDisplayName(entry.chest.kind, lang)} ({entry.chest.tileX}, {entry.chest.tileY})
+            {entry.chest.kind === 'Fridge' ? t('CHEST.FRIDGE') : itemDisplayName(entry.chest.kind, lang)} ({entry.chest.tileX}, {entry.chest.tileY})
           </h2>
           <button type="button" onclick={() => closePopup(index)} aria-label={t('CHEST.CLOSE')}
             class="w-10 h-10 bg-ink text-orange border-[3px] border-ink font-label hover:brightness-125">x</button>
