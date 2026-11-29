@@ -3,6 +3,7 @@
   import { useI18n } from '../i18n/context';
   import { hideBrokenImage, itemDisplayName } from '../lib/item-names';
   import ChestSprite from './ChestSprite.svelte';
+  import TintFilter, { tintFilterId } from './TintFilter.svelte';
   import { groupByZone, locationLabel } from '../lib/locations';
   import { panZoom, type PanZoomControls } from '../lib/pan-zoom';
   import { asset, pageUrl } from '../lib/paths';
@@ -96,12 +97,19 @@
     return `width:${widthPct(width)}%; height:${heightPct(1)}%; top:${heightPct(tileY)}%; left:${widthPct(tileX)}%;`;
   }
 
+  const cropsSheet = asset('assets/terrain/crops.png');
+  /** Recorte (x, y) de 16×32 en crops.png, escalado a la caja con porcentajes. */
+  function cropFrameStyle(x: number, y: number): string {
+    return `background:url(${cropsSheet}) ${(100 * x) / (256 - 16)}% ${(100 * y) / (1024 - 32)}% / 1600% 3200% no-repeat; image-rendering:pixelated;`;
+  }
+
   const floorStyle = $derived(
     `background-image:url(${asset('assets/floor/0.png')}); background-repeat:repeat; background-size:${widthPct(1)}% ${heightPct(1)}%;`,
   );
 </script>
 
-<!-- Z-index rule: stacking is always z-index = tileY, set with style:z-index (never a built class name). -->
+<!-- Z-index rule: stacking is always z-index = tileY, set with style:z-index (never a built class name).
+     Floored: the big trees sit half a tile down (tileY + 0.5) and CSS ignores a fractional z-index. -->
 {#snippet mapCanvas()}
   <section class="relative bg-ink overflow-hidden">
     <div class="relative w-full pixelated" style="aspect-ratio:{canvas.w}/{canvas.h}">
@@ -119,7 +127,7 @@
     {#each visual.buildings as building, i (i)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class={building.entryLocation ? 'absolute cursor-pointer hover:brightness-110' : 'absolute'}
-        style={position(building.width, building.tileX, building.tileY)} style:z-index={building.tileY}
+        style={position(building.width, building.tileX, building.tileY)} style:z-index={Math.floor(building.tileY)}
         onclick={() => onBuildingClick(building)}>
         <img loading="lazy" src={asset(`assets/${building.spriteType}.png`)} alt={building.spriteType}
           onerror={hideBrokenImage} class="absolute w-full h-auto pixelated bottom-0">
@@ -128,7 +136,7 @@
 
     <!-- ITEMS -->
     {#each visual.items as item, i (i)}
-      <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={item.tileY}>
+      <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={Math.floor(item.tileY)}>
         <div class="absolute inset-0 flex items-center justify-center text-[8px] text-brown">?</div>
         <img loading="lazy" src={asset(`assets/${item.spriteType}.png`)} alt={item.spriteType}
           onerror={hideBrokenImage} class="absolute w-full h-auto pixelated bottom-0">
@@ -141,7 +149,7 @@
       <div class={chest.tileX === highlight.x && chest.tileY === highlight.y
           ? 'absolute cursor-pointer hover:brightness-110 ring-4 ring-yellow-300 animate-pulse'
           : 'absolute cursor-pointer hover:brightness-110'}
-        style={position(chest.width, chest.tileX, chest.tileY)} style:z-index={chest.tileY}
+        style={position(chest.width, chest.tileX, chest.tileY)} style:z-index={Math.floor(chest.tileY)}
         title={chestTitle(chest.items)} onclick={() => onChestClick(chest)}>
         <ChestSprite {chest} class="absolute w-full bottom-0" />
         {#if chest.items.length > 0}
@@ -152,9 +160,21 @@
 
     <!-- TERRAIN -->
     {#each visual.terrains as terrain, i (i)}
-      <div class="absolute" style={position(terrain.width, terrain.tileX, terrain.tileY)} style:z-index={terrain.tileY}>
-        <img loading="lazy" src={asset(`assets/${terrain.spriteType}.png`)} alt={terrain.spriteType}
-          onerror={hideBrokenImage} class="absolute w-full h-auto pixelated bottom-0">
+      <div class="absolute" style={position(terrain.width, terrain.tileX, terrain.tileY)} style:z-index={Math.floor(terrain.tileY)}>
+        {#if terrain.frame}
+          <!-- Fotograma de 16×32 de crops.png (256×1024): un cultivo asoma una casilla por encima de la suya. -->
+          <div class="absolute bottom-0 w-full pixelated" style="aspect-ratio:1/2; {terrain.frame.flip ? 'transform:scaleX(-1);' : ''}">
+            <div class="absolute inset-0" style={cropFrameStyle(terrain.frame.x, terrain.frame.y)}></div>
+            {#if terrain.frame.tint}
+              <TintFilter color={terrain.frame.tint.color} />
+              <div class="absolute inset-0" style={cropFrameStyle(terrain.frame.tint.x, terrain.frame.y)}
+                style:filter="url(#{tintFilterId(terrain.frame.tint.color)})"></div>
+            {/if}
+          </div>
+        {:else}
+          <img loading="lazy" src={asset(`assets/${terrain.spriteType}.png`)} alt={terrain.spriteType}
+            onerror={hideBrokenImage} class="absolute w-full h-auto pixelated bottom-0" style:transform={terrain.flip ? 'scaleX(-1)' : undefined}>
+        {/if}
       </div>
     {/each}
   </section>

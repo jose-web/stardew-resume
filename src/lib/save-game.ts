@@ -11,6 +11,18 @@ export interface VisualEntity {
   tileY: number;
   width: number;
   entryLocation?: string;
+  /** Dibujado en espejo (los árboles guardan `flipped`). */
+  flip?: boolean;
+  /** Recorte de 16×32 de una hoja (los cultivos), en vez de un PNG suelto. */
+  frame?: SheetFrame;
+}
+
+/** Fotograma de terrain/crops.png. `tint` es el pétalo de las flores, que se tiñe con su color. */
+export interface SheetFrame {
+  x: number;
+  y: number;
+  flip: boolean;
+  tint?: { x: number; color: string };
 }
 
 export interface ChestContent {
@@ -423,18 +435,23 @@ export function getLocationVisual(name: string): LocationVisual {
 
   for (const entry of toArray<any>(location.terrainFeatures?.item)) {
     const feature = entry?.value?.TerrainFeature;
-    if (!feature || typeof feature.grassType === 'string') continue;
+    if (!feature) continue;
 
     const tileX = Number(entry.key.Vector2.X);
     const tileY = Number(entry.key.Vector2.Y);
 
-    if (feature.whichFloor !== undefined) {
+    if (feature.grassType !== undefined) {
+      const grass = grassSprite(feature, treeSeason(location.name));
+      if (grass) visual.terrains.push({ spriteType: grass, tileX: tileX - 0.25, tileY, width: 1.5 });
+    } else if (feature.whichFloor !== undefined) {
       visual.terrains.push({ spriteType: 'floor/' + feature.whichFloor, tileX, tileY, width: 1 });
-    } else if (feature.crop) {
+    } else if (feature.crop !== undefined || feature.state !== undefined) { // HoeDirt, con o sin cultivo
       visual.terrains.push({ spriteType: 'terrain/tilled-land', tileX, tileY, width: 1 });
+      const frame = typeof feature.crop === 'object' ? cropFrame(feature.crop, tileX, tileY) : null;
+      if (frame) visual.terrains.push({ spriteType: 'terrain/crops', tileX, tileY, width: 1, frame });
     } else if ((feature.treeType || feature.treeId) && feature.stump !== 'true') {
       const tree = treeVisual(feature, treeSeason(location.name));
-      if (tree) visual.terrains.push({ ...tree, tileX: tileX + tree.tileX, tileY: tileY + tree.tileY });
+      if (tree) visual.terrains.push({ ...tree, tileX: tileX + tree.tileX, tileY: tileY + tree.tileY, flip: feature.flipped === 'true' });
     }
   }
 
@@ -514,7 +531,9 @@ function treeVisual(feature: any, season: string): Omit<VisualEntity, 'entryLoca
   if (fruit) {
     // Los frutales usan el mismo lienzo en todas las fases: el plantón ya va abajo y centrado.
     if (stage < 4) return big(`${fruit}-${stage + 1}`);
-    const hasFruit = Number(feature.fruitsOnTree ?? 0) > 0 && season !== 'winter';
+    // La 1.6 guarda cada fruta como un <fruit>; las partidas antiguas, la cuenta en fruitsOnTree.
+    const fruits = toArray<any>(feature.fruit).filter(f => f && typeof f === 'object').length || Number(feature.fruitsOnTree) || 0;
+    const hasFruit = fruits > 0 && season !== 'winter';
     return big(hasFruit ? `${fruit}-fruit` : `${fruit}-${season}`);
   }
 
@@ -528,6 +547,51 @@ function treeVisual(feature: any, season: string): Omit<VisualEntity, 'entryLoca
   // 0 semilla, 1 brote, 2 plantón, 3-4 arbusto (este ya sobresale un poco).
   const sprite = `${wild}-${Math.min(stage, 3) + 1}`;
   return stage >= 3 ? small(sprite, 1.25) : small(sprite);
+}
+
+/**
+ * Fila de la hierba en TerrainFeatures/grass según grassType (Grass.loadSprite): la normal (1)
+ * cambia con la estación y la azul (7) también.
+ */
+function grassSprite(feature: any, season: string): string | null {
+  const type = Number(feature.grassType);
+  const s = SEASONS.indexOf(season);
+  const ROW: Record<number, number> = { 1: [0, 20, 40, 80][s] ?? 0, 2: 60, 3: 80, 4: 100, 5: 120, 7: 160 + 20 * Math.max(s, 0) };
+  const row = ROW[type];
+  if (row === undefined) return null;
+  const tufts = Math.min(4, Math.max(1, Number(feature.numberOfWeeds ?? 4) || 4));
+  return `terrain/grass-${row}-${tufts}`;
+}
+
+/**
+ * Fotograma del cultivo, como Crop.getSourceRect: cada cultivo ocupa media fila de crops.png
+ * (8 fotogramas de 16×32). El 0 es la semilla, luego una por fase; los que vuelven a dar fruto
+ * usan el 6 (con fruto) y el 7 (sin él). La semilla alterna dos dibujos según la casilla.
+ */
+function cropFrame(crop: any, tileX: number, tileY: number): SheetFrame | null {
+  if (crop.forageCrop === 'true') return null; // cebolleta y jengibre: no salen de crops.png
+  const row = Number(crop.rowInSpriteSheet);
+  if (!Number.isFinite(row)) return null;
+  const number = tileX * 7 + tileY * 11;
+  const sheetY = Math.floor(row / 2) * 32;
+  const half = row % 2 !== 0 ? 128 : 0;
+  const flip = crop.flip === 'true';
+  if (crop.dead === 'true') return { x: 192 + (number % 4) * 16, y: 384, flip };
+
+  const phase = Number(crop.currentPhase ?? 0);
+  const grown = crop.fullGrown === 'true';
+  const base = grown ? (Number(crop.dayOfCurrentPhase ?? 0) <= 0 ? 6 : 7) : phase + 1;
+  const shown = !grown && phase === 0 && number % 2 === 0 ? 0 : base;
+  const frame: SheetFrame = { x: Math.min(240, shown * 16 + half), y: sheetY, flip };
+
+  // Las flores ya crecidas llevan los pétalos en el fotograma siguiente, teñidos con su color.
+  const lastPhase = toArray(crop.phaseDays?.int).length - 1;
+  const tint = crop.tintColor;
+  if (Number(tint?.A ?? 0) > 0 && phase === lastPhase) {
+    const color = '#' + [tint.R, tint.G, tint.B].map(v => Number(v).toString(16).padStart(2, '0')).join('');
+    frame.tint = { x: (base + 1) * 16 + half, color };
+  }
+  return frame;
 }
 
 // ---------------------------------------------------------------------------
