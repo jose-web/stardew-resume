@@ -32,6 +32,13 @@
     background: var(--qi-void);
 }
 
+/* El atributo hidden manda siempre. Sin !important, una clase de display (inline-flex, flex...) le
+   gana a la regla base de Tailwind y el elemento se ve igual: le pasaba al botón «Guardar web»,
+   que tiene que salir solo cuando el navegador permite instalar la web. */
+[hidden] {
+    display: none !important;
+}
+
 /* Todo el arte es pixel art: sin suavizado al escalar. image-rendering se hereda, así que desde
    html llega a todas las imágenes y fondos (sprites recortados con background incluidos). */
 html {

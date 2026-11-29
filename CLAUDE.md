@@ -21,6 +21,7 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
 - New UI follows the same split: static frame in Astro, data in an island.
 
 **Styling.**
+- `[hidden] { display: none !important }` in `global.css`: without it, a display utility (`inline-flex`, `flex`...) beats Tailwind's base rule and a `hidden` element still shows. That happened to the install button, the GitHub star count and the load error box.
 - Everything is pixel art: `html { image-rendering: pixelated }` in `global.css` (inherited by every image and background-image sprite). Don't override it with smooth scaling.
 - Tailwind **3**, wired through PostCSS (`postcss.config.cjs`, `tailwind.config.cjs`). Don't add `@astrojs/tailwind`: it doesn't support Astro 7.
 - Theme colors (`ink`, `paper`, `cork`, `sign`, `qi-*`, `cave-*`, ...) live in `tailwind.config.cjs`.
