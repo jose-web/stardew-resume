@@ -42,6 +42,8 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
   - `progress.ts`: Perfection and Skull Cavern reports. It also exports the readers (`readStat`, `readCountMap`, ...) shared with `farmer.ts`.
   - `farmer.ts`: the farmer page report.
   - Data tables: `golden-walnut-data.ts`, `perfection-data.ts`, `item-names-es.ts`, `farmer-data.ts`.
+  - `item-names-es.ts` is **generated** with the official Spanish names (~1,900) by `node scripts/make-item-names.mjs <Stardew Valley folder>`. It reads each item's `[LocalizedText ...]` token from the game data and resolves it in `Strings/*.es-ES`. Don't edit it by hand.
+  - `gift-taste-names.ts`: `giftTasteLabel()` translates the gift-taste entries. Items get their official name. Categories such as `All Fish (except Carp & Snail)` become «Todos los peces (excepto carpa y caracol)», with the right gender. A new category goes in `CATEGORIES_ES`.
   - `farmer-data.ts` is **generated**: don't edit it by hand. Run `node scripts/make-farmer-data.mjs <unpacked stardew-valley-data package>`. It writes the recipes, fish, power books and museum lists, and copies the book and pet sprites to `public/assets/{book,pet}/`.
   - `paths.ts`: `asset()` and `pageUrl()`.
   - `popups.svelte.ts`: the popup stack state.

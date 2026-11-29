@@ -8,7 +8,7 @@
   import { provideI18n } from '../i18n/context';
   import type { Lang, Messages } from '../i18n/translate';
   import { GIFT_TASTE_KEYS, loadGiftTastes, type GiftTasteData } from '../lib/gift-tastes';
-  import { itemDisplayName } from '../lib/item-names';
+  import { giftTasteLabel } from '../lib/gift-taste-names';
   import { friendshipHearts, getSave, toArray } from '../lib/save-game';
   import type { FriendshipDataItem } from '../types/SaveGame';
 
@@ -92,7 +92,7 @@
   }
 
   /** Nombre del objeto en el idioma actual (las categorías tipo «All Eggs» se quedan en inglés). */
-  const giftName = (name: string) => itemDisplayName(name, lang);
+  const giftName = (name: string) => giftTasteLabel(name, lang);
 </script>
 
 <div class="flex flex-wrap items-center justify-between gap-4">
