@@ -191,6 +191,23 @@
     return () => document.removeEventListener('fullscreenchange', onChange);
   });
 
+  /** «Guardar como imagen» (solo en la página): dibuja el mapa a 16 px por casilla y lo descarga. */
+  let saving = $state(false);
+  async function saveImage() {
+    saving = true;
+    try {
+      const { renderMapImage } = await import('../lib/map-export');
+      const blob = await renderMapImage(visual, canvas, measured && !backgroundFailed ? backgroundUrl : null);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${t('FARM_MAP.MAP_SUFFIX')} - ${locationLabel(visual.name, t)}.png`.replace(/[\\/:*?"<>|]/g, '');
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    } finally {
+      saving = false;
+    }
+  }
+
   /** Viniendo de la búsqueda de objetos: acerca la vista al cofre resaltado. */
   let focusedHighlight = false;
   $effect(() => {
@@ -314,14 +331,21 @@
     {#if popupMode}
       <a href={pageUrl(lang, 'map', { location: visual.name })}
         class="inline-flex items-center min-h-11 px-3.5 bg-paper border-[3px] border-ink no-underline font-label text-[13px] text-ink hover:text-ink hover:bg-parch">
-        {t('FARM_MAP.VIEW_LARGE')}
+        {t('FARM_MAP.OPEN_PAGE')}
       </a>
+    {:else}
+      <button type="button" onclick={saveImage} disabled={saving}
+        class="inline-flex items-center gap-2 min-h-11 px-3.5 bg-paper border-[3px] border-ink font-label text-[13px] text-ink cursor-pointer hover:bg-parch disabled:opacity-60 disabled:cursor-wait">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"></path></svg>
+        {saving ? t('FARM_MAP.SAVING') : t('FARM_MAP.SAVE_IMAGE')}
+      </button>
     {/if}
   </div>
 
-  <!-- Menú de ubicaciones plegable: cerrado en las ventanas para que se vea el mapa, abierto en la página. -->
+  <!-- Menú de ubicaciones: solo en la página (en la ventana se navega por las salidas del mapa), plegado al principio. -->
+  {#if !popupMode}
   <nav class="note px-[18px] py-4" aria-label={t('FARM_MAP.ZONES')}>
-    <details class="group" open={!popupMode}>
+    <details class="group">
     <summary class="flex items-center gap-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
       <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">▶</span>
       <h2 class="m-0 font-label text-[13px]">{t('FARM_MAP.EXITS')}</h2>
@@ -329,8 +353,8 @@
     </summary>
     <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-5 gap-y-3">
       {#each zones as group (group.zone)}
-        <section class="flex flex-col gap-1.5" aria-labelledby="zone-{group.zone}{popupMode ? '-popup' : ''}">
-          <h3 id="zone-{group.zone}{popupMode ? '-popup' : ''}"
+        <section class="flex flex-col gap-1.5" aria-labelledby="zone-{group.zone}">
+          <h3 id="zone-{group.zone}"
             class="m-0 font-label text-xs text-rust border-b-2 border-dotted border-cork pb-0.5">{t('FARM_MAP.ZONE.' + group.zone)}</h3>
           <div class="flex flex-wrap gap-1.5">
             {#each group.names as location (location)}
@@ -345,14 +369,15 @@
     </div>
     </details>
   </nav>
+  {/if}
 
   <div bind:this={frameEl}
-    class={fullscreen ? 'relative flex flex-col bg-ink h-full' : 'relative flex flex-col bg-ink border-[10px] border-plank'}
+    class={fullscreen ? 'relative flex flex-col bg-ink h-full' : popupMode ? 'relative flex-1 min-h-0 flex flex-col bg-ink border-[10px] border-plank' : 'relative flex flex-col bg-ink border-[10px] border-plank'}
     style={fullscreen ? '' : 'box-shadow: inset 0 0 0 3px #3B1A05, 0 10px 0 rgba(0,0,0,.3)'}>
     <!-- Visor: se arrastra con el ratón o el dedo, rueda (con Ctrl/⌘ en la página) para el zoom, flechas con él enfocado. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="map-viewport relative overflow-hidden touch-none select-none outline-none focus-visible:ring-4 focus-visible:ring-orange cursor-grab data-[dragging]:cursor-grabbing"
-      style="height:{fullscreen ? '100vh' : popupMode ? 'min(65vh, 600px)' : 'min(78vh, 860px)'}"
+      style={fullscreen ? 'height:100vh' : popupMode ? 'flex:1 1 0; min-height:0' : 'height:min(78vh, 860px)'}
       tabindex="0" role="region" aria-roledescription={t('FARM_MAP.VIEWPORT_ROLE')} aria-label={t('FARM_MAP.VIEWPORT', { name: locationLabel(visual.name, t) })}
       ondragstart={event => event.preventDefault()}>
       <div use:panZoom={panZoomOptions} class="w-full">
@@ -403,7 +428,7 @@
 {/snippet}
 
 {#if popupMode}
-  <div class="flex flex-col gap-4">
+  <div class="flex-1 min-h-0 flex flex-col gap-3">
     {@render mapContent()}
   </div>
 {:else}

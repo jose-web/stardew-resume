@@ -22,10 +22,11 @@
 
     {#if entry.type === 'location'}
       <div role="dialog" aria-modal="true" tabindex="-1" in:dropSign|global out:fallAway|global
-        class="corkboard relative w-[min(92vw,960px)] max-h-[90vh] !gap-0 !p-3 sm:!p-4" onclick={event => event.stopPropagation()}>
+        class="corkboard relative w-[96vw] h-[94vh] flex flex-col !gap-0 !p-3 sm:!p-4" onclick={event => event.stopPropagation()}>
         <button type="button" onclick={() => closePopup(index)} aria-label={t('CHEST.CLOSE')}
           class="absolute top-3 right-3 z-20 w-10 h-10 bg-ink text-orange border-[3px] border-ink font-label hover:brightness-125">x</button>
-        <div class="relative flex-1 overflow-auto">
+        <!-- La ventana del mapa ocupa casi toda la pantalla; el visor se estira para llenarla. -->
+        <div class="relative flex-1 min-h-0 flex flex-col">
           <FarmMap locationName={entry.locationName} popupMode={true} />
         </div>
       </div>

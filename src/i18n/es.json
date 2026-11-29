@@ -116,7 +116,6 @@
   },
   "FARM_MAP": {
     "MAP_SUFFIX": "mapa",
-    "VIEW_LARGE": "Ver en grande",
     "EXITS": "Salidas / otros mapas",
     "TITLE": "Mapa: {{name}}",
     "ENTER": "Entrar en {{name}}",
@@ -230,7 +229,10 @@
     "MINIMAP": "Minimapa: haz clic o arrastra para ir a esa zona",
     "WHEEL_HINT": "Usa Ctrl + rueda (⌘ en Mac) para acercar o alejar",
     "HELP": "Arrastra para moverte · doble clic para acercar (Mayús para alejar) · Ctrl + rueda o pellizca para el zoom · con el mapa seleccionado: flechas, + / − y 0",
-    "EXIT_TO": "Ir a {{name}}"
+    "EXIT_TO": "Ir a {{name}}",
+    "OPEN_PAGE": "Abrir en otra página",
+    "SAVE_IMAGE": "Guardar como imagen",
+    "SAVING": "Guardando…"
   },
   "CHEST": {
     "TITLE": "Cofre",

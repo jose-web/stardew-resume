@@ -116,7 +116,6 @@
   },
   "FARM_MAP": {
     "MAP_SUFFIX": "map",
-    "VIEW_LARGE": "View larger",
     "EXITS": "Exits / other maps",
     "TITLE": "Map: {{name}}",
     "ENTER": "Enter {{name}}",
@@ -230,7 +229,10 @@
     "MINIMAP": "Minimap: click or drag to go there",
     "WHEEL_HINT": "Use Ctrl + scroll (⌘ on Mac) to zoom",
     "HELP": "Drag to move · double-click to zoom in (Shift to zoom out) · Ctrl + scroll or pinch to zoom · with the map selected: arrows, + / − and 0",
-    "EXIT_TO": "Go to {{name}}"
+    "EXIT_TO": "Go to {{name}}",
+    "OPEN_PAGE": "Open in its own page",
+    "SAVE_IMAGE": "Save as image",
+    "SAVING": "Saving…"
   },
   "CHEST": {
     "TITLE": "Chest",
