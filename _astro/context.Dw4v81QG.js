@@ -1,1 +1,0 @@
-import{K as e,P as t,Y as n}from"./client.D8Ywyqld.js";import{D as r}from"./save-game.DvI6PAHr.js";t(),typeof window<`u`&&((globalThis.__svelte??={}).v??=new Set).add(`5`);var i=Symbol(`i18n`);function a(e,t){let a={lang:e,t:r(t)};return n(i,a),a}function o(){return e(i)}export{o as n,a as t};
