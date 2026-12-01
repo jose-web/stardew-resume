@@ -3,30 +3,82 @@
  * Plantilla: integrations/pwa.mjs la copia a dist/sw.js al compilar, sustituyendo
  * __VERSION__ y __PRECACHE__ por la versión del build y la lista de ficheros a precargar.
  *
- * - Precarga (instalación): todas las páginas, el CSS/JS, el manifiesto, los iconos, los datos
- *   y los retratos de los vecinos.
+ * - Precarga (instalación): todas las páginas, el CSS/JS, el manifiesto, los iconos y los datos
+ *   (todo o nada), y además todos los assets: hojas de sprites, edificios y fondos de los mapas
+ *   (~16 MB). Estos van en su propia caché, que se conserva entre versiones: cada fichero lleva un
+ *   resumen de su contenido y solo se descargan los nuevos o cambiados. Si alguno falla, la app se
+ *   instala igual y se guarda la primera vez que se vea.
  * - Páginas: red primero (para tener siempre la última versión) y, sin conexión, la copia guardada.
- * - Sprites y fondos de mapa (assets/): caché primero; se guardan la primera vez que se ven.
+ * - Sprites y fondos de mapa (assets/): caché primero.
  * - Fuentes de Google: caché primero, con actualización en segundo plano.
  * - API de GitHub y partida de ejemplo: solo red (no tiene sentido servirlas viejas).
  */
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
+/** Ruta → resumen de su contenido. */
+const ASSETS = __ASSETS__;
 
 const SHELL_CACHE = `shell-${VERSION}`;
+const ASSET_CACHE = 'assets-v1';
 const RUNTIME_CACHE = 'runtime-v1';
 const RUNTIME_MAX_ENTRIES = 400;
+/** Descargas de assets a la vez durante la instalación. */
+const ASSET_CONCURRENCY = 6;
 
 const scope = new URL(self.registration.scope);
 const OFFLINE_FALLBACK = new URL('es/game-info/', scope).href;
+/** Entrada de ASSET_CACHE con los resúmenes de lo que ya está guardado. */
+const REVISIONS_KEY = new URL('__asset-revisions__', scope).href;
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
       .then(cache => cache.addAll(PRECACHE.map(path => new URL(path, scope).href)))
+      .then(syncAssets)
       .then(() => self.skipWaiting()),
   );
 });
+
+/**
+ * Deja ASSET_CACHE igual que ASSETS: descarga los que faltan o han cambiado (su resumen no coincide
+ * con el guardado) y borra los que ya no existen. Un fallo no para la instalación: ese fichero se
+ * queda sin resumen y se vuelve a intentar en la próxima versión (o se guarda al verlo).
+ */
+async function syncAssets() {
+  const cache = await caches.open(ASSET_CACHE);
+  const runtime = await caches.open(RUNTIME_CACHE);
+  const stored = await cache.match(REVISIONS_KEY).then(r => (r ? r.json() : {})).catch(() => ({}));
+  const saved = {};
+  for (const path of Object.keys(stored)) {
+    if (!(path in ASSETS)) await cache.delete(new URL(path, scope).href);
+  }
+  const pending = Object.entries(ASSETS).filter(([path, revision]) => {
+    if (stored[path] !== revision) return true;
+    saved[path] = revision;
+    return false;
+  });
+  const save = () => cache.put(REVISIONS_KEY, new Response(JSON.stringify(saved), { headers: { 'Content-Type': 'application/json' } }));
+  let sinceSave = 0;
+  async function worker() {
+    while (pending.length) {
+      const [path, revision] = pending.shift();
+      const url = new URL(path, scope).href;
+      try {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!response.ok) continue;
+        await cache.put(url, response);
+        await runtime.delete(url);
+        saved[path] = revision;
+        // Se apunta de vez en cuando: si el navegador corta la instalación, no se repite todo.
+        if (++sinceSave >= 25) { sinceSave = 0; await save(); }
+      } catch {
+        // Sin red o error: se queda sin guardar.
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: ASSET_CONCURRENCY }, worker));
+  await save();
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil(
@@ -96,7 +148,9 @@ async function networkFirstAsset(request) {
 }
 
 async function cacheFirst(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
+  // Primero los assets precargados (siempre la versión al día) y luego el resto de cachés.
+  const cached = await (await caches.open(ASSET_CACHE)).match(request, { ignoreSearch: true })
+    ?? await caches.match(request, { ignoreSearch: true });
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) putRuntime(request, response.clone());

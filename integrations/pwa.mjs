@@ -1,12 +1,13 @@
 // Integración de Astro que genera dist/sw.js a partir de src/pwa/sw.js al terminar el build:
-// mete la lista de ficheros a precargar (páginas, _astro/ con hash, iconos, datos) y una
-// versión derivada de su contenido, para que cada despliegue distinto instale una caché nueva.
+// mete la lista de ficheros a precargar (páginas, _astro/ con hash, iconos, datos), la de todos los
+// assets con un resumen de su contenido, y una versión derivada de todo ello, para que cada
+// despliegue distinto instale una caché nueva.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Qué se precarga (rutas relativas a dist/). Los sprites y fondos de mapa NO: pesan >10 MB. */
+/** El esqueleto de la web (rutas relativas a dist/): se precarga entero o no se instala. */
 const PRECACHE_PATTERNS = [
   /\.html$/,
   /^_astro\//,
@@ -15,10 +16,14 @@ const PRECACHE_PATTERNS = [
   /^icons\//,
   /^assets\/data\//,
   /^assets\/logo\.png$/,
-  // Las hojas de iconos de objetos, vecinos y mascotas (~350 KB): todos los iconos funcionan sin
-  // conexión. La de árboles no: solo la usa el mapa, como los fondos, y se guarda al verla.
-  /^assets\/atlas\/(?!trees\.png$)/,
 ];
+
+/**
+ * El resto de public/assets/ (hojas de sprites, edificios, fondos de los mapas: ~16 MB) también se
+ * precarga, pero aparte: en una caché que no cambia con cada versión y fichero a fichero, así que un
+ * despliegue solo descarga los que han cambiado y un fallo de red no impide instalar la app.
+ */
+const ASSET_PATTERN = /^assets\//;
 
 function walk(dir) {
   return readdirSync(dir).flatMap(name => {
@@ -33,13 +38,17 @@ export default function pwa() {
     hooks: {
       'astro:build:done': ({ dir, logger }) => {
         const outDir = fileURLToPath(dir);
-        const files = walk(outDir)
-          .map(path => relative(outDir, path).split(sep).join('/'))
-          .filter(path => PRECACHE_PATTERNS.some(pattern => pattern.test(path)))
-          .sort();
+        const all = walk(outDir).map(path => relative(outDir, path).split(sep).join('/')).sort();
+        const files = all.filter(path => PRECACHE_PATTERNS.some(pattern => pattern.test(path)));
+        const sha = file => createHash('sha256').update(readFileSync(join(outDir, file))).digest('hex').slice(0, 10);
+        // Ruta → resumen de su contenido: el service worker solo descarga los que cambian.
+        const assets = Object.fromEntries(
+          all.filter(path => ASSET_PATTERN.test(path) && !files.includes(path)).map(path => [path, sha(path)]),
+        );
 
         const hash = createHash('sha256');
         for (const file of files) hash.update(file).update(readFileSync(join(outDir, file)));
+        hash.update(JSON.stringify(assets));
         const version = hash.digest('hex').slice(0, 12);
 
         // index.html de cada carpeta se pide como «carpeta/» (trailingSlash: 'always').
@@ -49,11 +58,14 @@ export default function pwa() {
         const sw = template
           .replace("const VERSION = '__VERSION__';", `const VERSION = '${version}';`)
           .replace('const PRECACHE = __PRECACHE__;', `const PRECACHE = ${JSON.stringify(urls, null, 2)};`)
+          .replace('const ASSETS = __ASSETS__;', `const ASSETS = ${JSON.stringify(assets, null, 2)};`)
           .replace(/^\/\/ @ts-nocheck.*\r?\n/, '');
         writeFileSync(join(outDir, 'sw.js'), sw);
 
-        const size = files.reduce((sum, file) => sum + statSync(join(outDir, file)).size, 0);
-        logger.info(`sw.js ${version}: ${files.length} ficheros precargados (${(size / 1024).toFixed(0)} KB)`);
+        const size = list => list.reduce((sum, file) => sum + statSync(join(outDir, file)).size, 0);
+        const assetFiles = Object.keys(assets);
+        logger.info(`sw.js ${version}: ${files.length} ficheros de la web (${(size(files) / 1024).toFixed(0)} KB)`
+          + ` y ${assetFiles.length} assets (${(size(assetFiles) / 1024).toFixed(0)} KB) precargados`);
       },
     },
   };

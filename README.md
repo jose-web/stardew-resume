@@ -19,7 +19,7 @@ Live site: https://jose-web.github.io/stardew-resume/
 
 Stardew Resume is a PWA. In Chrome or Edge, click **Save site** («Guardar web» in Spanish) in the top bar or the install icon in the address bar. On Android, choose "Add to Home screen". On iPhone/iPad, use Safari's Share → "Add to Home Screen".
 
-Once installed, it works offline. All sections are cached, and maps and sprites you have already opened stay available. Your save file still has to be loaded from your device.
+Once installed, it works offline. All sections, every map and every sprite are downloaded when it installs (about 16 MB the first time; later updates only download what changed). Your save file still has to be loaded from your device.
 
 ## Where are my save files?
 
