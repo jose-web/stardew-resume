@@ -109,6 +109,10 @@ export async function gameIcons(gameDir) {
     if (!tex) continue;
     const [x, y] = grid(tex, item.SpriteIndex, 16, 32);
     add(item.Name, crop(tex, x, y, 16, 32));
+    // Los 8 espantapájaros raros se llaman todos «Rarecrow»: cada uno también como Rarecrow_<n>, el
+    // número de su nombre visible (RareCrow_<n>_Name), para que el mapa pinte el que es.
+    const rare = /RareCrow_(\d+)_Name/.exec(item.DisplayName ?? '');
+    if (rare) add('Rarecrow_' + rare[1], crop(tex, x, y, 16, 32));
   }
 
   // --- Botas: Nombre/descr./precio/defensa/inmunidad/color/nombre visible/textura de color/índice/textura ---

@@ -7,6 +7,7 @@ import { FURNITURE_FRONT, FURNITURE_SHEET, FURNITURE_SHEET_SIZE } from './furnit
 import { spriteKey } from './item-names';
 import { MAP_EXTRAS_SHEET } from './map-extras-sheet';
 import { MAP_PATCHES } from './map-patches';
+import { OBJECT_NAMES } from './object-ids';
 import { MAP_WARPS } from './map-warps';
 import { asset } from './paths';
 import { sheetSprite } from './sprite-sheet';
@@ -480,7 +481,69 @@ export function getLocationNames(): string[] {
 }
 
 function spriteName(name: string): string {
-  return spriteKey(name).replace('Rarecrow', 'Scarecrow');
+  return spriteKey(name);
+}
+
+/** Los 8 espantapájaros raros se llaman todos «Rarecrow»: su número sale del id (Data/BigCraftables). */
+const RARECROWS: Record<string, number> = { 110: 1, 113: 2, 126: 3, 136: 4, 137: 5, 138: 6, 139: 7, 140: 8 };
+
+/** Sprite de un objeto puesto en el mapa: por su nombre, salvo los espantapájaros raros, por su id. */
+function objectSprite(obj: any): string {
+  const name = obj.name ?? obj.Name;
+  const rare = name === 'Rarecrow' ? RARECROWS[String(obj.itemId ?? obj.parentSheetIndex)] : undefined;
+  return 'item/' + spriteName(rare ? 'Rarecrow_' + rare : name);
+}
+
+/**
+ * El cartel de un estanque (FishPond.draw): el cartel que le pusiste (sign, un objeto como el cartel de
+ * madera) en su esquina de abajo a la izquierda, el pez que vive en él (fishType) a escala 3 sobre la
+ * tabla, un poco más abajo si solo cabe uno, y cuántos hay con las cifras diminutas si caben varios.
+ * Todo en píxeles del juego desde la esquina de abajo del estanque (bottom).
+ */
+function fishPondSign(building: any): VisualEntity[] {
+  const x = Number(building.tileX), bottom = Number(building.tileY) + Number(building.tilesHigh);
+  const z = bottom - 1;
+  const out: VisualEntity[] = [];
+  const sign = building.sign?.Object;
+  if (sign && typeof sign === 'object') {
+    out.push({ spriteType: objectSprite(sign), label: sign.name ?? sign.Name, tileX: x + 2 / 16, tileY: bottom - 8 / 16 - 1, width: 1, z });
+  }
+  const type = building.fishType;
+  const fishId = String((typeof type === 'object' ? (type?.int ?? type?.string) : type) ?? '');
+  const fish = OBJECT_NAMES[fishId];
+  if (!fish) return out;
+  const max = Number(building.maxOccupants);
+  const fishTop = -135 / 4 + (max === 1 ? 6 / 4 : 0);
+  out.push({ spriteType: 'item/' + spriteName(fish), label: fish, tileX: x + 15 / 64, tileY: bottom + (fishTop + 12) / 16 - 1, width: 12 / 16, z });
+  const count = Number(building.currentOccupants);
+  if (max > 1 && count >= 0) {
+    // Utility.drawTinyDigits a escala 3: cifras de 5×7 (ui/digits.png) seguidas, de 15/4 px del juego.
+    const url = asset('assets/ui/digits.png');
+    const left = (40 + (count < 10 ? 8 : 0)) / 4;
+    String(count).split('').forEach((d, i) => out.push({
+      spriteType: 'ui/digit', label: fish, width: 15 / 64, z,
+      tileX: x + (left + i * 15 / 4) / 16, tileY: bottom + (-24 + 21 / 4) / 16 - 1,
+      layers: [{ url, x: Number(d) * 5, y: 0, w: 5, h: 7, sheetW: 50, sheetH: 7 }],
+    }));
+  }
+  return out;
+}
+
+/**
+ * Lo que enseña un cartel (Sign.draw): su displayItem con drawInMenu a 0,75, sobre la tabla. El
+ * centro del icono queda en el medio de la casilla y 8/64 por encima de ella (los distintos
+ * displayType solo lo corren 1 px); cabe en una caja de 3/4 de casilla (12 px de 16). Los objetos
+ * grandes (16×32) ocupan esa caja de alto y la mitad de ancho.
+ */
+function signItemVisual(obj: any, tileX: number, tileY: number): VisualEntity | null {
+  const item = obj.displayItem;
+  const name = item && typeof item === 'object' ? (item.name ?? item.Name) : undefined;
+  if (typeof name !== 'string') return null;
+  const w = item.bigCraftable === 'true' ? 0.375 : 0.75, h = 0.75;
+  return {
+    spriteType: objectSprite(item), label: itemName(item), width: w,
+    tileX: tileX + 0.5 - w / 2, tileY: tileY - 0.125 + h / 2 - 1, z: tileY,
+  };
 }
 
 export function getLocationVisual(name: string): LocationVisual {
@@ -554,6 +617,7 @@ export function getLocationVisual(name: string): LocationVisual {
       entryLocation: building.indoors?.uniqueName ?? getBuildingEntryLocation(spriteType),
       label: String(building.buildingType ?? ''),
     });
+    if (building.buildingType === 'Fish Pond') visual.items.push(...fishPondSign(building));
   }
 
   if (typeof location.objects === 'object') {
@@ -574,7 +638,9 @@ export function getLocationVisual(name: string): LocationVisual {
         visual.items.push(...pedestal.items);
         if (pedestal.solution) visual.solution.push(pedestal.solution);
       } else {
-        visual.items.push({ spriteType: 'item/' + spriteName(obj.name ?? obj.Name), tileX, tileY, width: 1, label: obj.name ?? obj.Name });
+        visual.items.push({ spriteType: objectSprite(obj), tileX, tileY, width: 1, label: obj.name ?? obj.Name });
+        const shown = signItemVisual(obj, tileX, tileY);
+        if (shown) visual.items.push(shown);
         // Maceta (IndoorPot): su cultivo se dibuja encima, subido 3/8 de casilla (Crop.drawWithOffset).
         const potCrop = obj.hoeDirt?.crop;
         const frame = potCrop && typeof potCrop === 'object' ? cropFrame(potCrop, tileX, tileY) : null;
