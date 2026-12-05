@@ -1163,6 +1163,18 @@ function locationSprites(name: string, location: any): VisualEntity[] {
   if (name === 'IslandSouth') {
     pieces.push(['willys-boat', 14, 49, 6, 42, 'Boat'], ['willys-boat-front', 14, 49, 6, 46, 'Boat'], ['willys-boat-anchor', 18.5, 43, 2, 27]);
   }
+  // Desert.draw: el autobús en (17, 24) y su puerta abierta.
+  if (name === 'Desert') pieces.push(['bus', 17, 27, 8, 27, 'Bus'], ['bus-door-desert', 18, 27, 1, 27]);
+  // BoatTunnel.draw: el barco arreglado en (3.25, 2.25) y su borda de delante.
+  if (name === 'BoatTunnel' && boatFixed(progress)) {
+    pieces.push(['tunnel-boat', 3.25, 8.625, 156 / 16, 2, 'Boat'], ['tunnel-boat-front', 3.75, 7.25, 8, 8, 'Boat']);
+  }
+  // ParrotPlatform: el andén va de (x-1, y-4) con 68 px de alto; la parte de delante, a la altura del loro.
+  if (parrotsOpen(progress)) {
+    for (const [loc, x, y, open] of PARROTS) {
+      if (loc === name && (!open || open(progress))) pieces.push(['parrot-platform', x - 1, y - 0.75, 3, 0, 'Parrot Express'], ['parrot-platform-front', x - 1, y - 0.75, 3, y]);
+    }
+  }
   return pieces.flatMap(([key, tileX, tileY, width, z, label]) => {
     const layers = extraSprite(key);
     return layers ? [{ spriteType: 'extra/' + key, layers, tileX, tileY, width, z, label }] : [];
@@ -1176,25 +1188,104 @@ export interface LocationExit {
   h: number;
   /** Ubicación de la partida a la que lleva. */
   to: string;
+  /**
+   * Medio de transporte con varios destinos (la vagoneta, el loro exprés): las salidas con el mismo
+   * rectángulo y el mismo medio se ofrecen juntas en un menú.
+   */
+  via?: 'minecart' | 'parrot';
+}
+
+type Rect = [x: number, y: number, w: number, h: number];
+const hasAny = (p: Progress, ...mail: string[]) => mail.some(m => p.mail.has(m));
+
+/** Vagonetas (Data/Minecarts, red «Default»): dónde está cada una y cuándo se puede ir a ella. */
+const MINECARTS: [location: string, rect: Rect, open?: (p: Progress) => boolean][] = [
+  ['BusStop', [14, 2, 3, 2]],
+  ['Mine', [11, 9, 2, 2]],
+  ['Town', [105, 78, 3, 2]],
+  // La cantera, con su puente arreglado.
+  ['Mountain', [124, 10, 3, 2], p => hasAny(p, 'ccCraftsRoom', 'jojaCraftsRoom')],
+];
+
+/** Andenes del loro exprés (ParrotPlatform.GetDestinations): la casilla del loro; el andén ocupa x-1..x+1. */
+const PARROTS: [location: string, x: number, y: number, open?: (p: Progress) => boolean][] = [
+  ['IslandNorth', 60, 17],
+  ['IslandNorth', 5, 49, p => p.mail.has('Island_UpgradeBridge')],
+  ['IslandWest', 74, 10],
+  ['IslandEast', 28, 29],
+  ['IslandSouth', 6, 32],
+];
+const parrotsOpen = (p: Progress) => p.mail.has('Island_UpgradeParrotPlatform');
+
+/** Obeliscos de la granja (Building.doAction → la ubicación de destino). */
+const OBELISKS: Record<string, string> = {
+  'Earth Obelisk': 'Mountain', 'Water Obelisk': 'Beach', 'Desert Obelisk': 'Desert', 'Island Obelisk': 'IslandSouth',
+};
+
+/**
+ * Viajes que el juego resuelve en su código y no en el mapa: [rectángulo, destino, cuándo].
+ * El autobús al desierto (la taquilla y el propio autobús, con la cámara acorazada del centro
+ * cívico), el de vuelta, el barco de Willy a la isla y de vuelta, y la puerta de Qi en la isla
+ * (IslandWest.checkAction, con 101 nueces encontradas).
+ */
+const TRAVELS: Record<string, [Rect, string, ((p: Progress) => boolean)?][]> = {
+  BusStop: [[[17, 11, 1, 1], 'Desert', busOpen], [[21, 6, 8, 4], 'Desert', busOpen]],
+  Desert: [[[17, 24, 8, 4], 'BusStop']],
+  BoatTunnel: [[[4, 9, 1, 1], 'IslandSouth', boatFixed], [[3, 2, 10, 7], 'IslandSouth', boatFixed]],
+  IslandSouth: [[[14, 40, 6, 9], 'BoatTunnel']],
+  IslandWest: [[[20, 22, 1, 1], 'QiNutRoom', () => Number(getSave()?.goldenWalnutsFound ?? 0) - 1 >= 100]],
+};
+function busOpen(p: Progress) { return hasAny(p, 'ccVault', 'jojaVault'); }
+function boatFixed(p: Progress) { return p.mail.has('willyBoatFixed'); }
+
+/** Vagonetas, loro exprés, autobús, barco y obeliscos de esta ubicación. */
+function travelExits(name: string, location: any): (readonly [number, number, number, number, string, LocationExit['via']?])[] {
+  const p = saveProgress();
+  const out: (readonly [number, number, number, number, string, LocationExit['via']?])[] = [];
+  for (const [rect, to, open] of TRAVELS[name] ?? []) if (!open || open(p)) out.push([...rect, to]);
+
+  const cart = MINECARTS.find(([loc]) => loc === name);
+  if (cart && hasAny(p, 'ccBoilerRoom', 'jojaBoilerRoom') && (!cart[2] || cart[2](p))) {
+    for (const [to, , open] of MINECARTS) if (to !== name && (!open || open(p))) out.push([...cart[1], to, 'minecart']);
+  }
+
+  if (parrotsOpen(p)) {
+    for (const [loc, x, y, open] of PARROTS) {
+      if (loc !== name || (open && !open(p))) continue;
+      const targets = new Set(PARROTS.filter(([to, , , o]) => to !== name && (!o || o(p))).map(([to]) => to));
+      for (const to of targets) out.push([x - 1, y - 3, 3, 3, to, 'parrot']);
+    }
+  }
+
+  for (const building of toArray<any>(location?.buildings?.Building)) {
+    const to = OBELISKS[building.buildingType];
+    if (!to) continue;
+    const [x, y, w, h] = [building.tileX, building.tileY, building.tilesWide, building.tilesHigh].map(Number);
+    out.push([x, y, w, h, to]);
+  }
+  return out;
 }
 
 /**
- * Salidas pulsables de una ubicación (puertas y bordes del mapa, de map-warps.ts), solo las que
- * llevan a una ubicación que existe en la partida.
+ * Salidas pulsables de una ubicación (puertas y bordes del mapa, de map-warps.ts, y los viajes de
+ * travelExits()), solo las que llevan a una ubicación que existe en la partida.
  */
 export function locationExits(name: string): LocationExit[] {
   const map = mapForLocation(name);
   if (!map) return [];
   // Las puertas que ponen o quitan los cambios de mapa desbloqueados (la casa de la isla, el cine, el Joja abandonado...).
+  const location = findLocation(name);
   const changes = MAP_PATCHES[map]?.exits ?? {};
-  const active = activePatchIds(name, findLocation(name)).map(id => changes[id]).filter(Boolean);
+  const active = activePatchIds(name, location).map(id => changes[id]).filter(Boolean);
   const removed = active.flatMap(c => c.remove);
   const inside = ([x, y, w, h, to]: readonly [number, number, number, number, string]) =>
     removed.some(([px, py, pto]) => pto === to && px >= x && py >= y && px < x + w && py < y + h);
-  const warps = [...(MAP_WARPS[map] ?? []).filter(w => !inside(w)), ...active.flatMap(c => c.add)];
-  return warps.flatMap(([x, y, w, h, target]) => {
+  const warps: (readonly [number, number, number, number, string, LocationExit['via']?])[] = [
+    ...(MAP_WARPS[map] ?? []).filter(w => !inside(w)), ...active.flatMap(c => c.add), ...travelExits(name, location),
+  ];
+  return warps.flatMap(([x, y, w, h, target, via]) => {
     const to = resolveLocationName(target);
-    return to && to !== name ? [{ x, y, w, h, to }] : [];
+    return to && to !== name ? [{ x, y, w, h, to, via }] : [];
   });
 }
 

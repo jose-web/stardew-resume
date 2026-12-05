@@ -16,7 +16,8 @@
 //                            polvo, fruta Qi), con su fila de más por arriba como en GiantCrop.draw
 //   <pieza suelta>           lo que las ubicaciones pintan encima del mapa (LOOSE): el autobús y su puerta
 //                            (BusStop), el desprendimiento, la roca de la vía y la del lago (Mountain), la
-//                            roca de la cueva y el puente colgante (IslandNorth) y el barco de Willy (IslandSouth)
+//                            roca de la cueva y el puente colgante (IslandNorth), el barco de Willy (IslandSouth
+//                            y BoatTunnel), el autobús del desierto y los andenes del loro exprés
 // Uso:
 //   node scripts/make-terrain-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -107,6 +108,14 @@ const LOOSE = {
   'willys-boat': ['LooseSprites/WillysBoat', 192, 0, 96, 208],
   'willys-boat-front': ['LooseSprites/WillysBoat', 288, 0, 96, 208],
   'willys-boat-anchor': ['LooseSprites/WillysBoat', 192, 208, 32, 16],
+  // BoatTunnel.draw (ya arreglado, con willyBoatFixed): el casco y la borda de delante.
+  'tunnel-boat': ['LooseSprites/WillysBoat', 4, 0, 156, 118],
+  'tunnel-boat-front': ['LooseSprites/WillysBoat', 0, 160, 128, 96],
+  // Desert.draw: el autobús (el mismo recorte que en la parada) y su puerta abierta.
+  'bus-door-desert': ['LooseSprites/Cursors', 368, 1311, 16, 38],
+  // ParrotPlatform.Draw: el andén del loro exprés y su parte de delante.
+  'parrot-platform': ['LooseSprites/ParrotPlatform', 0, 0, 48, 68],
+  'parrot-platform-front': ['LooseSprites/ParrotPlatform', 48, 0, 48, 68],
 };
 const looseTextures = new Map();
 for (const [path] of Object.values(LOOSE)) {

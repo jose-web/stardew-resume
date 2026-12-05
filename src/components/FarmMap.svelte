@@ -56,6 +56,38 @@
   const backgroundUrl = $derived(locationBackgroundUrl(visual.name));
   /** Puertas y bordes del mapa que llevan a otra ubicación. */
   const exits = $derived(locationExits(visual.name));
+  /** Las salidas de un mismo medio con varios destinos (la vagoneta, el loro exprés) van en un solo botón con menú. */
+  const exitGroups = $derived.by(() => {
+    const groups: { x: number; y: number; w: number; h: number; via?: 'minecart' | 'parrot'; targets: string[] }[] = [];
+    for (const exit of exits) {
+      const group = exit.via && groups.find(g => g.via === exit.via && g.x === exit.x && g.y === exit.y && g.w === exit.w && g.h === exit.h);
+      if (group) group.targets.push(exit.to);
+      else groups.push({ x: exit.x, y: exit.y, w: exit.w, h: exit.h, via: exit.via, targets: [exit.to] });
+    }
+    return groups;
+  });
+
+  function exitLabel(group: { via?: 'minecart' | 'parrot'; targets: string[] }): string {
+    if (group.via === 'minecart') return t('FARM_MAP.MINECART');
+    if (group.via === 'parrot') return t('FARM_MAP.PARROT_EXPRESS');
+    return t('FARM_MAP.EXIT_TO', { name: locationLabel(group.targets[0], t) });
+  }
+
+  async function onExitClick(event: MouseEvent, group: { via?: 'minecart' | 'parrot'; targets: string[] }) {
+    if (group.targets.length === 1) return selectLocation(group.targets[0]);
+    // Varios destinos: el menú, junto al botón.
+    const viewport = (event.currentTarget as HTMLElement).closest('.map-viewport') as HTMLElement;
+    const r = viewport.getBoundingClientRect();
+    const b = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = event.clientX ? event.clientX - r.left : b.left - r.left;
+    const y = event.clientY ? event.clientY - r.top : b.bottom - r.top;
+    contextMenu = {
+      x: Math.max(0, Math.min(x, r.width - 230)), y: Math.max(0, Math.min(y, r.height - 50 * (group.targets.length + 1))),
+      travel: { title: exitLabel(group), targets: group.targets },
+    };
+    await tick();
+    menuEl?.querySelector('button')?.focus();
+  }
 
   async function selectLocation(name: string) {
     current = name;
@@ -221,7 +253,7 @@
    * Menú del botón derecho (o la tecla de menú) sobre el mapa. Solo sale donde tiene algo que ofrecer
    * (las peanas del santuario); en el resto queda el menú normal del navegador.
    */
-  let contextMenu = $state<{ x: number; y: number } | null>(null);
+  let contextMenu = $state<{ x: number; y: number; travel?: { title: string; targets: string[] } } | null>(null);
   let menuEl = $state<HTMLElement>();
 
   async function onContextMenu(event: MouseEvent) {
@@ -393,11 +425,11 @@
     {/if}
 
     <!-- SALIDAS: invisibles hasta pasar por encima; al pulsar se va a esa ubicación. Por encima de todo (z 9000). -->
-    {#each exits as exit, i (i)}
+    {#each exitGroups as exit, i (i)}
       <button type="button" class="map-exit absolute z-[9000] p-0 border-0 bg-transparent cursor-pointer outline-none"
         style="left:{widthPct(exit.x)}%; top:{heightPct(exit.y)}%; width:{widthPct(exit.w)}%; height:{heightPct(exit.h)}%;"
-        aria-label={t('FARM_MAP.EXIT_TO', { name: locationLabel(exit.to, t) })} data-label={t('FARM_MAP.EXIT_TO', { name: locationLabel(exit.to, t) })}
-        onclick={() => selectLocation(exit.to)}></button>
+        aria-label={exitLabel(exit)} data-label={exitLabel(exit)} aria-haspopup={exit.targets.length > 1 ? 'menu' : undefined}
+        onclick={event => onExitClick(event, exit)}></button>
     {/each}
   </section>
 {/snippet}
@@ -474,15 +506,27 @@
 
       <!-- Menú del botón derecho -->
       {#if contextMenu}
-        <div bind:this={menuEl} role="menu" aria-label={t('FARM_MAP.MENU')} tabindex="-1"
+        <div bind:this={menuEl} role="menu" aria-label={contextMenu.travel?.title ?? t('FARM_MAP.MENU')} tabindex="-1"
           class="absolute z-[80] min-w-[200px] p-1 bg-paper border-[3px] border-ink shadow-[0_6px_0_rgba(0,0,0,.3)]"
           style="left:{contextMenu.x}px; top:{contextMenu.y}px"
           onfocusout={event => { if (!menuEl?.contains(event.relatedTarget as Node)) contextMenu = null; }}>
-          <button type="button" role="menuitemcheckbox" aria-checked={showSolution} onclick={toggleSolution}
-            class="flex items-center gap-2 w-full min-h-10 px-3 bg-transparent border-0 text-left font-label text-[13px] text-ink cursor-pointer hover:bg-parch focus-visible:bg-parch outline-none">
-            <span class="w-4 text-center" aria-hidden="true">{showSolution ? '✓' : ''}</span>
-            {showSolution ? t('FARM_MAP.HIDE_SOLUTION') : t('FARM_MAP.SHOW_SOLUTION')}
-          </button>
+          {#if contextMenu.travel}
+            <!-- Vagoneta o loro exprés: a dónde ir. -->
+            <p class="m-0 px-3 pt-1.5 pb-1 font-label text-[11px] text-muted">{contextMenu.travel.title}</p>
+            {#each contextMenu.travel.targets as target (target)}
+              <button type="button" role="menuitem" onclick={() => selectLocation(target)}
+                class="flex items-center gap-2 w-full min-h-10 px-3 bg-transparent border-0 text-left font-label text-[13px] text-ink cursor-pointer hover:bg-parch focus-visible:bg-parch outline-none">
+                <span class="w-4 text-center" aria-hidden="true">→</span>
+                {locationLabel(target, t)}
+              </button>
+            {/each}
+          {:else}
+            <button type="button" role="menuitemcheckbox" aria-checked={showSolution} onclick={toggleSolution}
+              class="flex items-center gap-2 w-full min-h-10 px-3 bg-transparent border-0 text-left font-label text-[13px] text-ink cursor-pointer hover:bg-parch focus-visible:bg-parch outline-none">
+              <span class="w-4 text-center" aria-hidden="true">{showSolution ? '✓' : ''}</span>
+              {showSolution ? t('FARM_MAP.HIDE_SOLUTION') : t('FARM_MAP.SHOW_SOLUTION')}
+            </button>
+          {/if}
         </div>
       {/if}
 

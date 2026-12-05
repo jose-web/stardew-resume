@@ -90,6 +90,10 @@ const FIXED = {
   WarpCommunityCenter: 'CommunityCenter', WarpGreenhouse: 'Greenhouse', EnterSewer: 'Sewer',
   WarpWomensLocker: 'BathHouse_WomensLocker', WarpMensLocker: 'BathHouse_MensLocker',
   Theater_Entrance: 'MovieTheater', WizardHatch: 'WizardHouseBasement', Mine: 'Mine',
+  // Las taquillas desde la piscina, la tienda de Willy al muelle del barco, la sala de maestría del
+  // bosque, el invernadero de Caroline y el obelisco de la granja de la isla.
+  WomensLocker: 'BathHouse_WomensLocker', MensLocker: 'BathHouse_MensLocker', WarpBoatTunnel: 'BoatTunnel',
+  MasteryRoom: 'MasteryCave', Warp_Sunroom_Door: 'Sunroom', FarmObelisk: 'Farm',
 };
 
 /** Destino de una acción de casilla, o null si no es una salida. */

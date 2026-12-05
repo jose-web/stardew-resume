@@ -64,8 +64,8 @@ export const MAP_PATCHES: Readonly<Record<string, MapPatchSheet>> = {
       "shortcuts": [[89, 0, 2, 3, 1, 1797, 35, 1797], [97, 0, 2, 5, 231, 1585, 265, 1585], [92, 103, 3, 4, 101, 1731, 151, 1731]],
     },
     exits: {
-      "theater-joja": {"add":[[52,19,1,1,"MovieTheater"],[53,19,1,1,"MovieTheater"]],"remove":[[52,19,"CommunityCenter"],[53,19,"CommunityCenter"]]},
-      "theater": {"add":[[95,50,1,1,"MovieTheater"],[96,50,1,1,"MovieTheater"]],"remove":[[95,50,"JojaMart"],[96,50,"JojaMart"]]},
+      "theater-joja": {"add":[[52,19,2,1,"MovieTheater"]],"remove":[[52,19,"CommunityCenter"],[53,19,"CommunityCenter"]]},
+      "theater": {"add":[[95,50,2,1,"MovieTheater"]],"remove":[[95,50,"JojaMart"],[96,50,"JojaMart"]]},
       "joja-destroyed": {"add":[],"remove":[[95,50,"JojaMart"],[96,50,"JojaMart"]]},
       "joja-door": {"add":[[95,50,2,1,"AbandonedJojaMart"]],"remove":[[95,50,"JojaMart"],[96,50,"JojaMart"]]},
     },
@@ -100,6 +100,7 @@ export const MAP_PATCHES: Readonly<Record<string, MapPatchSheet>> = {
     },
     exits: {
       "farmhouse": {"add":[[77,39,1,1,"IslandFarmHouse"]],"remove":[]},
+      "obelisk": {"add":[[71,36,3,1,"Farm"]],"remove":[]},
     },
   },
   "Island_S": {

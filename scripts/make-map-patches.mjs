@@ -367,7 +367,14 @@ for (const mapName of [...new Set(PATCHES.map(p => p.map))]) {
     // Las puertas que el parche pone o quita.
     const [was, now] = [doors(before), doors(after)];
     const point = s => { const [x, y, to] = s.split(','); return [Number(x), Number(y), to]; };
-    const add = [...now].filter(d => !was.has(d)).map(point).map(([x, y, to]) => [x, y, 1, 1, to]).concat(patch.exits?.add ?? []);
+    // Casillas seguidas de una fila con el mismo destino, en un solo rectángulo.
+    const add = [];
+    for (const [x, y, to] of [...now].filter(d => !was.has(d)).map(point).sort((a, b) => a[1] - b[1] || a[0] - b[0])) {
+      const run = add.find(r => r[4] === to && r[1] === y && r[0] + r[2] === x);
+      if (run) run[2]++;
+      else add.push([x, y, 1, 1, to]);
+    }
+    add.push(...(patch.exits?.add ?? []));
     const remove = [...was].filter(d => !now.has(d)).map(point).concat(patch.exits?.remove ?? []);
     if (add.length || remove.length) exits[patch.id] = { add, remove };
   }
