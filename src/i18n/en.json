@@ -265,6 +265,7 @@
   },
   "CONTAINER": {
     "Inventario": "Inventory",
+    "Equipado": "Equipped",
     "Nevera": "Fridge",
     "Cofre": "Chest",
     "Suelo": "Ground"
@@ -602,7 +603,8 @@
       "PANTS": "Pants",
       "BOOTS": "Boots",
       "LEFT_RING": "Left ring",
-      "RIGHT_RING": "Right ring"
+      "RIGHT_RING": "Right ring",
+      "TRINKET": "Trinket"
     },
     "PET": {
       "KICKER": "Your pet",

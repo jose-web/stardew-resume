@@ -126,10 +126,9 @@ const SPECIAL_CAPACITY: Record<string, number> = { BigChest: 70, MiniShippingBin
 
 function chestItem(item: any): ChestContent | null {
   if (!item || typeof item !== 'object') return null; // <Item xsi:nil="true" /> llega como ""
-  const name = item.Name ?? item.name;
-  if (typeof name !== 'string') return null;
+  if (typeof (item.Name ?? item.name) !== 'string') return null;
   return {
-    name,
+    name: itemName(item), // las baratijas se guardan con su id (FrogEgg)
     quantity: Number(item.Stack ?? item.stack ?? 1),
     quality: Number(item.quality ?? item.Quality ?? 0),
   };
@@ -207,7 +206,7 @@ export interface ItemHit {
   quantity: number;
   quality: number;
   locationName: string;
-  container: 'Inventario' | 'Nevera' | 'Cofre' | 'Suelo';
+  container: 'Inventario' | 'Equipado' | 'Nevera' | 'Cofre' | 'Suelo';
   tileX?: number;
   tileY?: number;
 }
@@ -1312,6 +1311,29 @@ export function friendshipHearts(points: number | string | undefined): number {
   return Math.min(10, Math.max(0, Math.round(Number(points ?? 0) / 274.9)));
 }
 
+/** Las baratijas (1.6) se guardan con su id de Data/Trinkets como nombre; su nombre en inglés es el del objeto. */
+const TRINKET_NAMES: Record<string, string> = {
+  BasiliskPaw: 'Basilisk Paw', FairyBox: 'Fairy Box', FrogEgg: 'Frog Egg', GoldenSpur: 'Golden Spur',
+  IceRod: 'Ice Rod', MagicHairDye: 'Magic Hair Gel', MagicQuiver: 'Magic Quiver', ParrotEgg: 'Parrot Egg',
+};
+
+/** El nombre en inglés de un objeto de la partida (las baratijas, traducidas de su id). */
+export function itemName(item: any): string {
+  const name = String(item?.name ?? item?.Name ?? '');
+  return TRINKET_NAMES[name] ?? name;
+}
+
+/** Lo que lleva puesto el granjero, hueco a hueco (null si está vacío). La baratija es el primer `trinketItem`. */
+export function equippedItems(player: any): { slot: EquipSlot; item: any | null }[] {
+  const slots: [EquipSlot, any][] = [
+    ['HAT', player?.hat], ['SHIRT', player?.shirtItem], ['PANTS', player?.pantsItem], ['BOOTS', player?.boots],
+    ['LEFT_RING', player?.leftRing], ['RIGHT_RING', player?.rightRing],
+    ['TRINKET', toArray<any>(player?.trinketItem).find(item => typeof item === 'object')],
+  ];
+  return slots.map(([slot, item]) => ({ slot, item: typeof item === 'object' && item?.name ? item : null }));
+}
+export type EquipSlot = 'HAT' | 'SHIRT' | 'PANTS' | 'BOOTS' | 'LEFT_RING' | 'RIGHT_RING' | 'TRINKET';
+
 /**
  * Busca por nombre interno (inglés). `extraMatch` permite casar también por otro nombre,
  * p. ej. la traducción al español. Con la búsqueda vacía devuelve todos los objetos.
@@ -1333,7 +1355,7 @@ export function searchItem(query: string, extraMatch?: (name: string) => boolean
 
     if (typeof node !== 'object') return;
 
-    const name = node.Name ?? node.name;
+    const name = typeof (node.Name ?? node.name) === 'string' ? itemName(node) : undefined;
     const stack = node.Stack ?? node.stack;
     const isItemStack = typeof name === 'string' && stack !== undefined && !isNaN(Number(stack));
 
@@ -1373,8 +1395,10 @@ export function searchItem(query: string, extraMatch?: (name: string) => boolean
   };
 
   if (save.player?.items) {
-    visit(save.player.items, { locationName: 'Inventario', container: 'Inventario' });
+    visit(save.player.items, { locationName: '', container: 'Inventario' });
   }
+  // Lo que lleva puesto (los anillos combinados llevan dentro los suyos, que también salen).
+  visit(equippedItems(save.player).map(({ item }) => item), { locationName: '', container: 'Equipado' });
 
   visit(save.locations?.GameLocation, { locationName: '', container: 'Suelo' });
 

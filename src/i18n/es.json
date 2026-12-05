@@ -265,6 +265,7 @@
   },
   "CONTAINER": {
     "Inventario": "Inventario",
+    "Equipado": "Equipado",
     "Nevera": "Nevera",
     "Cofre": "Cofre",
     "Suelo": "Suelo"
@@ -602,7 +603,8 @@
       "PANTS": "Pantalones",
       "BOOTS": "Botas",
       "LEFT_RING": "Anillo izquierdo",
-      "RIGHT_RING": "Anillo derecho"
+      "RIGHT_RING": "Anillo derecho",
+      "TRINKET": "Baratija"
     },
     "PET": {
       "KICKER": "Tu mascota",

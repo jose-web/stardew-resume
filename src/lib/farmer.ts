@@ -5,10 +5,10 @@ import {
 import { PERFECTION_COOKING_IDS, PERFECTION_CRAFTING_NAMES, PERFECTION_FISH_IDS } from './perfection-data';
 import { readCountMap, readIdSet, readItems, readMail, readStat } from './progress';
 import { readFarmerLook, type FarmerLook } from './farmer-sprite';
-import { getSave, searchItem, toArray } from './save-game';
+import { equippedItems, getSave, itemName, searchItem, toArray, type EquipSlot } from './save-game';
 
 export type SkillId = 'farming' | 'fishing' | 'foraging' | 'mining' | 'combat';
-export type EquipSlot = 'HAT' | 'SHIRT' | 'PANTS' | 'BOOTS' | 'LEFT_RING' | 'RIGHT_RING';
+export type { EquipSlot } from './save-game';
 export type ItemKind =
   'tool' | 'weapon' | 'fish' | 'crop' | 'mineral' | 'craft' | 'resource' | 'food' | 'artisan' | 'seed' | 'ring' | 'other';
 
@@ -187,7 +187,7 @@ export function getFarmerReport(): FarmerReport | null {
   const slots = toArray<any>(player.items?.Item);
   const maxItems = Number(player.maxItems ?? slots.length) || slots.length;
   const inventory = slots.slice(0, maxItems).map(item => (typeof item === 'object' && item?.name ? {
-    name: String(item.name),
+    name: itemName(item),
     quantity: Number(item.stack ?? item.Stack ?? 1),
     quality: Number(item.quality ?? 0),
     kind: KIND_BY_CATEGORY[String(item.category)] ?? (item.upgradeLevel !== undefined ? 'tool' : 'other'),
@@ -266,10 +266,10 @@ export function getFarmerReport(): FarmerReport | null {
     totalMoneyEarned: Number(player.totalMoneyEarned ?? 0),
     houseLevel: Number(player.houseUpgradeLevel ?? 0),
     favoriteThing: String(player.favoriteThing ?? ''),
-    equipment: ([
-      ['HAT', player.hat], ['SHIRT', player.shirtItem], ['PANTS', player.pantsItem],
-      ['BOOTS', player.boots], ['LEFT_RING', player.leftRing], ['RIGHT_RING', player.rightRing],
-    ] as [EquipSlot, any][]).map(([slot, item]) => ({ slot, name: typeof item === 'object' && item?.name ? String(item.name) : null })),
+    equipment: equippedItems(player)
+      // El hueco de la baratija se abre con la maestría de combate (stat trinketSlots).
+      .filter(({ slot, item }) => slot !== 'TRINKET' || item || stat('trinketSlots') > 0)
+      .map(({ slot, item }) => ({ slot, name: item ? itemName(item) : null })),
     pet: readPet(mail),
     skills,
     mastery,
