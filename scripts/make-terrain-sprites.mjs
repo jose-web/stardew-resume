@@ -14,6 +14,9 @@
 //                            con los recortes de LooseSprites/Cursors2 de IslandFieldOffice.draw
 //   giant-<Id>               los cultivos gigantes de Data/GiantCrops (coliflor, melón, calabaza, melón en
 //                            polvo, fruta Qi), con su fila de más por arriba como en GiantCrop.draw
+//   <pieza suelta>           lo que las ubicaciones pintan encima del mapa (LOOSE): el autobús y su puerta
+//                            (BusStop), el desprendimiento, la roca de la vía y la del lago (Mountain), la
+//                            roca de la cueva y el puente colgante (IslandNorth) y el barco de Willy (IslandSouth)
 // Uso:
 //   node scripts/make-terrain-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -91,6 +94,24 @@ const FIELD_OFFICE = {
   skeleton: [210, 184, 46, 43], snake: [195, 185, 14, 42], bat: [212, 171, 16, 12], frog: [232, 169, 14, 15],
   'plant-left': [194, 167, 16, 17], 'plant-right': [224, 148, 32, 21],
 };
+// Lo que pinta el draw() de cada ubicación (recortes de su constructor o de su draw).
+const LOOSE = {
+  bus: ['LooseSprites/Cursors', 288, 1247, 128, 64],
+  'bus-door': ['LooseSprites/Cursors', 288, 1311, 16, 38],
+  landslide: ['LooseSprites/Cursors', 646, 1218, 48, 80],
+  'railroad-block': ['LooseSprites/Cursors', 640, 2176, 64, 80],
+  'ore-boulder': ['LooseSprites/Cursors', 439, 1385, 39, 48],
+  'island-boulder': ['LooseSprites/Cursors2', 155, 224, 32, 32],
+  // SuspensionBridge.Draw: las cuerdas (0, 0, 96, 32) dos casillas por encima y las seis tablas debajo.
+  'suspension-bridge': ['LooseSprites/SuspensionBridge', 0, 0, 96, 48],
+  'willys-boat': ['LooseSprites/WillysBoat', 192, 0, 96, 208],
+  'willys-boat-front': ['LooseSprites/WillysBoat', 288, 0, 96, 208],
+  'willys-boat-anchor': ['LooseSprites/WillysBoat', 192, 208, 32, 16],
+};
+const looseTextures = new Map();
+for (const [path] of Object.values(LOOSE)) {
+  if (!looseTextures.has(path)) looseTextures.set(path, path === 'LooseSprites/Cursors2' ? cursors2 : PNG.sync.read(await texture(path)));
+}
 // Cultivos gigantes: TexturePosition, TileSize.X casillas de ancho y TileSize.Y + 1 de alto.
 const giantData = JSON.parse((await texture('Data/GiantCrops')).toString());
 const sheets = new Map();
@@ -106,7 +127,8 @@ await packSheet([
   ...giants,
   ...CLUMPS.map(i => ({ key: 'clump-' + i, png: crop(springobjects, (i % 24) * 16, Math.floor(i / 24) * 16, 32, 32) })),
   ...Object.entries(FIELD_OFFICE).map(([key, r]) => ({ key: 'field-office-' + key, png: crop(cursors2, ...r) })),
+  ...Object.entries(LOOSE).map(([key, [path, ...r]]) => ({ key, png: crop(looseTextures.get(path), ...r) })),
 ], {
   file: 'map-extras.png', ts: 'src/lib/map-extras-sheet.ts', name: 'MAP_EXTRAS_SHEET', width: 256,
-  comment: 'Tocones y rocas grandes (clump-<índice>), cultivos gigantes (giant-<Id>) y las piezas de la oficina de campo (scripts/make-terrain-sprites.mjs).',
+  comment: 'Tocones y rocas grandes (clump-<índice>), cultivos gigantes (giant-<Id>), las piezas de la oficina de campo y lo que las ubicaciones pintan sueltos, como el autobús (scripts/make-terrain-sprites.mjs).',
 });

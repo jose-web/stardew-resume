@@ -85,6 +85,25 @@ export function parseTbin(bytes) {
   return { props: mapProps, sheets, layers };
 }
 
+/** Acciones de puerta que no dicen el destino: van siempre al mismo sitio. */
+const FIXED = {
+  WarpCommunityCenter: 'CommunityCenter', WarpGreenhouse: 'Greenhouse', EnterSewer: 'Sewer',
+  WarpWomensLocker: 'BathHouse_WomensLocker', WarpMensLocker: 'BathHouse_MensLocker',
+  Theater_Entrance: 'MovieTheater', WizardHatch: 'WizardHouseBasement', Mine: 'Mine',
+};
+
+/** Destino de una acción de casilla, o null si no es una salida. */
+export function actionTarget(value) {
+  const [kind, ...args] = String(value ?? '').trim().split(/\s+/);
+  if (FIXED[kind]) return FIXED[kind];
+  if (kind === 'Warp' || kind === 'LockedDoorWarp') {
+    // Action Warp x y Destino; TouchAction Warp Destino x y.
+    return /^-?\d+$/.test(args[0] ?? '') ? args[2] : args[0];
+  }
+  if (kind === 'MagicWarp') return args[0];
+  return null;
+}
+
 /** Propiedad de una casilla: la suya o, si no, la que su hoja define para ese índice. */
 export function tileProp(map, tile, key) {
   return tile.props?.[key] ?? map.sheets.get(tile.sheet)?.props?.[`@TileIndex@${tile.index}@${key}`];

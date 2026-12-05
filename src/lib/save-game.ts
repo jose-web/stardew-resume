@@ -6,6 +6,7 @@ import { MUSEUM_ARTIFACTS, MUSEUM_MINERALS } from './farmer-data';
 import { FURNITURE_FRONT, FURNITURE_SHEET, FURNITURE_SHEET_SIZE } from './furniture-sheets';
 import { spriteKey } from './item-names';
 import { MAP_EXTRAS_SHEET } from './map-extras-sheet';
+import { MAP_PATCHES } from './map-patches';
 import { MAP_WARPS } from './map-warps';
 import { asset } from './paths';
 import { sheetSprite } from './sprite-sheet';
@@ -193,6 +194,8 @@ export interface LocationVisual {
   chests: ChestVisual[];
   /** La gema que pide cada peana (santuario de las gemas), dibujada como las puestas. Vacío si no hay peanas. */
   solution: VisualEntity[];
+  /** Trozos del fondo que lo desbloqueado cambia (el puente de la playa, el teatro...): van encima del fondo. */
+  patches: MapPatch[];
   minX: number;
   minY: number;
   maxX: number;
@@ -493,6 +496,7 @@ export function getLocationVisual(name: string): LocationVisual {
     terrains: [],
     chests: [],
     solution: [],
+    patches: [],
     minX: 0,
     minY: 0,
     maxX: 20,
@@ -536,11 +540,15 @@ export function getLocationVisual(name: string): LocationVisual {
   }
 
   visual.items.push(...fieldOfficeVisuals(location));
+  visual.patches = locationPatches(name, location);
+  visual.items.push(...locationSprites(name, location));
 
   for (const building of toArray<any>(location.buildings?.Building)) {
     const spriteType = 'building/' + spriteName(building.buildingType);
+    // Building.getSourceRect: el invernadero sale en ruinas hasta que la granja lo tiene desbloqueado.
+    const broken = building.buildingType === 'Greenhouse' && location.greenhouseUnlocked !== undefined && !isTrue(location.greenhouseUnlocked);
     visual.buildings.push({
-      spriteType,
+      spriteType: broken ? 'building/Greenhouse_Broken' : spriteType,
       tileX: Number(building.tileX),
       tileY: Number(building.tileY) + Number(building.tilesHigh) - 1,
       width: Number(building.tilesWide),
@@ -1028,6 +1036,139 @@ export function locationBackgroundUrl(name: string): string | null {
   return asset(`assets/locations/${map}${SEASONAL_MAPS.has(map) ? '_' + currentSeason() : ''}.webp`);
 }
 
+// ---------------------------------------------------------------------------
+// Lo desbloqueado: cambios de mapa (map-patches.ts) y lo que las ubicaciones pintan sueltos
+// ---------------------------------------------------------------------------
+
+/** Un trozo de mapa ya cambiado que va encima del fondo: [x, y, ancho, alto] en casillas. */
+export interface MapPatch {
+  tileX: number;
+  tileY: number;
+  w: number;
+  h: number;
+  sprite: SheetSprite;
+  /** Sus capas Front y AlwaysFront solas: el juego las pinta encima de todo (el tejado tapa el arbusto de detrás). */
+  front?: SheetSprite;
+}
+
+interface Progress {
+  mail: Set<string>;
+  worldState: Set<string>;
+  events: Set<string>;
+  days: number;
+}
+
+function saveProgress(): Progress {
+  const save = getSave();
+  const farmers = [save?.player, ...toArray<any>(save?.farmhands?.Farmer)].filter(Boolean);
+  return {
+    mail: new Set(toArray<any>(save?.player?.mailReceived?.string).map(String)),
+    worldState: new Set(toArray<any>(save?.worldStateIDs?.string).map(String)),
+    events: new Set(farmers.flatMap(f => [...toArray<any>(f.eventsSeen?.int), ...toArray<any>(f.eventsSeen?.string)]).map(String)),
+    days: daysPlayed(),
+  };
+}
+
+const isTrue = (value: unknown) => String(value) === 'true';
+const shortcuts = (p: Progress) => p.mail.has('communityUpgradeShortcuts');
+const stumpFixed = (p: Progress, loc: any) => isTrue(loc.stumpFixed) || p.worldState.has('forestStumpFixed');
+
+/**
+ * Cuándo pone el juego cada cambio de map-patches.ts (el MakeMapModifications de cada ubicación),
+ * en el orden en que los aplica.
+ */
+const MAP_PATCH_RULES: Record<string, [string, (p: Progress, location: any) => boolean][]> = {
+  Beach: [
+    ['bridge', (p, loc) => isTrue(loc.bridgeFixed) || p.worldState.has('beachBridgeFixed')],
+    ['shortcuts', shortcuts],
+  ],
+  Mountain: [
+    ['bridge', p => p.mail.has('ccCraftsRoom')],
+    ['treehouse', p => p.mail.has('leoMoved')],
+    ['shortcuts', shortcuts],
+  ],
+  Forest: [
+    ['raccoon-house', stumpFixed],
+    ['raccoon-stump', (p, loc) => !stumpFixed(p, loc) && p.mail.has('raccoonTreeFallen')],
+    ['sewer-clean', p => p.worldState.has('trashBearDone')],
+    ['shortcuts', shortcuts],
+  ],
+  Town: [
+    ['cc-refurbished', p => p.mail.has('ccIsComplete') || p.mail.has('JojaMember')],
+    ['special-orders', p => p.days >= 58],
+    ['trash-gone', p => p.worldState.has('trashBearDone')],
+    ['theater-joja', p => p.mail.has('ccMovieTheater') && p.mail.has('ccMovieTheaterJoja')],
+    ['theater', p => p.mail.has('ccMovieTheater') && !p.mail.has('ccMovieTheaterJoja')],
+    ['joja-destroyed', p => !p.mail.has('ccMovieTheater') && p.events.has('191393')],
+    ['joja-door', p => !p.mail.has('ccMovieTheater') && p.events.has('191393') && p.mail.has('abandonedJojaMartAccessible')],
+    ['pam-house', p => p.mail.has('pamHouseUpgrade')],
+    ['shortcuts', shortcuts],
+  ],
+  Railroad: [
+    ['witch-statue-gone', (p, loc) => isTrue(loc.witchStatueGone) || p.mail.has('witchStatueGone')],
+    ['summit', p => p.mail.has('Farm_Eternal')],
+  ],
+  IslandNorth: [
+    ['bridge-broken', (_, loc) => !isTrue(loc.bridgeFixed)],
+    ['bridge-repaired', (_, loc) => isTrue(loc.bridgeFixed)],
+    ['trader', (_, loc) => isTrue(loc.traderActivated)],
+  ],
+  IslandWest: [
+    ['farmhouse', (_, loc) => isTrue(loc.farmhouseRestored)],
+    ['mailbox', (_, loc) => isTrue(loc.farmhouseRestored) && isTrue(loc.farmhouseMailbox)],
+    ['obelisk', (_, loc) => isTrue(loc.farmObelisk)],
+  ],
+  IslandSouth: [['resort', (_, loc) => isTrue(loc.resortRestored)]],
+};
+
+/** Los cambios de map-patches.ts que la partida tiene puestos en esta ubicación, en el orden del juego. */
+function activePatchIds(name: string, location: any): string[] {
+  const rules = MAP_PATCH_RULES[name];
+  if (!rules || !location) return [];
+  const progress = saveProgress();
+  return rules.filter(([, applies]) => applies(progress, location)).map(([id]) => id);
+}
+
+/** Los trozos de mapa que la partida tiene cambiados en esta ubicación, en el orden del juego. */
+function locationPatches(name: string, location: any): MapPatch[] {
+  const map = mapForLocation(name);
+  const sheet = map ? MAP_PATCHES[map] : undefined;
+  if (!map || !sheet) return [];
+  const url = asset(`assets/locations/patches/${map}${sheet.seasonal ? '_' + currentSeason() : ''}.webp`);
+  const cut = (x: number, y: number, w: number, h: number): SheetSprite => ({ url, x, y, w: w * 16, h: h * 16, sheetW: sheet.w, sheetH: sheet.h });
+  return activePatchIds(name, location).flatMap(id => (sheet.patches[id] ?? []).map(([tileX, tileY, w, h, x, y, fx, fy]) => ({
+    tileX, tileY, w, h, sprite: cut(x, y, w, h), front: fx === undefined ? undefined : cut(fx, fy!, w, h),
+  })));
+}
+
+/**
+ * Lo que el draw() de algunas ubicaciones pinta encima del mapa: el autobús (siempre está en la
+ * parada), el desprendimiento de la montaña (hasta el día 5), la roca de la vía del tren (hasta el
+ * 31), la roca del lago (hasta completar la pecera), la roca de la cueva de la isla norte, su puente
+ * colgante y el barco de Willy en la isla. [sprite, x, casilla de abajo, ancho, z, nombre].
+ */
+function locationSprites(name: string, location: any): VisualEntity[] {
+  const progress = saveProgress();
+  const pieces: [string, number, number, number, number?, string?][] = [];
+  if (name === 'BusStop') pieces.push(['bus', 21, 9, 8, 9, 'Bus'], ['bus-door', 22, 9, 1, 9]);
+  if (name === 'Mountain') {
+    if (progress.days < 5) pieces.push(['landslide', 50, 8, 3, 8, 'Landslide']);
+    if (progress.days < 31) pieces.push(['railroad-block', 8, 4, 4, 4, 'Boulder']);
+    if (!progress.mail.has('ccFishTank')) pieces.push(['ore-boulder', 46.75, 4.8125, 39 / 16, 0, 'Boulder']);
+  }
+  if (name === 'IslandNorth') {
+    pieces.push(['suspension-bridge', 38, 39, 6, 39]);
+    if (!isTrue(location.caveOpened)) pieces.push(['island-boulder', 21, 48, 2, 47, 'Boulder']);
+  }
+  if (name === 'IslandSouth') {
+    pieces.push(['willys-boat', 14, 49, 6, 42, 'Boat'], ['willys-boat-front', 14, 49, 6, 46, 'Boat'], ['willys-boat-anchor', 18.5, 43, 2, 27]);
+  }
+  return pieces.flatMap(([key, tileX, tileY, width, z, label]) => {
+    const layers = extraSprite(key);
+    return layers ? [{ spriteType: 'extra/' + key, layers, tileX, tileY, width, z, label }] : [];
+  });
+}
+
 export interface LocationExit {
   x: number;
   y: number;
@@ -1044,7 +1185,14 @@ export interface LocationExit {
 export function locationExits(name: string): LocationExit[] {
   const map = mapForLocation(name);
   if (!map) return [];
-  return (MAP_WARPS[map] ?? []).flatMap(([x, y, w, h, target]) => {
+  // Las puertas que ponen o quitan los cambios de mapa desbloqueados (la casa de la isla, el cine, el Joja abandonado...).
+  const changes = MAP_PATCHES[map]?.exits ?? {};
+  const active = activePatchIds(name, findLocation(name)).map(id => changes[id]).filter(Boolean);
+  const removed = active.flatMap(c => c.remove);
+  const inside = ([x, y, w, h, to]: readonly [number, number, number, number, string]) =>
+    removed.some(([px, py, pto]) => pto === to && px >= x && py >= y && px < x + w && py < y + h);
+  const warps = [...(MAP_WARPS[map] ?? []).filter(w => !inside(w)), ...active.flatMap(c => c.add)];
+  return warps.flatMap(([x, y, w, h, target]) => {
     const to = resolveLocationName(target);
     return to && to !== name ? [{ x, y, w, h, to }] : [];
   });

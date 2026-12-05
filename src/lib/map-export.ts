@@ -138,6 +138,11 @@ export async function renderMapImage(visual: LocationVisual, size: { w: number; 
   const background = backgroundUrl ? await load(backgroundUrl) : null;
   if (background) {
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+    // Lo desbloqueado: los trozos del fondo ya cambiados, en orden.
+    for (const patch of visual.patches) {
+      const sheet = await load(patch.sprite.url);
+      if (sheet) ctx.drawImage(sheet, patch.sprite.x, patch.sprite.y, patch.sprite.w, patch.sprite.h, patch.tileX * T, patch.tileY * T, patch.w * T, patch.h * T);
+    }
   } else {
     const floor = await load(asset('assets/ui/schematic-floor.png'));
     if (floor) {
@@ -162,6 +167,15 @@ export async function renderMapImage(visual: LocationVisual, size: { w: number; 
 
   jobs.sort((a, b) => a.z - b.z || a.order - b.order);
   for (const job of jobs) job.draw(ctx);
+
+  // Las capas Front de lo desbloqueado, encima de todo como en el juego.
+  if (background) {
+    for (const patch of visual.patches) {
+      if (!patch.front) continue;
+      const sheet = await load(patch.front.url);
+      if (sheet) ctx.drawImage(sheet, patch.front.x, patch.front.y, patch.front.w, patch.front.h, patch.tileX * T, patch.tileY * T, patch.w * T, patch.h * T);
+    }
+  }
 
   return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('toBlob'))), 'image/png'));
 }

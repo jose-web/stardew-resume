@@ -295,6 +295,12 @@
       {#if backgroundUrl && !backgroundFailed}
         <img loading="lazy" class="absolute inset-0 w-full h-full pixelated" src={backgroundUrl} alt={visual.name}
           onload={onBackgroundLoad} onerror={() => (backgroundFailed = true)}>
+        <!-- Lo desbloqueado (el puente de la playa, el teatro...): trozos del fondo ya cambiados, encima de él. -->
+        {#if measured}
+          {#each visual.patches as patch, i (i)}
+            <div class="absolute" style="left:{widthPct(patch.tileX)}%; top:{heightPct(patch.tileY)}%; width:{widthPct(patch.w)}%; height:{heightPct(patch.h)}%; {sheetStyle(patch.sprite)}"></div>
+          {/each}
+        {/if}
       {/if}
     </div>
 
@@ -375,6 +381,16 @@
         {/if}
       </div>
     {/each}
+
+    <!-- Capas Front de lo desbloqueado: el juego las pinta encima de todo (el tejado de la casa de la isla
+         tapa los arbustos de detrás). Por encima de las cosas del mapa y por debajo de las salidas. -->
+    {#if backgroundUrl && !backgroundFailed && measured}
+      {#each visual.patches as patch, i (i)}
+        {#if patch.front}
+          <div class="absolute z-[8000] pointer-events-none" style="left:{widthPct(patch.tileX)}%; top:{heightPct(patch.tileY)}%; width:{widthPct(patch.w)}%; height:{heightPct(patch.h)}%; {sheetStyle(patch.front)}"></div>
+        {/if}
+      {/each}
+    {/if}
 
     <!-- SALIDAS: invisibles hasta pasar por encima; al pulsar se va a esa ubicación. Por encima de todo (z 9000). -->
     {#each exits as exit, i (i)}

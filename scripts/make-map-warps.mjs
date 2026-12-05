@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setReaders } from '@xnb-js/core';
 import * as Readers from '@xnb-js/readers';
-import { applyOverride, COMPOSITE_MAPS, isTbin, parseTbin, tileProp, unpackXnb } from './lib/tbin.mjs';
+import { actionTarget, applyOverride, COMPOSITE_MAPS, isTbin, parseTbin, tileProp, unpackXnb } from './lib/tbin.mjs';
 
 const gameDir = process.argv[2];
 if (!gameDir) {
@@ -25,13 +25,6 @@ const MAPS = join(gameDir, 'Content', 'Maps');
 const LOCATIONS = fileURLToPath(new URL('../public/assets/locations/', import.meta.url));
 const TARGET = fileURLToPath(new URL('../src/lib/map-warps.ts', import.meta.url));
 setReaders(Readers);
-
-/** Acciones de puerta que no dicen el destino: van siempre al mismo sitio. */
-const FIXED = {
-  WarpCommunityCenter: 'CommunityCenter', WarpGreenhouse: 'Greenhouse', EnterSewer: 'Sewer',
-  WarpWomensLocker: 'BathHouse_WomensLocker', WarpMensLocker: 'BathHouse_MensLocker',
-  Theater_Entrance: 'MovieTheater', WizardHatch: 'WizardHouseBasement', Mine: 'Mine',
-};
 
 /**
  * Salidas que el juego resuelve en su código y no en el mapa: [x, y, ancho, alto, destino].
@@ -52,17 +45,6 @@ const MOVED_WARPS = {
   BusStop: { Backwoods: [[0, 6, 2, 4]] },
 };
 
-/** Destino de una acción de casilla, o null si no es una salida. */
-function actionTarget(value) {
-  const [kind, ...args] = String(value ?? '').trim().split(/\s+/);
-  if (FIXED[kind]) return FIXED[kind];
-  if (kind === 'Warp' || kind === 'LockedDoorWarp') {
-    // Action Warp x y Destino; TouchAction Warp Destino x y.
-    return /^-?\d+$/.test(args[0] ?? '') ? args[2] : args[0];
-  }
-  if (kind === 'MagicWarp') return args[0];
-  return null;
-}
 
 /** Junta puntos con el mismo destino: primero tramos por fila, luego tramos iguales en filas seguidas. */
 function merge(points) {
