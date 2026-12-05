@@ -5,8 +5,10 @@ import {
 import { MUSEUM_ARTIFACTS, MUSEUM_MINERALS } from './farmer-data';
 import { FURNITURE_FRONT, FURNITURE_SHEET, FURNITURE_SHEET_SIZE } from './furniture-sheets';
 import { spriteKey } from './item-names';
+import { MAP_EXTRAS_SHEET } from './map-extras-sheet';
 import { MAP_WARPS } from './map-warps';
 import { asset } from './paths';
+import { sheetSprite } from './sprite-sheet';
 
 export interface VisualEntity {
   spriteType: string;
@@ -443,6 +445,8 @@ function hasVisualContent(location: any): boolean {
   if (typeof location.objects === 'object') return true;
   if (location.buildings?.Building) return true;
   if (typeof location.furniture === 'object') return true;
+  if (location.largeTerrainFeatures?.LargeTerrainFeature || location.resourceClumps?.ResourceClump) return true;
+  if (fieldOfficeVisuals(location).length > 0) return true;
   return toArray(location.terrainFeatures?.item).length > 0;
 }
 
@@ -519,6 +523,20 @@ export function getLocationVisual(name: string): LocationVisual {
     }
   }
 
+  // Arbustos (los únicos LargeTerrainFeature): el fondo del mapa no los lleva.
+  for (const feature of toArray<any>(location.largeTerrainFeatures?.LargeTerrainFeature)) {
+    const bush = bushVisual(feature, location);
+    if (bush) visual.terrains.push(bush);
+  }
+
+  // Tocones, troncos, rocas grandes y cultivos gigantes.
+  for (const clump of toArray<any>(location.resourceClumps?.ResourceClump)) {
+    const visualClump = clumpVisual(clump);
+    if (visualClump) visual.terrains.push(visualClump);
+  }
+
+  visual.items.push(...fieldOfficeVisuals(location));
+
   for (const building of toArray<any>(location.buildings?.Building)) {
     const spriteType = 'building/' + spriteName(building.buildingType);
     visual.buildings.push({
@@ -554,6 +572,9 @@ export function getLocationVisual(name: string): LocationVisual {
         const potCrop = obj.hoeDirt?.crop;
         const frame = potCrop && typeof potCrop === 'object' ? cropFrame(potCrop, tileX, tileY) : null;
         if (frame) visual.terrains.push({ spriteType: 'terrain/crops', tileX, tileY: tileY - 0.375, width: 1, frame, z: tileY });
+        // O un arbusto de té: IndoorPot.draw lo pinta en la casilla de la maceta, subido 24/64.
+        const potBush = obj.bush && typeof obj.bush === 'object' ? bushVisual({ ...obj.bush, tilePosition: { X: tileX, Y: tileY } }, location) : null;
+        if (potBush) visual.terrains.push({ ...potBush, tileY: tileY - 0.375, z: tileY });
       }
     }
   }
@@ -666,6 +687,147 @@ function pedestalVisual(obj: any, tileX: number, tileY: number): { items: Visual
   if (held) items.push(held);
   // requiredItem es la gema que pide el pájaro de esa peana (la solución).
   return { items, solution: gem(obj.requiredItem) };
+}
+
+/** Recorte de un sprite de atlas/map-extras.png (scripts/make-terrain-sprites.mjs). */
+function extraSprite(key: string): SheetSprite[] | null {
+  const sprite = sheetSprite(MAP_EXTRAS_SHEET, key);
+  return sprite ? [sprite] : null;
+}
+
+/**
+ * Oficina de campo de la isla: IslandFieldOffice.draw pinta cada colección cuando está completa (el
+ * esqueleto grande, la serpiente, el murciélago y la rana), y las dos plantas de la encuesta. Cada
+ * pieza: [campo, sprite, esquina en casillas (la del juego más su desplazamiento en píxeles), nombre].
+ */
+const FIELD_OFFICE_PIECES: [string, string, number, number, string?][] = [
+  ['centerSkeletonRestored', 'skeleton', 3, 4 + 4 / 16, 'Fossilized Skull'],
+  ['snakeRestored', 'snake', 1, 5, 'Snake Skull'],
+  ['batRestored', 'bat', 2.5 + 1 / 16, 2.7 + 1 / 16, 'Mummified Bat'],
+  ['frogRestored', 'frog', 6 + 9 / 16, 2 + 10 / 16, 'Mummified Frog'],
+  ['plantsRestoredLeft', 'plant-left', 1, 4 - 7 / 16],
+  ['plantsRestoredRight', 'plant-right', 7 + 8 / 16, 3 + 3 / 16],
+];
+
+function fieldOfficeVisuals(location: any): VisualEntity[] {
+  if (location?.piecesDonated === undefined) return [];
+  const out: VisualEntity[] = [];
+  for (const [field, key, x, y, label] of FIELD_OFFICE_PIECES) {
+    if (String(location[field]) !== 'true') continue;
+    const layers = extraSprite('field-office-' + key);
+    if (!layers) continue;
+    const { w, h } = layers[0];
+    // La entidad se apoya en el borde inferior de su casilla: tileY es el fondo del dibujo menos 1.
+    out.push({ spriteType: 'field-office/' + key, layers, label, tileX: x, tileY: y + h / 16 - 1, width: w / 16 });
+  }
+  // El juego no pinta nada de una colección a medias. Aquí, cada pieza ya donada de una colección sin
+  // completar se ve con su icono donde va el conjunto: las del animal grande sobre la mesa del centro
+  // y las de la serpiente sobre el mostrador de la izquierda.
+  const donated = toArray<any>(location.piecesDonated).map(value => String(value) === 'true');
+  for (const [restored, pieces] of FIELD_OFFICE_LOOSE) {
+    if (String(location[restored]) === 'true') continue;
+    for (const [index, name, x, bottom] of pieces) {
+      if (!donated[index]) continue;
+      out.push({ spriteType: 'item/' + spriteName(name), label: name, tileX: x, tileY: bottom - 1, width: 0.75 });
+    }
+  }
+  return out;
+}
+
+/**
+ * Piezas de piecesDonated (el orden de FieldOfficeMenu.getPieceIndexForDonationItem) de las dos
+ * colecciones con varias piezas: [índice, objeto, x, borde inferior], en casillas, iconos de 3/4.
+ */
+const FIELD_OFFICE_LOOSE: [string, [number, string, number, number][]][] = [
+  ['centerSkeletonRestored', [
+    [3, 'Fossilized Tail', 3.375, 6.35], [4, 'Fossilized Spine', 4.125, 6.35], [5, 'Fossilized Skull', 4.875, 6.35],
+    [0, 'Fossilized Leg', 3.375, 7.05], [1, 'Fossilized Ribs', 4.125, 7.05], [2, 'Fossilized Leg', 4.875, 7.05],
+  ]],
+  ['snakeRestored', [
+    [8, 'Snake Skull', 1.125, 5.9], [7, 'Snake Vertebrae', 1.125, 6.65], [6, 'Snake Vertebrae', 1.125, 7.4],
+  ]],
+];
+
+/**
+ * Un arbusto, recortado de terrain/bushes.png como Bush.setUpSourceRect: size 0 pequeño, 1 mediano,
+ * 2 grande, 3 arbusto de té, 4 arbusto de nueces doradas; tileSheetOffset 1 es en flor o con fruta.
+ * Ocupa (tamaño efectivo + 1) casillas de ancho desde su casilla y su base es el borde inferior de esa
+ * casilla, en todos los tamaños.
+ */
+const BUSH_SHEET = { url: () => asset('assets/terrain/bushes.png'), w: 128, h: 352 };
+
+function bushVisual(feature: any, location: any): VisualEntity | null {
+  const at = feature?.tilePosition;
+  if (feature?.size === undefined || !at) return null;
+  const size = Number(feature.size);
+  const offset = Number(feature.tileSheetOffset ?? 0);
+  const town = feature.townBush === 'true';
+  const inPot = String(feature.inPot?.boolean ?? feature.inPot) === 'true';
+  // Bush.GetCosmeticSeason: el mediano sigue la estación del sitio; los demás se ven de primavera bajo
+  // techo (invernadero, la isla, en maceta dentro de casa).
+  const sheltered = /^(Greenhouse|Island)/.test(location.name ?? '') || (inPot && location.isOutdoors !== 'true');
+  const season = SEASONS.indexOf(size === 1 ? treeSeason(location.name) : sheltered ? 'spring' : currentSeason());
+
+  let rect: [number, number, number, number];
+  switch (size) {
+    case 0: rect = [season * 32 + offset * 16, 224, 16, 32]; break;
+    case 1: {
+      if (town) { rect = [season * 32, 96, 32, 32]; break; }
+      const n = season * 64 + offset * 32;
+      rect = [n % BUSH_SHEET.w, Math.floor(n / BUSH_SHEET.w) * 48, 32, 48];
+      break;
+    }
+    case 2:
+      rect = town && season <= 1 ? [48, 176, 48, 48]
+        : season <= 1 ? [0, 128, 48, 48] : season === 2 ? [48, 128, 48, 48] : [0, 176, 48, 48];
+      break;
+    case 3: {
+      const age = Math.max(0, daysPlayed() - Number(feature.datePlanted ?? 0));
+      const x = Math.min(2, Math.floor(age / 10)) * 16 + offset * 16 + (season % 2) * 64;
+      rect = [x, season < 2 ? 256 : 288, 16, 32];
+      break;
+    }
+    case 4: rect = [offset * 32, 320, 32, 32]; break;
+    default: return null;
+  }
+  const [x, y, w, h] = rect;
+  return {
+    spriteType: 'terrain/bush', tileX: Number(at.X), tileY: Number(at.Y), width: w / 16,
+    flip: feature.flipped === 'true',
+    layers: [{ url: BUSH_SHEET.url(), x, y, w, h, sheetW: BUSH_SHEET.w, sheetH: BUSH_SHEET.h }],
+  };
+}
+
+/** Días jugados (para la edad de los arbustos de té): stats.Values en 1.6, stats.daysPlayed antes. */
+function daysPlayed(): number {
+  const stats = getSave()?.player?.stats;
+  const entry = toArray<any>(stats?.Values?.item).find(item => item?.key?.string === 'daysPlayed');
+  return Number(entry?.value?.unsignedInt ?? entry?.value?.int ?? stats?.daysPlayed ?? stats?.DaysPlayed) || 0;
+}
+
+/** Partidas anteriores a la 1.6: el cultivo gigante solo trae el id de su objeto (parentSheetIndex). */
+const LEGACY_GIANT_CROPS: Record<string, string> = { '190': 'Cauliflower', '254': 'Melon', '276': 'Pumpkin' };
+
+/**
+ * Un ResourceClump: los de 2×2 de Maps/springobjects (tocón, tronco, meteorito, rocas) desde su casilla,
+ * y los cultivos gigantes (giant-<Id> de Data/GiantCrops; GiantCrop.draw), que asoman una casilla por encima.
+ */
+function clumpVisual(clump: any): VisualEntity | null {
+  const at = clump?.tile;
+  if (!at) return null;
+  const tileX = Number(at.X), tileY = Number(at.Y);
+  const index = String(clump.parentSheetIndex ?? '');
+  const giantId = clump.Id ?? clump.id ?? (clump.which !== undefined ? LEGACY_GIANT_CROPS[index] : undefined);
+  const giant = giantId ? extraSprite('giant-' + giantId) : null;
+  if (giant) {
+    const { w, h } = giant[0];
+    // Dibujado una casilla por encima de la suya: el fondo queda en tile.Y + h/16 - 1.
+    return { spriteType: 'terrain/giant-crop', tileX, tileY: tileY + h / 16 - 2, width: w / 16, layers: giant };
+  }
+  const layers = extraSprite('clump-' + index);
+  if (!layers) return null;
+  const width = Number(clump.width) || 2, height = Number(clump.height) || 2;
+  return { spriteType: 'terrain/clump-' + index, tileX, tileY: tileY + height - 1, width, layers };
 }
 
 /** Id de una pieza del museo → nombre (artefactos y minerales de farmer-data). */

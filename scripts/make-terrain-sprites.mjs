@@ -6,15 +6,24 @@
 //                            desplazamiento vertical en la textura: 0, 20, 40, 80 la hierba normal en
 //                            primavera, verano, otoño e invierno; 60 cueva, 100 lava, 120 cueva 2;
 //                            160-220 la hierba azul por estación.
+//   bushes.png               TileSheets/bushes tal cual: bushVisual() (save-game.ts) recorta cada arbusto
+// Y la hoja atlas/map-extras.png (+ src/lib/map-extras-sheet.ts) con lo que el juego pinta suelto:
+//   clump-<índice>           los tocones, troncos, meteoritos y rocas grandes (ResourceClump: 2×2
+//                            casillas de Maps/springobjects a partir de su parentSheetIndex)
+//   field-office-<pieza>     los fósiles restaurados de la oficina de campo de la isla y sus dos plantas,
+//                            con los recortes de LooseSprites/Cursors2 de IslandFieldOffice.draw
+//   giant-<Id>               los cultivos gigantes de Data/GiantCrops (coliflor, melón, calabaza, melón en
+//                            polvo, fruta Qi), con su fila de más por arriba como en GiantCrop.draw
 // Uso:
 //   node scripts/make-terrain-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bufferToContents, setReaders } from '@xnb-js/core';
-import * as Readers from '@xnb-js/readers';
 import sharp from 'sharp';
 import { PNG } from 'pngjs';
+import { allReaders } from './lib/game-data-readers.mjs';
+import { packSheet } from './lib/pack-sheet.mjs';
 
 const gameDir = process.argv[2];
 if (!gameDir) {
@@ -23,7 +32,7 @@ if (!gameDir) {
 }
 const OUT = fileURLToPath(new URL('../public/assets/terrain/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
-setReaders(Readers);
+setReaders(allReaders);
 
 async function texture(path) {
   const buffer = readFileSync(join(gameDir, 'Content', path + '.xnb'));
@@ -63,4 +72,41 @@ ROWS.forEach((row, r) => {
   }
 });
 await sharp(PNG.sync.write(sheet)).png({ compressionLevel: 9, effort: 10 }).toFile(join(OUT, 'grass.png'));
-console.log('Cultivos y hierba en public/assets/terrain/');
+writeFileSync(join(OUT, 'bushes.png'), await texture('TileSheets/bushes'));
+console.log('Cultivos, hierba y arbustos en public/assets/terrain/');
+
+/** Recorte (x, y, w, h) de una textura de pngjs. */
+function crop(src, x, y, w, h) {
+  const png = new PNG({ width: w, height: h });
+  PNG.bitblt(src, png, x, y, w, h, 0, 0);
+  return png;
+}
+
+const springobjects = PNG.sync.read(await texture('Maps/springobjects'));
+// 600 tocón grande, 602 tronco hueco, 622 meteorito, 672 roca grande, 752-758 rocas de la mina.
+const CLUMPS = [600, 602, 622, 672, 752, 754, 756, 758];
+const cursors2 = PNG.sync.read(await texture('LooseSprites/Cursors2'));
+// IslandFieldOffice.draw: cada pieza aparece cuando su colección está completa.
+const FIELD_OFFICE = {
+  skeleton: [210, 184, 46, 43], snake: [195, 185, 14, 42], bat: [212, 171, 16, 12], frog: [232, 169, 14, 15],
+  'plant-left': [194, 167, 16, 17], 'plant-right': [224, 148, 32, 21],
+};
+// Cultivos gigantes: TexturePosition, TileSize.X casillas de ancho y TileSize.Y + 1 de alto.
+const giantData = JSON.parse((await texture('Data/GiantCrops')).toString());
+const sheets = new Map();
+const giants = [];
+for (const [id, data] of Object.entries(giantData.content ?? giantData)) {
+  const path = data.Texture.replaceAll('\\', '/');
+  if (!sheets.has(path)) sheets.set(path, PNG.sync.read(await texture(path)));
+  const { X: x, Y: y } = data.TexturePosition, { X: w, Y: h } = data.TileSize;
+  giants.push({ key: 'giant-' + id, png: crop(sheets.get(path), x, y, w * 16, (h + 1) * 16) });
+}
+
+await packSheet([
+  ...giants,
+  ...CLUMPS.map(i => ({ key: 'clump-' + i, png: crop(springobjects, (i % 24) * 16, Math.floor(i / 24) * 16, 32, 32) })),
+  ...Object.entries(FIELD_OFFICE).map(([key, r]) => ({ key: 'field-office-' + key, png: crop(cursors2, ...r) })),
+], {
+  file: 'map-extras.png', ts: 'src/lib/map-extras-sheet.ts', name: 'MAP_EXTRAS_SHEET', width: 256,
+  comment: 'Tocones y rocas grandes (clump-<índice>), cultivos gigantes (giant-<Id>) y las piezas de la oficina de campo (scripts/make-terrain-sprites.mjs).',
+});

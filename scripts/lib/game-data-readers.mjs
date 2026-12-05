@@ -107,10 +107,30 @@ export const ObjectDataReader = reflective('StardewValley.GameData.Objects.Objec
   ['ExcludeFromShippingCollection', bool], ['ExcludeFromRandomSale', bool], ['ContextTags', ref], ['CustomFields', ref],
 ]);
 
+const point = buffer => ({ X: buffer.readInt32(), Y: buffer.readInt32() });
+/** Point (tipo valor): el fichero lo lista entre sus lectores aunque los campos lo lean en línea. */
+export class PointReader extends BaseReader {
+  static isTypeOf(type) { return type === 'Microsoft.Xna.Framework.Content.PointReader'; }
+  static type() { return 'Point'; }
+  isValueType() { return true; }
+  read(buffer) { return point(buffer); }
+}
+const nullableBool = buffer => (buffer.readInt() ? Boolean(buffer.readInt()) : null);
+
+export const GiantCropHarvestItemDataReader = reflective('StardewValley.GameData.GiantCrops.GiantCropHarvestItemData', [
+  ...SPAWN_ITEM_FIELDS, ['Condition', ref], ['Chance', float], ['ForShavingEnchantment', nullableBool],
+  ['ScaledMinStackWhenShaving', nullableInt], ['ScaledMaxStackWhenShaving', nullableInt],
+]);
+export const GiantCropDataReader = reflective('StardewValley.GameData.GiantCrops.GiantCropData', [
+  ['FromItemId', ref], ['HarvestItems', ref], ['Texture', ref], ['TexturePosition', point], ['TileSize', point],
+  ['Health', int], ['Chance', float], ['Condition', ref], ['CustomFields', ref],
+]);
+
 /** Lectores de la librería (solo las clases: el módulo exporta también otras cosas) más los nuestros. */
 export const allReaders = {
   ...Object.fromEntries(Object.entries(Readers).filter(([, value]) => typeof value?.isTypeOf === 'function')),
   EnumReader, ShirtDataReader, PantsDataReader, BigCraftableDataReader,
   BuffAttributesDataReader, ObjectBuffDataReader, QuantityModifierReader, GenericSpawnItemDataReader,
   GenericSpawnItemDataWithConditionReader, ObjectGeodeDropDataReader, ObjectDataReader,
+  GiantCropHarvestItemDataReader, GiantCropDataReader, PointReader,
 };
