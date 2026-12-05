@@ -33,6 +33,8 @@ export const MAP_EXTRAS_SHEET: SpriteSheet = {
     "giant-Powdermelon": [101, 602, 48, 64],
     "giant-Pumpkin": [151, 602, 48, 64],
     "giant-QiFruit": [201, 602, 48, 64],
+    "grandpa-candle": [219, 752, 2, 5],
+    "grandpa-flame": [211, 752, 6, 7],
     "island-boulder": [35, 752, 32, 32],
     "landslide": [197, 434, 48, 80],
     "ore-boulder": [99, 668, 39, 48],

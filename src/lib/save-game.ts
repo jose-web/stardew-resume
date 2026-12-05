@@ -539,7 +539,7 @@ export function getLocationVisual(name: string): LocationVisual {
   }
 
   visual.items.push(...fieldOfficeVisuals(location));
-  visual.patches = locationPatches(name, location);
+  visual.patches = [...locationPatches(name, location), ...grandpaCandles(name, location)];
   visual.items.push(...locationSprites(name, location));
 
   for (const building of toArray<any>(location.buildings?.Building)) {
@@ -1140,6 +1140,27 @@ function locationPatches(name: string, location: any): MapPatch[] {
   return activePatchIds(name, location).flatMap(id => (sheet.patches[id] ?? []).map(([tileX, tileY, w, h, x, y, fx, fy]) => ({
     tileX, tileY, w, h, sprite: cut(x, y, w, h), front: fx === undefined ? undefined : cut(fx, fy!, w, h),
   })));
+}
+
+/**
+ * Farm.addGrandpaCandles: tantas velas encendidas como la nota del abuelo (grandpaScore, 0-4), alrededor
+ * del altar (GrandpaShrineLocation del mapa: (14, 9) en Meadowlands, (8, 7) en las demás). CANDLES es la
+ * esquina de cada vela en píxeles desde la casilla del altar. La vela mide 2×5 y la llama 6×7, a escala
+ * real (make-terrain-sprites.mjs la ensancha a par): apoya en su punta, con 2 px a cada lado.
+ * Van como trozos de mapa, pintados dentro del fondo: sueltas, Chromium encajaba cada pieza diminuta en
+ * píxeles enteros por separado, y con zoom no entero unas velas salían más grandes o corridas un píxel.
+ */
+function grandpaCandles(name: string, location: any): MapPatch[] {
+  if (name !== 'Farm') return [];
+  const score = Math.min(4, Number(location.grandpaScore ?? 0));
+  const [sx, sy] = mapForLocation('Farm') === 'Farm_Ranching' ? [14, 9] : [8, 7];
+  const CANDLES = [[-11, -11], [-6, -26], [21, -26], [26, -11]];
+  const candle = sheetSprite(MAP_EXTRAS_SHEET, 'grandpa-candle'), flame = sheetSprite(MAP_EXTRAS_SHEET, 'grandpa-flame');
+  if (!candle || !flame) return [];
+  return CANDLES.slice(0, score).flatMap(([cx, cy]) => [
+    { tileX: sx + cx / 16, tileY: sy + cy / 16, w: 2 / 16, h: 5 / 16, sprite: candle },
+    { tileX: sx + (cx - 2) / 16, tileY: sy + (cy - 7) / 16, w: 6 / 16, h: 7 / 16, sprite: flame },
+  ]);
 }
 
 /**

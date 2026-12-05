@@ -18,6 +18,7 @@
 //                            (BusStop), el desprendimiento, la roca de la vía y la del lago (Mountain), la
 //                            roca de la cueva y el puente colgante (IslandNorth), el barco de Willy (IslandSouth
 //                            y BoatTunnel), el autobús y el puesto del mercader del desierto y los andenes del loro exprés
+//                            y las velas del altar del abuelo (Farm)
 // Uso:
 //   node scripts/make-terrain-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -119,7 +120,19 @@ const LOOSE = {
   // ParrotPlatform.Draw: el andén del loro exprés y su parte de delante.
   'parrot-platform': ['LooseSprites/ParrotPlatform', 0, 0, 48, 68],
   'parrot-platform-front': ['LooseSprites/ParrotPlatform', 48, 0, 48, 68],
+  // Farm.addGrandpaCandles: las velas del altar del abuelo (su llama azul va aparte, en grandpaFlame()).
+  'grandpa-candle': ['LooseSprites/Cursors', 577, 1985, 2, 5],
 };
+/**
+ * La llama azul de las velas del abuelo: el 1.er fotograma de 7 (el recto, Cursors 536, 1945). Su cuerpo
+ * mide 5 px (columnas 1-5) y la vela 2, así que no podría quedar centrada: se repite la columna del
+ * medio para que mida 6×7 y la vela quede justo debajo, con 2 px de llama a cada lado.
+ */
+function grandpaFlame(cursors) {
+  const png = new PNG({ width: 6, height: 7 });
+  [1, 2, 3, 3, 4, 5].forEach((col, x) => PNG.bitblt(cursors, png, 536 + col, 1946, 1, 7, x, 0));
+  return png;
+}
 const looseTextures = new Map();
 for (const [path] of Object.values(LOOSE)) {
   if (!looseTextures.has(path)) looseTextures.set(path, path === 'LooseSprites/Cursors2' ? cursors2 : PNG.sync.read(await texture(path)));
@@ -140,6 +153,7 @@ await packSheet([
   ...CLUMPS.map(i => ({ key: 'clump-' + i, png: crop(springobjects, (i % 24) * 16, Math.floor(i / 24) * 16, 32, 32) })),
   ...Object.entries(FIELD_OFFICE).map(([key, r]) => ({ key: 'field-office-' + key, png: crop(cursors2, ...r) })),
   ...Object.entries(LOOSE).map(([key, [path, ...r]]) => ({ key, png: crop(looseTextures.get(path), ...r) })),
+  { key: 'grandpa-flame', png: grandpaFlame(looseTextures.get('LooseSprites/Cursors')) },
 ], {
   file: 'map-extras.png', ts: 'src/lib/map-extras-sheet.ts', name: 'MAP_EXTRAS_SHEET', width: 256,
   comment: 'Tocones y rocas grandes (clump-<índice>), cultivos gigantes (giant-<Id>), las piezas de la oficina de campo y lo que las ubicaciones pintan sueltos, como el autobús (scripts/make-terrain-sprites.mjs).',
