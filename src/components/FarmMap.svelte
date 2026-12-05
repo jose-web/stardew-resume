@@ -10,8 +10,9 @@
   import { asset, pageUrl } from '../lib/paths';
   import { openChest, openLocation } from '../lib/popups.svelte';
   import {
-    getLocationNames, getLocationVisual, locationBackgroundUrl, locationExits, type ChestVisual, type SheetSprite, type VisualEntity,
+    getLocationNames, getLocationVisual, locationBackgroundUrl, locationExits, type ChestVisual, type MapPatch, type SheetSprite, type VisualEntity,
   } from '../lib/save-game';
+  import { composeBackground } from '../lib/map-compose';
 
   /**
    * Mapa de una ubicación. Se usa a página completa (/map/) y dentro de las ventanas emergentes
@@ -54,6 +55,32 @@
 
   // Fondo dibujado del mapa del juego: tipo de granja, estación, nivel de la casa, tipo de establo...
   const backgroundUrl = $derived(locationBackgroundUrl(visual.name));
+  /**
+   * El fondo con lo desbloqueado ya pintado y sus capas Front aparte (map-compose.ts), para el
+   * fondo con ese nombre. Mientras se compone, los trozos van sueltos encima del fondo.
+   */
+  let composed = $state<{ url: string; base: string; front: string | null } | null>(null);
+  $effect(() => {
+    const url = backgroundUrl, patches = visual.patches;
+    if (!url || patches.length === 0) return;
+    let made: { base: string; front: string | null } | null = null;
+    let cancelled = false;
+    composeBackground(url, patches).then(r => {
+      made = r;
+      if (cancelled) release(r);
+      else composed = { url, ...r };
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      if (made) release(made);
+      composed = null;
+    };
+  });
+  function release(r: { base: string; front: string | null }) {
+    URL.revokeObjectURL(r.base);
+    if (r.front) URL.revokeObjectURL(r.front);
+  }
+  const composedBg = $derived(composed && composed.url === backgroundUrl ? composed : null);
   /** Puertas y bordes del mapa que llevan a otra ubicación. */
   const exits = $derived(locationExits(visual.name));
   /** Las salidas de un mismo medio con varios destinos (la vagoneta, el loro exprés) van en un solo botón con menú. */
@@ -316,6 +343,16 @@
 
 <!-- Z-index rule: stacking is always z-index = tileY, set with style:z-index (never a built class name).
      Floored: the big trees sit half a tile down (tileY + 0.5) and CSS ignores a fractional z-index. -->
+<!-- Un trozo de lo desbloqueado: la hoja entera en una <img>, recortada con overflow-hidden. Con
+     background-size en porcentajes Chromium redondea el tamaño de la hoja a píxeles enteros y, a
+     según qué zoom, el trozo quedaba un píxel desplazado (el puente de la playa). -->
+{#snippet patchPiece(patch: MapPatch, s: SheetSprite, cls: string)}
+  <div class={cls} style="left:{widthPct(patch.tileX)}%; top:{heightPct(patch.tileY)}%; width:{widthPct(patch.w)}%; height:{heightPct(patch.h)}%;">
+    <img src={s.url} alt="" draggable="false" class="absolute max-w-none pixelated"
+      style="left:{(-100 * s.x) / s.w}%; top:{(-100 * s.y) / s.h}%; width:{(100 * s.sheetW) / s.w}%; height:{(100 * s.sheetH) / s.h}%;">
+  </div>
+{/snippet}
+
 {#snippet mapCanvas()}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <section class="relative bg-ink overflow-hidden" onpointermove={onCanvasPointerMove} onpointerleave={() => (hover = null)}>
@@ -327,10 +364,13 @@
       {#if backgroundUrl && !backgroundFailed}
         <img loading="lazy" class="absolute inset-0 w-full h-full pixelated" src={backgroundUrl} alt={visual.name}
           onload={onBackgroundLoad} onerror={() => (backgroundFailed = true)}>
-        <!-- Lo desbloqueado (el puente de la playa, el teatro...): trozos del fondo ya cambiados, encima de él. -->
-        {#if measured}
+        <!-- Lo desbloqueado (el puente de la playa, el teatro...): el fondo ya compuesto con ello encima,
+             del mismo tamaño que el fondo; mientras se compone, los trozos sueltos. -->
+        {#if measured && composedBg}
+          <img class="absolute inset-0 w-full h-full pixelated pointer-events-none" src={composedBg.base} alt="" draggable="false">
+        {:else if measured}
           {#each visual.patches as patch, i (i)}
-            <div class="absolute" style="left:{widthPct(patch.tileX)}%; top:{heightPct(patch.tileY)}%; width:{widthPct(patch.w)}%; height:{heightPct(patch.h)}%; {sheetStyle(patch.sprite)}"></div>
+            {@render patchPiece(patch, patch.sprite, 'absolute overflow-hidden pointer-events-none')}
           {/each}
         {/if}
       {/if}
@@ -416,10 +456,14 @@
 
     <!-- Capas Front de lo desbloqueado: el juego las pinta encima de todo (el tejado de la casa de la isla
          tapa los arbustos de detrás). Por encima de las cosas del mapa y por debajo de las salidas. -->
-    {#if backgroundUrl && !backgroundFailed && measured}
+    {#if backgroundUrl && !backgroundFailed && measured && composedBg}
+      {#if composedBg.front}
+        <img class="absolute inset-0 w-full h-full pixelated z-[8000] pointer-events-none" src={composedBg.front} alt="" draggable="false">
+      {/if}
+    {:else if backgroundUrl && !backgroundFailed && measured}
       {#each visual.patches as patch, i (i)}
         {#if patch.front}
-          <div class="absolute z-[8000] pointer-events-none" style="left:{widthPct(patch.tileX)}%; top:{heightPct(patch.tileY)}%; width:{widthPct(patch.w)}%; height:{heightPct(patch.h)}%; {sheetStyle(patch.front)}"></div>
+          {@render patchPiece(patch, patch.front, 'absolute overflow-hidden z-[8000] pointer-events-none')}
         {/if}
       {/each}
     {/if}
@@ -543,7 +587,7 @@
         <div class="absolute bottom-2 right-2 z-[60] w-[min(32%,180px)] border-[3px] border-ink bg-ink shadow-lg cursor-pointer touch-none"
           style="aspect-ratio:{canvas.w}/{canvas.h}" title={t('FARM_MAP.MINIMAP')} aria-hidden="true"
           onpointerdown={onMinimapPointer} onpointermove={onMinimapPointer}>
-          <img src={backgroundUrl} alt="" class="w-full h-full pixelated opacity-90" draggable="false">
+          <img src={composedBg?.base ?? backgroundUrl} alt="" class="w-full h-full pixelated opacity-90" draggable="false">
           <div class="absolute border-2 border-yellow-300 bg-yellow-300/15 pointer-events-none"
             style="left:{100 * visibleRect.left}%; top:{100 * visibleRect.top}%; width:{100 * visibleRect.width}%; height:{100 * visibleRect.height}%"></div>
         </div>

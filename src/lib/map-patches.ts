@@ -112,4 +112,13 @@ export const MAP_PATCHES: Readonly<Record<string, MapPatchSheet>> = {
 
     },
   },
+  "BoatTunnel": {
+    seasonal: false, w: 256, h: 34,
+    patches: {
+      "ticket-machine": [[4, 8, 1, 2, 1, 1, 19, 1]],
+    },
+    exits: {
+
+    },
+  },
 };

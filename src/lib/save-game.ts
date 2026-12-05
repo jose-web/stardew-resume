@@ -1119,6 +1119,8 @@ const MAP_PATCH_RULES: Record<string, [string, (p: Progress, location: any) => b
     ['obelisk', (_, loc) => isTrue(loc.farmObelisk)],
   ],
   IslandSouth: [['resort', (_, loc) => isTrue(loc.resortRestored)]],
+  // No cambia el mapa: la taquilla, encima del barco cuando está (locationSprites).
+  BoatTunnel: [['ticket-machine', p => boatFixed(p)]],
 };
 
 /** Los cambios de map-patches.ts que la partida tiene puestos en esta ubicación, en el orden del juego. */

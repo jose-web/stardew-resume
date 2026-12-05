@@ -52,6 +52,8 @@ const remove = (layer, tiles) => ({ op: 'remove', layer, tiles });
  * que el juego ya ha hecho antes cuando este se pone (el trozo se dibuja con ellos puestos).
  * Las puertas que trae el parche (sus casillas Action/TouchAction) se sacan solas; las que el juego
  * resuelve en código van en `exits`: `add` [x, y, ancho, alto, destino] y `remove` [x, y, destino].
+ * `rects` fija los trozos en vez de buscar lo que cambia, y `frontLayers` las capas de su parte de
+ * delante (por defecto Front y AlwaysFront, solo si las hay).
  */
 const PATCHES = [
   // Beach.fixBridge: el puente a la zona de las pozas.
@@ -139,6 +141,9 @@ const PATCHES = [
     remove('Buildings', [[41, 28], [42, 28], [42, 29]]),
     remove('Front', [[42, 30]]),
   ] },
+  // No es un cambio: la taquilla del túnel del barco (Front en 4,8 y Buildings en 4,9) va encima del
+  // barco que pinta BoatTunnel.draw. Se saca tal cual, en `rects`, con esas capas en `frontLayers`.
+  { map: 'BoatTunnel', id: 'ticket-machine', ops: [], rects: [{ x: 4, y: 8, w: 1, h: 2 }], frontLayers: ['Buildings', 'Front', 'AlwaysFront'] },
 ];
 
 // --- El mapa como rejilla por capa (para cambiar casillas sueltas) ---
@@ -353,7 +358,7 @@ for (const mapName of [...new Set(PATCHES.map(p => p.map))]) {
     for (const id of patch.after ?? []) for (const op of PATCHES.find(p => p.map === mapName && p.id === id).ops) await apply(before, op);
     const after = toGrid(fromGrid(before));
     for (const op of patch.ops) await apply(after, op);
-    const rects = clusters(changedTiles(before, after));
+    const rects = patch.rects ?? clusters(changedTiles(before, after));
     if (!rects.length) console.warn(`  ${mapName}/${patch.id}: no cambia nada`);
     const map = fromGrid(after);
     for (const rect of rects) {
@@ -361,7 +366,7 @@ for (const mapName of [...new Set(PATCHES.map(p => p.map))]) {
       pieces.push(piece);
       // Front y AlwaysFront se dibujan en el juego encima de todo (arbustos, árboles, el granjero):
       // aparte, para pintarlos sobre las cosas del mapa.
-      if (hasFront(after, rect)) pieces.push({ id: patch.id, rect, map, front: piece });
+      if (patch.frontLayers || hasFront(after, rect)) pieces.push({ id: patch.id, rect, map, front: piece, layers: patch.frontLayers ?? FRONT });
     }
 
     // Las puertas que el parche pone o quita.
@@ -397,7 +402,7 @@ for (const mapName of [...new Set(PATCHES.map(p => p.map))]) {
   for (const season of seasonal ? SEASONS : [null]) {
     const sheet = new PNG({ width: sheetW, height: sheetH });
     for (const piece of pieces) {
-      const image = await render(piece.map, season, piece.rect, piece.front ? FRONT : null);
+      const image = await render(piece.map, season, piece.rect, piece.front ? piece.layers : null);
       PNG.bitblt(image, sheet, 0, 0, image.width, image.height, piece.sx, piece.sy);
     }
     await sharp(sheet.data, { raw: { width: sheetW, height: sheetH, channels: 4 } })
