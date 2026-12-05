@@ -1145,7 +1145,7 @@ function locationPatches(name: string, location: any): MapPatch[] {
  * Lo que el draw() de algunas ubicaciones pinta encima del mapa: el autobús (siempre está en la
  * parada), el desprendimiento de la montaña (hasta el día 5), la roca de la vía del tren (hasta el
  * 31), la roca del lago (hasta completar la pecera), la roca de la cueva de la isla norte, su puente
- * colgante y el barco de Willy en la isla. [sprite, x, casilla de abajo, ancho, z, nombre].
+ * colgante, el barco de Willy en la isla y el puesto del mercader del desierto. [sprite, x, casilla de abajo, ancho, z, nombre].
  */
 function locationSprites(name: string, location: any): VisualEntity[] {
   const progress = saveProgress();
@@ -1165,6 +1165,13 @@ function locationSprites(name: string, location: any): VisualEntity[] {
   }
   // Desert.draw: el autobús en (17, 24) y su puerta abierta.
   if (name === 'Desert') pieces.push(['bus', 17, 27, 8, 27, 'Bus'], ['bus-door-desert', 18, 27, 1, 27]);
+  // Desert.resetLocalState: el puesto del mercader en (33, 18.625), 208×101 px, y el mercader en
+  // (41.4375, 22.125), que no está del 15 al 17 de invierno (IsTravelingDesertMerchantHere).
+  if (name === 'Desert') {
+    pieces.push(['desert-trader', 33, 18.625 + 101 / 16 - 1, 13, 20, 'Desert Trader']);
+    const day = Number(getSave()?.dayOfMonth ?? 0);
+    if (!(currentSeason() === 'winter' && day >= 15 && day <= 17)) pieces.push(['desert-merchant', 41.4375, 22.125 + 26 / 16 - 1, 20 / 16, 20, 'Desert Trader']);
+  }
   // BoatTunnel.draw: el barco arreglado en (3.25, 2.25) y su borda de delante.
   if (name === 'BoatTunnel' && boatFixed(progress)) {
     pieces.push(['tunnel-boat', 3.25, 8.625, 156 / 16, 2, 'Boat'], ['tunnel-boat-front', 3.75, 7.25, 8, 8, 'Boat']);

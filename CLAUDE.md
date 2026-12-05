@@ -75,7 +75,7 @@ A static Astro site that parses a Stardew Valley save file. The user uploads the
       - the mountain landslide (until day 5), the railroad boulder (until day 31) and the lake boulder (until the fish tank bundles);
       - the North island cave boulder and its suspension bridge;
       - Willy's boat at the island dock, and in `BoatTunnel` once it is fixed;
-      - the bus in the desert;
+      - the bus in the desert, and the Desert Trader's stall with its camel (`temporary_sprites_1`, from `Desert.resetLocalState`) and the merchant, who is away on winter 15-17;
       - the Parrot Express platforms.
     - `bushVisual()` follows `Bush.setUpSourceRect`. It picks the rect by `size`: 0 small, 1 medium, 2 large, 3 tea, 4 walnut bush. `tileSheetOffset` 1 means in bloom or with fruit. It also takes the cosmetic season into account: sheltered bushes look like spring, and the medium one follows the location's season. Every size sits on the bottom of its own tile. A tea bush in a garden pot (`IndoorPot.bush`) is raised 3/8 of a tile, like a pot crop.
     - `clumpVisual()` draws the clumps from their tile. Giant crops (`Id`; old saves only have `which` and the object id in `parentSheetIndex`) stick out one tile above.

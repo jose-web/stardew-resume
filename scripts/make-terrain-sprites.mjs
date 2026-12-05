@@ -17,7 +17,7 @@
 //   <pieza suelta>           lo que las ubicaciones pintan encima del mapa (LOOSE): el autobús y su puerta
 //                            (BusStop), el desprendimiento, la roca de la vía y la del lago (Mountain), la
 //                            roca de la cueva y el puente colgante (IslandNorth), el barco de Willy (IslandSouth
-//                            y BoatTunnel), el autobús del desierto y los andenes del loro exprés
+//                            y BoatTunnel), el autobús y el puesto del mercader del desierto y los andenes del loro exprés
 // Uso:
 //   node scripts/make-terrain-sprites.mjs "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -113,6 +113,9 @@ const LOOSE = {
   'tunnel-boat-front': ['LooseSprites/WillysBoat', 0, 160, 128, 96],
   // Desert.draw: el autobús (el mismo recorte que en la parada) y su puerta abierta.
   'bus-door-desert': ['LooseSprites/Cursors', 368, 1311, 16, 38],
+  // Desert.resetLocalState: el puesto del mercader del desierto (con el camello) y el mercader.
+  'desert-trader': ['LooseSprites/temporary_sprites_1', 0, 513, 208, 101],
+  'desert-merchant': ['LooseSprites/temporary_sprites_1', 0, 614, 20, 26],
   // ParrotPlatform.Draw: el andén del loro exprés y su parte de delante.
   'parrot-platform': ['LooseSprites/ParrotPlatform', 0, 0, 48, 68],
   'parrot-platform-front': ['LooseSprites/ParrotPlatform', 48, 0, 48, 68],
