@@ -29,6 +29,14 @@
 ::view-transition-group(sign),
 ::view-transition-group(nav),
 ::view-transition-group(nav-active) { z-index: 2; }
+/* El chat del Junimo (JunimoChat.svelte) flota sobre todo, también mientras cambia la página.
+   Es una isla: en la página nueva se monta cuando la transición ya ha empezado, así que no entra
+   en su captura y se pintaría dentro de root, por debajo de la página. Por eso la foto del chat
+   de la página vieja se queda quieta y entera hasta el final, y el chat nuevo espera oculto
+   (html[data-vt-arriving], que pone el script de pagereveal de Layout.astro). */
+::view-transition-group(junimo) { z-index: 3; }
+::view-transition-old(junimo) { animation: none; }
+html[data-vt-arriving] .junimo-chat { visibility: hidden; }
 
 /* ---------------------------------------------------------------------------
  * Contenido: la hoja vieja se arranca del tablón y la nueva entra columpiándose

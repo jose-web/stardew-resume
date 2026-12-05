@@ -9,6 +9,8 @@
 //   walnut.png       la nuez dorada de 16×16 (springobjects 73)
 //   chest-tint.png / chest-tint-overlay.png  el cofre en gris que se tiñe con el color elegido y
 //                    sus remaches sin teñir (TileSheets/Craftables 168 y 176)
+//   junimo.png       el Junimo del chat (Characters/Junimo, fila 0: los 8 fotogramas andando hacia
+//                    abajo, de 16×16), teñido de verde como lo tiñe el juego al dibujarlo
 // (ui/schematic-floor.png, la baldosa del suelo de los mapas sin fondo, no sale de aquí: es fija.)
 // Y además building/Shipping_Bin.png (con la tapa cerrada).
 // Uso:
@@ -91,5 +93,13 @@ for (let y = 0; y < lid.height; y++) {
   }
 }
 writeFileSync(join(ROOT, 'building', 'Shipping_Bin.png'), PNG.sync.write(bin));
+
+// El Junimo es gris: el juego lo multiplica por su color (aquí el verde de los Junimos de la granja).
+const junimo = crop(await texture('Characters/Junimo'), 0, 0, 128, 16);
+const GREEN = [110, 210, 90];
+for (let i = 0; i < junimo.data.length; i += 4) {
+  for (let c = 0; c < 3; c++) junimo.data[i + c] = Math.round((junimo.data[i + c] * GREEN[c]) / 255);
+}
+save('junimo.png', junimo);
 
 console.log('Piezas de interfaz en public/assets/ui/');

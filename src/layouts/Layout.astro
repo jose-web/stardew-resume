@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
 import '../styles/transitions.css';
-import { translator } from '../i18n/messages';
+import JunimoChat from '../islands/JunimoChat.svelte';
+import { pickMessages, translator } from '../i18n/messages';
 import { LANGS, type Lang } from '../i18n/translate';
 import { asset, pageUrl, type PageId } from '../lib/paths';
 
@@ -78,6 +79,12 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
       };
       addEventListener('pagereveal', event => {
         const transition = event.viewTransition;
+        if (transition) {
+          // El chat del Junimo se monta durante la transición: espera oculto a que acabe (transitions.css).
+          const root = document.documentElement;
+          root.dataset.vtArriving = '';
+          transition.finished.finally(() => delete root.dataset.vtArriving);
+        }
         const activation = window.navigation && navigation.activation;
         if (!transition || !activation || !activation.from || !activation.entry) return;
         const from = parsePage(activation.from.url);
@@ -350,6 +357,10 @@ const title = titleKey ? `${t(titleKey)} · Stardew valley stats` : 'Stardew val
         </p>
       </footer>
     </div>
+
+    <!-- «Pregúntale al Junimo»: el chat con la IA de Chrome, abajo a la derecha. Es la única isla del
+         layout; no toca la cabecera, que se sigue pintando sin islas antes del primer pintado. -->
+    <JunimoChat client:only="svelte" lang={lang} messages={pickMessages(lang, 'JUNIMO')} />
 
     <script>
       import { LANG_STORAGE_KEY } from '../i18n/translate';
