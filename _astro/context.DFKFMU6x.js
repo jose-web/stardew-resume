@@ -1,0 +1,1 @@
+import{I as e,Q as t,Y as n}from"./client.-4EZdb51.js";import{i as r}from"./paths.CjfPAGrN.js";e(),typeof window<`u`&&((globalThis.__svelte??={}).v??=new Set).add(`5`);var i=Symbol(`i18n`);function a(e,n){let a={lang:e,t:r(n)};return t(i,a),a}function o(){return n(i)}export{o as n,a as t};

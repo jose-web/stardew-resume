@@ -1,0 +1,1 @@
+import{t as e}from"./paths.CjfPAGrN.js";var t=[`loves`,`likes`,`neutrals`,`dislikes`,`hates`],n=null;function r(){return n??=fetch(e(`assets/data/gift-tastes.json`)).then(e=>{if(!e.ok)throw Error(`gift-tastes `+e.status);return e.json()}),n.catch(()=>{n=null}),n}export{r as n,t};

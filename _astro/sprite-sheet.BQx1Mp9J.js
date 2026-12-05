@@ -1,1 +1,0 @@
-import{w as e}from"./save-game.CW4TESa6.js";function t(t,n){let r=t.sprites[n];if(!r)return null;let[i,a,o,s]=r;return{url:e(`assets/atlas/`+t.file),x:i,y:a,w:o,h:s,sheetW:t.w,sheetH:t.h}}export{t};
