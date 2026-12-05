@@ -40,6 +40,12 @@
 
   const visual = $derived(getLocationVisual(current));
 
+  /** Acertijo de las peanas (santuario de las gemas): con la solución, cada peana lleva la gema que pide. */
+  let showSolution = $state(false);
+  const items = $derived(
+    showSolution ? [...visual.items.filter(item => !item.onPedestal), ...visual.solution] : visual.items,
+  );
+
   const canvas = $derived.by(() => {
     if (measured) return measured;
     if (visual.isFarm) return { w: 80, h: 65 };
@@ -56,6 +62,8 @@
     // En la página, la URL sigue a la ubicación (se puede compartir o recargar).
     if (!popupMode) history.replaceState(history.state, '', pageUrl(lang, 'map', { location: name }));
     highlight = { x: undefined, y: undefined };
+    showSolution = false;
+    contextMenu = null;
     measured = null;
     backgroundFailed = false;
     await tick();
@@ -198,7 +206,7 @@
     saving = true;
     try {
       const { renderMapImage } = await import('../lib/map-export');
-      const blob = await renderMapImage(visual, canvas, measured && !backgroundFailed ? backgroundUrl : null);
+      const blob = await renderMapImage({ ...visual, items }, canvas, measured && !backgroundFailed ? backgroundUrl : null);
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = `${t('FARM_MAP.MAP_SUFFIX')} - ${locationLabel(visual.name, t)}.png`.replace(/[\\/:*?"<>|]/g, '');
@@ -208,6 +216,48 @@
       saving = false;
     }
   }
+
+  /**
+   * Menú del botón derecho (o la tecla de menú) sobre el mapa. Solo sale donde tiene algo que ofrecer
+   * (las peanas del santuario); en el resto queda el menú normal del navegador.
+   */
+  let contextMenu = $state<{ x: number; y: number } | null>(null);
+  let menuEl = $state<HTMLElement>();
+
+  async function onContextMenu(event: MouseEvent) {
+    if (visual.solution.length === 0) return;
+    event.preventDefault();
+    const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    // Con el teclado no hay cursor (clientX/Y a 0): el menú sale en la esquina.
+    const x = event.clientX ? event.clientX - r.left : 12;
+    const y = event.clientY ? event.clientY - r.top : 12;
+    // Que no se salga del visor por la derecha ni por abajo.
+    contextMenu = { x: Math.max(0, Math.min(x, r.width - 230)), y: Math.max(0, Math.min(y, r.height - 60)) };
+    await tick();
+    menuEl?.querySelector('button')?.focus();
+  }
+
+  function toggleSolution() {
+    showSolution = !showSolution;
+    contextMenu = null;
+  }
+
+  // Se cierra al pulsar fuera, con Escape o al perder el foco.
+  $effect(() => {
+    if (!contextMenu) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!menuEl?.contains(event.target as Node)) contextMenu = null;
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') contextMenu = null;
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  });
 
   /** Viniendo de la búsqueda de objetos: acerca la vista al cofre resaltado. */
   let focusedHighlight = false;
@@ -260,7 +310,7 @@
     {/each}
 
     <!-- ITEMS -->
-    {#each visual.items as item, i (i)}
+    {#each items as item, i (i)}
       {@const layers = entityLayers(item)}
       <div class="absolute" style={position(item.width, item.tileX, item.tileY)} style:z-index={Math.floor(item.z ?? item.tileY)}
         data-label={labelFor('item', item.label)}>
@@ -390,7 +440,7 @@
     <div class="map-viewport relative overflow-hidden touch-none select-none outline-none focus-visible:ring-4 focus-visible:ring-orange cursor-grab data-[dragging]:cursor-grabbing"
       style={fullscreen ? 'height:100vh' : popupMode ? 'flex:1 1 0; min-height:0' : 'height:min(78vh, 860px)'}
       tabindex="0" role="region" aria-roledescription={t('FARM_MAP.VIEWPORT_ROLE')} aria-label={t('FARM_MAP.VIEWPORT', { name: locationLabel(visual.name, t) })}
-      ondragstart={event => event.preventDefault()}>
+      ondragstart={event => event.preventDefault()} oncontextmenu={onContextMenu}>
       <div use:panZoom={panZoomOptions} class="w-full">
         {@render mapCanvas()}
       </div>
@@ -405,6 +455,20 @@
           aria-label={fullscreen ? t('FARM_MAP.FULLSCREEN_EXIT') : t('FARM_MAP.FULLSCREEN')} title={fullscreen ? t('FARM_MAP.FULLSCREEN_EXIT') : t('FARM_MAP.FULLSCREEN')}
           aria-pressed={fullscreen}>{fullscreen ? '✕' : '⛶'}</button>
       </div>
+
+      <!-- Menú del botón derecho -->
+      {#if contextMenu}
+        <div bind:this={menuEl} role="menu" aria-label={t('FARM_MAP.MENU')} tabindex="-1"
+          class="absolute z-[80] min-w-[200px] p-1 bg-paper border-[3px] border-ink shadow-[0_6px_0_rgba(0,0,0,.3)]"
+          style="left:{contextMenu.x}px; top:{contextMenu.y}px"
+          onfocusout={event => { if (!menuEl?.contains(event.relatedTarget as Node)) contextMenu = null; }}>
+          <button type="button" role="menuitemcheckbox" aria-checked={showSolution} onclick={toggleSolution}
+            class="flex items-center gap-2 w-full min-h-10 px-3 bg-transparent border-0 text-left font-label text-[13px] text-ink cursor-pointer hover:bg-parch focus-visible:bg-parch outline-none">
+            <span class="w-4 text-center" aria-hidden="true">{showSolution ? '✓' : ''}</span>
+            {showSolution ? t('FARM_MAP.HIDE_SOLUTION') : t('FARM_MAP.SHOW_SOLUTION')}
+          </button>
+        </div>
+      {/if}
 
       <!-- Cartel: casilla y nombre de lo que hay bajo el cursor -->
       {#if hover}

@@ -232,7 +232,10 @@
     "EXIT_TO": "Ir a {{name}}",
     "OPEN_PAGE": "Abrir en otra página",
     "SAVE_IMAGE": "Guardar como imagen",
-    "SAVING": "Guardando…"
+    "SAVING": "Guardando…",
+    "MENU": "Opciones del mapa",
+    "SHOW_SOLUTION": "Mostrar la solución",
+    "HIDE_SOLUTION": "Ocultar la solución"
   },
   "CHEST": {
     "TITLE": "Cofre",

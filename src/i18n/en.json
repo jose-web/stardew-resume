@@ -232,7 +232,10 @@
     "EXIT_TO": "Go to {{name}}",
     "OPEN_PAGE": "Open in its own page",
     "SAVE_IMAGE": "Save as image",
-    "SAVING": "Saving…"
+    "SAVING": "Saving…",
+    "MENU": "Map options",
+    "SHOW_SOLUTION": "Show the solution",
+    "HIDE_SOLUTION": "Hide the solution"
   },
   "CHEST": {
     "TITLE": "Chest",

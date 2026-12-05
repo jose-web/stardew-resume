@@ -26,6 +26,8 @@ export interface VisualEntity {
   z?: number;
   /** Proporción ancho/alto de la caja de las capas, si no es la del primer recorte. */
   aspect?: number;
+  /** Gema puesta en una peana: se oculta al enseñar la solución del acertijo. */
+  onPedestal?: boolean;
 }
 
 /** Recorte (x, y, w, h) de una hoja de sheetW×sheetH píxeles. */
@@ -187,6 +189,8 @@ export interface LocationVisual {
   items: VisualEntity[];
   terrains: VisualEntity[];
   chests: ChestVisual[];
+  /** La gema que pide cada peana (santuario de las gemas), dibujada como las puestas. Vacío si no hay peanas. */
+  solution: VisualEntity[];
   minX: number;
   minY: number;
   maxX: number;
@@ -484,6 +488,7 @@ export function getLocationVisual(name: string): LocationVisual {
     items: [],
     terrains: [],
     chests: [],
+    solution: [],
     minX: 0,
     minY: 0,
     maxX: 20,
@@ -539,6 +544,10 @@ export function getLocationVisual(name: string): LocationVisual {
 
       if (isChest || isGrabber) {
         visual.chests.push(chestVisual(obj, isGrabber ? obj.heldObject : obj, tileX, tileY));
+      } else if (obj.requiredItem !== undefined || obj.pedestalType !== undefined) {
+        const pedestal = pedestalVisual(obj, tileX, tileY);
+        visual.items.push(...pedestal.items);
+        if (pedestal.solution) visual.solution.push(pedestal.solution);
       } else {
         visual.items.push({ spriteType: 'item/' + spriteName(obj.name ?? obj.Name), tileX, tileY, width: 1, label: obj.name ?? obj.Name });
         // Maceta (IndoorPot): su cultivo se dibuja encima, subido 3/8 de casilla (Crop.drawWithOffset).
@@ -639,6 +648,24 @@ function treeVisual(feature: any, season: string): Omit<VisualEntity, 'entryLoca
   // 0 semilla, 1 brote, 2 plantón, 3-4 arbusto (este ya sobresale un poco).
   const sprite = `${wild}-${Math.min(stage, 3) + 1}`;
   return stage >= 3 ? small(sprite, 1.25) : small(sprite);
+}
+
+/**
+ * Peana (ItemPedestal), como las cuatro del santuario de las gemas de la isla: la peana y, encima,
+ * la gema que tenga puesta (heldObject). Las partidas antiguas la llaman «House Plant», así que el
+ * sprite es siempre el de la peana. La gema se apoya en el cuenco de arriba (filas 6-14 de los 32 px).
+ */
+function pedestalVisual(obj: any, tileX: number, tileY: number): { items: VisualEntity[]; solution?: VisualEntity } {
+  const gem = (item: any): VisualEntity | undefined => {
+    const name = item && typeof item === 'object' ? (item.name ?? item.Name) : null;
+    if (typeof name !== 'string') return undefined;
+    return { spriteType: 'item/' + spriteName(name), label: name, tileX, tileY: tileY - 1.25, width: 1, z: tileY, onPedestal: true };
+  };
+  const items: VisualEntity[] = [{ spriteType: 'item/Item_Pedestal', label: 'Item Pedestal', tileX, tileY, width: 1 }];
+  const held = gem(obj.heldObject);
+  if (held) items.push(held);
+  // requiredItem es la gema que pide el pájaro de esa peana (la solución).
+  return { items, solution: gem(obj.requiredItem) };
 }
 
 /** Id de una pieza del museo → nombre (artefactos y minerales de farmer-data). */
